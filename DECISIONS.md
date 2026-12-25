@@ -11,3 +11,18 @@ Chosen because the license is clear and no download or crawling is needed. Split
 train/dev/test. Risk: a single code base, one style; recorded as a limitation.
 Owner's earlier choice "Vietnamese only" applied to the MiniChat transformer run; the new protocol explicitly
 asks for code in M0/M1, so code is used for KHẢM from here on.
+
+## D-003 · 2026-12-25 · M0 after attempt 1 (agent) · protocol section 8, steps E–F
+Evidence: R-0007 (gain 0.0034 ± 0.0006, 3 seeds), R-0008 (code works on a toy), R-0009 (perfect index: ≤ 0.027).
+Tuning the index or λ cannot reach 0.05 (bounded by R-0009), so the next attempt must change the representation
+or the way HDC is used.
+
+| Option | R | P(success) est. | Benefit if it works | Cost (h) | What refutes it | Choice |
+|---|---|---|---|---|---|---|
+| A. Conservative: more LSH tables / multi-probe to approach exact NN | R0 | 0.03 | small | 1 | already bounded by R-0009 (0.027 < 0.05) | rejected |
+| B. From the design (learning while reading): online wake during evaluation, HDC as a fuzzy per-file memory, compared against KN5 **and** KN5 + exact cache | R0 | 0.25 | HDC earns a place as a fuzzy cache | 1.5 | gain over KN5+exact cache < 0.05 | **chosen (attempt 2)** |
+| C. Bold, original design: code-specific keys from the AST and data flow (T2/T3 of v0.1) via Python's ast module | R0 | 0.15 | HDC carries syntax/data-flow information n-grams lack | 4–6 | gain < 0.05 with exact neighbours | backlog (attempt 3 if B fails) |
+| D. Drop HDC as the v0.2 rule says; go to M1 with counting core + cache + ∞-gram | R0 | — | large (cache alone: 0.70 nats on code) | — | — | prepared; applied if B and C fail |
+
+Pre-stated strict rule for B: it only counts if KN5+cache+HDC beats KN5+cache by ≥ 0.05 nats (besides beating KN5),
+so a pass cannot come from merely re-implementing a cache.

@@ -72,3 +72,22 @@ Conclusion: the strongest R0 lead so far. To confirm on Vietnamese text and with
 Addendum (same day): the same probe on the Vietnamese chat set (cache = previous 2000 tokens of the val stream,
 bigram cache over the whole earlier stream; λ fitted on dev-A, scored on dev-B): KN5 3.2121 → **3.1141**
 (gain 0.098; λ_uni 0, λ_bi 0.10). Much smaller than on code, as expected: chat text repeats less locally.
+
+## R-0007 · 2026-12-25 · M0 attempt 1 · R0 · X1b on Python code, 3 seeds
+Hypothesis: the HDC fallback (v0.2) lowers KN5 loss on held-out Python files by ≥ 0.05 nats/token.
+Prediction (JOURNAL, before results): gain 0.00–0.03 → fail.
+Config: x1b.py, commit after 642d7e4; seeds 1/2/3; 2.08M train tokens (CPython stdlib, 447 files); 64×12-bit LSH,
+1024-bit sketch, shortlist 32, θ 2000, reach 2500; λ fitted on dev 2nd half, scored on dev 1st half (160k tokens).
+Result: KN5 3.4231; KN5+HDC (gated ≤ 2) 3.4197 ± 0.0006; **gain 0.0034 ± 0.0006**. HDC everywhere: gain 0.0032 ± 0.0008.
+On back-off positions (10.0%): 4.979 → 4.945 ± 0.006. Hit rate within θ: T2 0.79, T3 0.105, T4 0.55.
+Cost: wake 19.5 ± 1.6 min (8-core ARM VM, 3 cores used), eval 1.7 min, 1.27M tiles (≈1.3 GB keys), RAM ≈ 2.5 GB.
+vs baseline: 0.047 short of the gate.
+Conclusion: **M0 not passed** (attempt 1 of 8). Prediction confirmed.
+
+## R-0008 · 2026-12-25 · M0 Step A · toy task with a known answer (x1b.py --data toy)
+Result: KN5 3.4223 → KN5+HDC everywhere 1.7195 (gain 1.70); gated ≤ 2: gain 0.0 (KN never backs off below order 3).
+Conclusion: no implementation bug; the "back-off ≤ 2" trigger can miss exactly the cases where HDC helps.
+
+## R-0009 · 2026-12-25 · M0 Step B · exact neighbours (oracle.py, seed 1 store, 2000+2000 positions)
+Result: hit rate T2/T3/T4 0.915/0.489/0.662 (LSH 0.79/0.105/0.55); gain gated 0.008, everywhere 0.027.
+Conclusion: LSH loses ≈ 4/5 of T3 neighbours, but a perfect index still stays below 0.05. Limit = representation.
