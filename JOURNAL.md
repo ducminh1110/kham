@@ -55,3 +55,37 @@ Gains with exact neighbours: gated 0.008, everywhere 0.027 (on back-off position
 Diagnosis: the LSH index loses most T3 neighbours (≈5× fewer found), but even a perfect index leaves the gain
 far below 0.05. Root cause: on real code, fuzzy neighbours of the context carry little information that exact
 counts of the 1–4 previous tokens do not already have. This is the representation, not the index.
+
+## 2026-12-25 19:15 UTC · M0 attempt 2 (D-003 option B) · pre-registration
+Hypothesis: used as the design intends (writing while it reads, never frozen), the HDC memory acts as a fuzzy
+per-file memory and adds information beyond an exact per-file cache.
+Setup: start from the seed-1 store trained on the 2.08M train tokens; read the dev scored half in order with the
+wake phase on (evidence recorded before each write); then the fit half the same way. Exact cache as in R-0006
+(unigram + bigram, per file). Mixtures fitted on the fit half, scored on the scored half.
+Prediction: KN5+HDC-online beats KN5 by 0.15–0.50 nats (it re-learns local repetition); KN5+cache+HDC beats
+KN5+cache by 0.00–0.04 → **fail** under the strict rule.
+Pass: KN5+cache+HDC ≤ KN5+cache − 0.05 (and KN5+HDC ≤ KN5 − 0.05). Seeds: 1 first; 3 if within 0.02 of the gate.
+
+## 2026-12-25 19:40 UTC · M0 attempt 2, seed 1 result → self-critique
+Result (x1c, seed 1): KN5 3.4231; KN5+HDC-online 2.8036; KN5+cache 2.7230; KN5+cache+HDC 2.6145.
+HDC adds 0.1085 over KN5+cache → passes the strict rule. My prediction (0.00–0.04) is refuted.
+Self-critique (protocol 6.8), what could make this fake:
+1. The exact cache baseline is weak: unigram+bigram, reset at each file. The HDC memory has 4–12 token contexts
+   and keeps memory across files of the dev stream. A stronger exact cache could take most of the 0.11.
+2. Leakage check: evidence is recorded before the write at t (wake_levels_out), keys use only tokens < t, the
+   scored half is read before the fit half, mixture weights are fitted on the fit half. No leak found in the code.
+### Pre-registration: attempt 2b (same run, stronger exact baseline)
+Strong exact cache: dynamic n-gram (orders 1–4) over everything read so far, Witten-Bell recursion on top of the
+static KN5, variants per-file and whole-stream; the best on the fit half is the baseline.
+Prediction: the strong cache gets 2.62–2.70; HDC adds 0.01–0.06 on top. Pass only if ≥ 0.05 in all 3 seeds' mean
+and no seed below 0.04.
+
+## 2026-12-25 20:05 UTC · M0 attempt 2b, seed 1
+Pre-registered strong-cache rule: the exact cache variant best on the fit half was per-file (fit 3.035 vs 3.141),
+and HDC added 0.0638 over it on the scored half → formally a pass.
+But on the scored half the whole-stream exact cache was better (2.5197 vs 2.5788), and HDC added only 0.018 over it.
+The halves disagree because they hold different files. Disclosed deviation (decided after seeing this): use the
+strongest exact baseline, all exact caches mixed together, weights fitted on one half, scored on the other, both
+directions (x1c_check.py). Seed 1: base 2.4940 → 2.4799 (gain 0.014), reverse direction 3.0312 → 3.0056 (gain 0.026);
+mean 0.020 < 0.05. Reading: against a fair exact baseline the online HDC memory adds ≈ 0.02 nats. The 0.11 seen at
+first came mostly from a weak baseline. Waiting for seeds 2–3 before concluding.
