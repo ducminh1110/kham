@@ -36,3 +36,22 @@ weak where KN backs off, and code adds many unseen identifiers that no fuzzy mat
 Refutation of the prediction: mean gain ≥ 0.05 with all three seeds ≥ 0.04.
 If M0 fails: per protocol section 8, diagnose (Step A/B), then consider the design's own fallback: drop HDC,
 keep the counting core, move on to M1 with better counting (∞-gram, PPM, CTW) as the R0 path.
+
+## 2026-12-25 ~18:15 UTC · M0 attempt 1, seed 1 in; failure procedure started
+X1b on Python, seed 1: KN5 3.4231 → KN5+HDC (gated ≤ 2) 3.4200, gain 0.0031 (pre-registered prediction 0.00–0.03: hit).
+On back-off positions (10.0%): gain 0.031. HDC everywhere: gain 0.0025 (λ fitted on the other half, slight overfit).
+Run cost: wake 17.8 min for 2.08M tokens (≈0.5 ms/token, 3 cores), 1.27M tiles (T2 197k, T3 1.03M, T4 42k), eval 1.7 min.
+(Earlier attempt with the keys memory-mapped on disk thrashed the page cache at 1.3–1.8 ms/token and was stopped;
+the store now lives in RAM during the run and is saved to /mnt/data at the end.)
+
+Step A (rule out a bug), toy task with a known answer (blocks [a, noise, b, y], y = f(a, b)):
+KN5 3.4223 → KN5+HDC everywhere 1.7195 (gain 1.70). The implementation does fuzzy matching as intended.
+Side finding: on the toy, KN never backs off below order 3, so the v0.2 trigger "only when back-off ≤ 2" never
+fires there (gated gain 0.0). The trigger is a poor proxy for "the exact context has lost information".
+
+Step B (measure the suspect directly): exact brute-force top-8 neighbours instead of LSH, seed 1 store, 2000
+scored + 2000 fit positions. Hit rate within θ: T2 0.915 / T3 0.489 / T4 0.662 (LSH: 0.793 / 0.105 / 0.552).
+Gains with exact neighbours: gated 0.008, everywhere 0.027 (on back-off positions 0.081).
+Diagnosis: the LSH index loses most T3 neighbours (≈5× fewer found), but even a perfect index leaves the gain
+far below 0.05. Root cause: on real code, fuzzy neighbours of the context carry little information that exact
+counts of the 1–4 previous tokens do not already have. This is the representation, not the index.

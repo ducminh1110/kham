@@ -24,10 +24,10 @@ from core import D, W, TOP, codebook, tiebreak, add_perm_into, pack_majority, ls
 from kn import KN
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--data", choices=["vi", "pystd"], default="vi")
+ap.add_argument("--data", choices=["vi", "pystd", "toy"], default="vi")
 ap.add_argument("--tokens", type=float, default=2.44e6)
 ap.add_argument("--seed", type=int, default=1)
-ap.add_argument("--cap", type=int, default=1_000_000)
+ap.add_argument("--caps", default="300000,1200000,100000", help="tiles per level T2,T3,T4")
 ap.add_argument("--tables", type=int, default=64)
 ap.add_argument("--bits", type=int, default=12)
 ap.add_argument("--per-table", type=int, default=24)
@@ -59,6 +59,7 @@ def encode(tokens, t, lv, bits, tb, acc, bag, key):
 
 @nb.njit
 def lookup(keys, sk, heads, nxt, pos, lv, key, per_table, short, ids, ds, cid, cdist):
+    # keys (C, W), sk (C, SK), nxt (T, C): one flat store, each level owns a fixed index range
     """Top-m by full distance among the `short` best candidates by sketch distance."""
     m = ids.shape[0]
     for j in range(short):
@@ -72,7 +73,7 @@ def lookup(keys, sk, heads, nxt, pos, lv, key, per_table, short, ids, ds, cid, c
             seen += 1
             d = 0
             for w in range(SK):
-                d += pc(key[w] ^ sk[lv, i, w])
+                d += pc(key[w] ^ sk[i, w])
             if d < cdist[short - 1]:
                 dup = False
                 for j in range(short):
@@ -84,14 +85,14 @@ def lookup(keys, sk, heads, nxt, pos, lv, key, per_table, short, ids, ds, cid, c
                     while k > 0 and cdist[k - 1] > d:
                         cdist[k] = cdist[k - 1]; cid[k] = cid[k - 1]; k -= 1
                     cdist[k] = d; cid[k] = i
-            i = nxt[lv, t, i]
+            i = nxt[t, i]
     for j in range(m):
         ids[j] = -1; ds[j] = 1 << 30
     for j in range(short):
         i = cid[j]
         if i < 0:
             break
-        d = hamming(key, keys[lv, i])
+        d = hamming(key, keys[i])
         if d < ds[m - 1]:
             k = m - 1
             while k > 0 and ds[k - 1] > d:
@@ -107,12 +108,12 @@ def evidence(sym, cnt, right, wrong, lv, ids, ds, s, reach):
         if i < 0 or ds[h] >= reach:
             continue
         r = 1.0 - ds[h] / reach
-        r = r * r * (right[lv, i] + 1.0) / (right[lv, i] + wrong[lv, i] + 2.0)
+        r = r * r * (right[i] + 1.0) / (right[i] + wrong[i] + 2.0)
         tot = 0.0; c = 0.0
         for k in range(TOP):
-            tot += cnt[lv, i, k]
-            if sym[lv, i, k] == s:
-                c = cnt[lv, i, k]
+            tot += cnt[0, i, k]
+            if sym[0, i, k] == s:
+                c = cnt[0, i, k]
         if tot > 0:
             num += r * c / tot
             den += r
@@ -120,23 +121,23 @@ def evidence(sym, cnt, right, wrong, lv, ids, ds, s, reach):
 
 
 @nb.njit
-def insert2(keys, sk, heads, nxt, pos, n, lv, key, cap):
+def insert2(keys, sk, heads, nxt, pos, n, lv, key, hi):
     i = n[lv]
-    if i >= cap:
+    if i >= hi[lv]:
         return -1
-    keys[lv, i, :] = key
-    sk[lv, i, :] = key[:SK]
+    keys[i, :] = key
+    sk[i, :] = key[:SK]
     nbm = heads.shape[2] - 1
     for t in range(heads.shape[1]):
         b = lsh_bucket(key, pos, lv, t, nbm)
-        nxt[lv, t, i] = heads[lv, t, b]
+        nxt[t, i] = heads[lv, t, b]
         heads[lv, t, b] = i
     n[lv] = i + 1
     return i
 
 
 @nb.njit(parallel=True)
-def wake_levels(tokens, a, b, bits, tb, keys, sk, sym, cnt, right, wrong, n, cap, heads, nxt, pos, params, stats):
+def wake_levels(tokens, a, b, bits, tb, keys, sk, sym, cnt, right, wrong, n, hi, heads, nxt, pos, params, stats):
     """Wake phase over tokens[a:b]. The levels have separate stores, so each level runs on its own core."""
     per_table = int(params[0]); theta = params[1]; reach = params[2]; short = int(params[3])
     for lv in nb.prange(L):
@@ -155,21 +156,21 @@ def wake_levels(tokens, a, b, bits, tb, keys, sk, sym, cnt, right, wrong, n, cap
             if best >= 0:
                 top = 0
                 for k in range(1, TOP):
-                    if cnt[lv, best, k] > cnt[lv, best, top]:
+                    if cnt[0, best, k] > cnt[0, best, top]:
                         top = k
-                if sym[lv, best, top] == s:
-                    right[lv, best] += 1
+                if sym[0, best, top] == s:
+                    right[best] += 1
                 else:
-                    wrong[lv, best] += 1
+                    wrong[best] += 1
             if best >= 0 and ds[0] < theta:
-                add_count(sym, cnt, lv, best, s, 1.0 - ds[0] / D)
+                add_count(sym, cnt, 0, best, s, 1.0 - ds[0] / D)
                 stats[lv, 1] += 1
             else:
                 p = num / den if den > 0 else 0.0
                 if p < 2.0 ** -6:
-                    i = insert2(keys, sk, heads, nxt, pos, n, lv, key, cap)
+                    i = insert2(keys, sk, heads, nxt, pos, n, lv, key, hi)
                     if i >= 0:
-                        sym[lv, i, 0] = s; cnt[lv, i, 0] = 1.0
+                        sym[0, i, 0] = s; cnt[0, i, 0] = 1.0
                         stats[lv, 0] += 1
             if lv == 2:
                 add_perm_into(bag, bits, tokens[t], 0, 1)
@@ -199,7 +200,7 @@ def score(tokens, positions, bits, tb, keys, sk, sym, cnt, right, wrong, heads, 
                 out_num[q, lv] = num; out_den[q, lv] = den; out_d[q, lv] = ds[0]
 
 
-def mm(name, shape, dtype, fill):
+def _mm_unused(name, shape, dtype, fill):
     a = np.lib.format.open_memmap(os.path.join(args.store, name), mode="w+", dtype=dtype, shape=shape)
     a[...] = fill
     return np.asarray(a)
@@ -211,6 +212,20 @@ if args.data == "vi":
     ev = np.fromfile("data/val.bin", dtype=np.uint16).astype(np.int64)
     evm = np.fromfile("data/val.mask", dtype=np.uint8).astype(bool)
     FIT, SCORE = (100_048, 200_000), (48, 100_000)    # dev-A fits λ, dev-B (X1's slice) is scored
+elif args.data == "toy":
+    # Step A sanity task with a known answer: blocks [a, n, b, y], a/b/n uniform over 64 symbols,
+    # n is noise, y = f(a, b) from a fixed random table. Exact counting needs (a, n, b) seen together;
+    # a fuzzy key that weights b, n, a can match blocks that share a and b. Only the y positions are scored.
+    g = np.random.default_rng(1234)
+    f = g.integers(200, 264, (64, 64))
+    def blocks(nb, rng):
+        a = rng.integers(0, 64, nb); nn = rng.integers(64, 128, nb); b = rng.integers(128, 192, nb)
+        out = np.stack([a, nn, b, f[a, b - 128]], 1).reshape(-1)
+        msk = np.tile(np.array([0, 0, 0, 1], bool), nb)
+        return out.astype(np.int64), msk
+    tr, _ = blocks(int(args.tokens) // 4, np.random.default_rng(1))
+    ev, evm = blocks(60_000, np.random.default_rng(2))
+    FIT, SCORE = (120_000, 240_000), (48, 120_000)
 else:
     P = "/mnt/data/kham/data/pystd/"
     tr = np.fromfile(P + "train.bin", dtype=np.uint16).astype(np.int64)[: int(args.tokens)]
@@ -219,17 +234,21 @@ else:
     half = len(ev) // 2
     FIT, SCORE = (half + 48, len(ev)), (48, half)     # dev second half fits λ, first half scored; test unread
 
-# ---- stores ----
+# ---- stores: one flat in-RAM store, each level owns a fixed range; saved to --store at the end ----
 os.makedirs(args.store, exist_ok=True)
-cap, T = args.cap, args.tables
-keys = mm("keys.npy", (L, cap, W), np.uint64, 0)
-nxt = mm("nxt.npy", (L, T, cap), np.int32, -1)
-sk = np.zeros((L, cap, SK), np.uint64)
-sym = np.full((L, cap, TOP), -1, np.int32)
-cnt = np.zeros((L, cap, TOP), np.float32)
-right = np.zeros((L, cap), np.int32)
-wrong = np.zeros((L, cap), np.int32)
-n = np.zeros(L, np.int64)
+T = args.tables
+caps = np.array([int(x) for x in args.caps.split(",")], np.int64)
+lo = np.concatenate([[0], np.cumsum(caps)[:-1]]).astype(np.int64)
+hi = (lo + caps).astype(np.int64)
+C = int(caps.sum())
+keys = np.zeros((C, W), np.uint64)
+sk = np.zeros((C, SK), np.uint64)
+nxt = np.full((T, C), -1, np.int32)
+sym = np.full((1, C, TOP), -1, np.int32)
+cnt = np.zeros((1, C, TOP), np.float32)
+right = np.zeros(C, np.int32)
+wrong = np.zeros(C, np.int32)
+n = lo.copy()
 rng = np.random.default_rng(99 + args.seed)
 pos = np.stack([np.stack([rng.choice(D, args.bits, replace=False) for _ in range(T)]) for _ in range(L)]).astype(np.int32)
 heads = np.full((L, T, 1 << args.bits), -1, np.int32)
@@ -243,9 +262,9 @@ st = np.zeros((L, 2))
 chunk = 200_000
 for a in range(48, len(tr), chunk):
     b = min(a + chunk, len(tr))
-    wake_levels(tr, a, b, bits, tb, keys, sk, sym, cnt, right, wrong, n, cap, heads, nxt, pos, params, st)
+    wake_levels(tr, a, b, bits, tb, keys, sk, sym, cnt, right, wrong, n, hi, heads, nxt, pos, params, st)
     el = time.time() - t0
-    print(f"wake {b/1e6:.2f}M tok  {el/60:.1f} min  {el/(b-48)*1e6:.0f} µs/tok (3 levels in parallel)  tiles {n.tolist()}  "
+    print(f"wake {b/1e6:.2f}M tok  {el/60:.1f} min  {el/(b-48)*1e6:.0f} µs/tok (3 levels in parallel)  tiles {(n - lo).tolist()}  "
           f"new {st[:, 0].astype(int).tolist()}  hebbian {st[:, 1].astype(int).tolist()}", flush=True)
 wake_min = (time.time() - t0) / 60
 
@@ -303,7 +322,7 @@ lam_all = fit(fitS, {1, 2, 3, 4, 5})
 low = scoS["back"] <= 2
 pb = mix(scoS, lam_b)
 res = dict(
-    args=vars(args), train_tokens=int(len(tr)), tiles=n.tolist(), wake_min=round(wake_min, 2), kn_sec=round(kn_sec, 1),
+    args=vars(args), train_tokens=int(len(tr)), tiles=(n - lo).tolist(), caps=caps.tolist(), level_full=(n >= hi).tolist(), wake_min=round(wake_min, 2), kn_sec=round(kn_sec, 1),
     eval_min=round(eval_min, 2), scored_positions=int(len(pb)), backoff_le2_share=round(float(low.mean()), 4),
     hdc_hit_rate=[round(float(x), 3) for x in scoS["hit"]],
     a_kn5=round(float(-np.log(scoS["pk"]).mean()), 4),
@@ -319,3 +338,10 @@ res["verdict"] = "keep HDC" if res["gain_b_vs_a"] >= 0.05 else "drop the HDC rep
 print(json.dumps(res, indent=1, ensure_ascii=False), flush=True)
 os.makedirs("/mnt/data/kham/logs", exist_ok=True)
 json.dump(res, open(f"/mnt/data/kham/logs/kham_{args.tag}.json", "w"), indent=1, ensure_ascii=False)
+
+t0 = time.time()
+for lv in range(L):
+    np.save(os.path.join(args.store, f"keys_T{lv+2}.npy"), keys[lo[lv]:n[lv]])
+    np.save(os.path.join(args.store, f"sym_T{lv+2}.npy"), sym[0, lo[lv]:n[lv]])
+    np.save(os.path.join(args.store, f"cnt_T{lv+2}.npy"), cnt[0, lo[lv]:n[lv]])
+print(f"store saved to {args.store} in {time.time()-t0:.0f}s", flush=True)
