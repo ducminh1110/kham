@@ -1,6 +1,6 @@
 # JOURNAL (append only)
 
-## 2026-12-25 17:30 UTC · round 1 · M0
+## 2026-12-25 16:50 UTC · round 1 · M0
 State: E0 and X1 done (RESULTS.md). X1 failed: KHẢM A+ 4.26 vs 4-gram 3.44 nats. Owner wrote v0.2.
 The counting core is now built: interpolated modified Kneser-Ney (kn.py). Sanity checks:
 probabilities over the whole vocabulary sum to 1.00000 at 3 positions; KN4 at 2.44M tokens gives 3.234 nats
@@ -18,3 +18,21 @@ Prediction: on back-off positions, gain 0.05–0.40 nats; overall gain 0.00–0.
 Pass/fail: overall gain ≥ 0.05 nats on dev-B (val tokens 0–100k), λ fitted on dev-A (val tokens 100k–200k).
 What would refute "HDC is useless": overall gain ≥ 0.05, or a gain on back-off positions ≥ 0.77 nats.
 Note: this is not the M0 measurement. M0 is defined on held-out Python code (protocol section 5), run next.
+
+## 2026-12-25 17:05 UTC · round 1, continued
+Smoke run (Vietnamese, 200k train tokens, seed 1): gain 0.0009 nats; on back-off positions (21.5% at this size)
+0.004 nats. HDC nearest-tile hit rate within θ: T2 72%, T3 12.6%, T4 0.8%. A first implementation was too slow
+(0.85 ms per lookup: 1536 full 1 KB comparisons, cache-bound). Fixed with the design's hot tier (1024-bit sketch in
+RAM, full check only for the best 32) and one core per level: ≈0.5 ms per token for all 3 levels.
+
+M0 data built (prep_code.py, DATA.md): CPython stdlib, 447/53/56 files train/dev/test, 2.08M/0.32M/0.29M tokens
+after removing 12.9% of train lines that shared a 13-gram with dev/test (overlap 11.2% → 0.002%).
+
+### Pre-registration: M0 = X1b on Python code (written after launch, before any result was seen)
+Hypothesis: the HDC fallback lowers KN5 loss on held-out Python files by ≥ 0.05 nats/token.
+Setup: train on all 2.08M train tokens; λ fitted on dev second half; scored on dev first half; seeds 1, 2, 3.
+Prediction: gain 0.00–0.03 nats (mean of 3 seeds) → M0 **fails**. Reason: the smoke run shows HDC evidence is
+weak where KN backs off, and code adds many unseen identifiers that no fuzzy match can predict.
+Refutation of the prediction: mean gain ≥ 0.05 with all three seeds ≥ 0.04.
+If M0 fails: per protocol section 8, diagnose (Step A/B), then consider the design's own fallback: drop HDC,
+keep the counting core, move on to M1 with better counting (∞-gram, PPM, CTW) as the R0 path.

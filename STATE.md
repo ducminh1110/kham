@@ -1,6 +1,6 @@
 # STATE (one page, overwritten each round)
 
-Updated: 2026-12-25 ~17:30 UTC
+Updated: 2026-12-25 17:05 UTC
 
 - Current milestone: **M0**: is HDC worth keeping? (X1b)
 - Design version: v0.2 (counting core + HDC fallback)

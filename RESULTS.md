@@ -40,3 +40,32 @@ and the sleep phase are not worth it." It does not. It is about 0.8 nats behind 
 4-gram trains in seconds. X1 = **fix the level encoding before going on** (design: "Kém xa: sửa mã hóa tầng").
 At short time budgets KHẢM does beat the transformer (4.26 after 2.3 min vs 4.14 after 15 min), but
 counting beats both by a wide margin.
+
+---
+# Protocol log (from 2026-12-25, format of the research protocol section 10)
+
+Machine for all rows below: 1 VM, 8× ARM Neoverse-N1, 15 GB RAM, no GPU. Code: git repo ~/minichat/kham.
+Rows R-0001…R-0003 are E0 and X1 above.
+
+## R-0004 · 2026-12-25 · M0 · R0 · counting core check
+Hypothesis: interpolated modified KN (kn.py) is a correct, stronger counting baseline than X1's 4-gram.
+Prediction: sums to 1; KN4 below 3.44 nats at 2.44M Vietnamese tokens.
+Result: sums 1.00000 at 3 positions. Vietnamese dev-B: KN4 3.234, KN5 3.212 (2.44M tok, 4 s); KN5 2.714 (25M tok, 104 s).
+Python dev (scored half): KN3 3.583, KN4 3.472, KN5 3.423, KN6 3.419; KN backs off to order ≤ 2 on 10.0%.
+Conclusion: baseline confirmed. KN5 at 25M tokens ≈ the 60-minute CPU transformer (2.711).
+
+## R-0005 · 2026-12-25 · M0 · R0 · X1b smoke (Vietnamese, 200k tokens, seed 1)
+Result: KN5 3.9953 → KN5+HDC 3.9944 (gain 0.0009); on back-off positions (21.5%) 5.026 → 5.022.
+Hit rate within θ: T2 72%, T3 12.6%, T4 0.8%. Wake 1.7 min (≈0.5 ms/token, 3 levels on 3 cores).
+Conclusion: smoke only, not a gate run.
+
+## R-0006 · 2026-12-25 · M0 side probe · R0 · KN5 + file cache on Python (dev only)
+Hypothesis (backlog "session cache"): code repeats local names; a per-file unigram + bigram cache mixed with KN5
+lowers loss on unseen files.
+Prediction: not pre-registered (exploratory probe while X1b ran). Flagged as unusually good, so checked below.
+Config: cache_probe.py; window 2000 tokens; λ grid fitted on dev second half, scored on dev first half.
+Result: KN5 3.4231 → KN5+cache **2.7230** nats/token (gain 0.700). λ_uni 0.05, λ_bi 0.45.
+Self-check: the cache uses only tokens before t in the same file (counts updated after the prediction); the
+mixture is a proper distribution; λ was not chosen on the scored half. Consistent with the code-naturalness
+literature (cache n-grams strongly beat plain n-grams on code; recalled, sources not yet opened).
+Conclusion: the strongest R0 lead so far. To confirm on Vietnamese text and with seeds/other splits.
