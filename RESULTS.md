@@ -69,3 +69,6 @@ Self-check: the cache uses only tokens before t in the same file (counts updated
 mixture is a proper distribution; λ was not chosen on the scored half. Consistent with the code-naturalness
 literature (cache n-grams strongly beat plain n-grams on code; recalled, sources not yet opened).
 Conclusion: the strongest R0 lead so far. To confirm on Vietnamese text and with seeds/other splits.
+Addendum (same day): the same probe on the Vietnamese chat set (cache = previous 2000 tokens of the val stream,
+bigram cache over the whole earlier stream; λ fitted on dev-A, scored on dev-B): KN5 3.2121 → **3.1141**
+(gain 0.098; λ_uni 0, λ_bi 0.10). Much smaller than on code, as expected: chat text repeats less locally.
