@@ -91,3 +91,26 @@ Conclusion: no implementation bug; the "back-off ≤ 2" trigger can miss exactly
 ## R-0009 · 2026-12-25 · M0 Step B · exact neighbours (oracle.py, seed 1 store, 2000+2000 positions)
 Result: hit rate T2/T3/T4 0.915/0.489/0.662 (LSH 0.79/0.105/0.55); gain gated 0.008, everywhere 0.027.
 Conclusion: LSH loses ≈ 4/5 of T3 neighbours, but a perfect index still stays below 0.05. Limit = representation.
+
+## R-0010 · 2026-12-25 · M0 attempt 2 · R0 · online HDC memory (x1c.py), 3 seeds
+Hypothesis: writing while reading (the design's mode), the HDC memory adds information beyond exact caches.
+Prediction (JOURNAL, before results): +HDC over KN5+cache 0.00–0.04 → fail. **Refuted for the weak cache.**
+Config: stores from R-0007 (seeds 1/2/3), wake on during dev reading (evidence logged before each write), scored half
+read first; λ/weights fitted on the other half. Online pass 4.3–7.6 min for 320k tokens.
+Results (scored half, nats/token, mean of 3 seeds, sd ≤ 0.003):
+| model | loss | HDC gain |
+|---|---|---|
+| KN5 | 3.4231 | |
+| KN5 + HDC online | 2.8008 | 0.622 vs KN5 |
+| KN5 + uni/bigram file cache | 2.7230 | |
+| KN5 + that cache + HDC | 2.6131 | 0.110 vs that cache |
+| KN5 + per-file dynamic 4-gram cache (pre-registered pick on the fit half) | 2.5788 | |
+| … + HDC | 2.5139 | 0.065 |
+| strongest exact baseline: KN5 + per-file + whole-stream dynamic caches + bigram cache, 2-fold | 2.494 / 3.031 | |
+| … + HDC, 2-fold | 2.479 / 3.005 | **0.020 ± 0.001** |
+Self-critique: the formal pre-registered rule says pass (0.065), but the halves disagree on which exact cache is best,
+and against the strongest exact baseline (fitted both ways) HDC adds 0.020. The design itself says KHẢM must beat
+its nearest competitor, not a weak baseline. Deviation decided after seeing results; disclosed here and in JOURNAL.
+Conclusion: **M0 not passed** under the fair comparison. The HDC memory works as a fuzzy cache that is slightly
+worse than an exact dynamic n-gram cache (2.80 vs ≈ 2.52 alone) and adds ≈ 0.02 nats on top of it.
+Side result worth keeping: pure counting with dynamic caches takes code dev loss from 3.42 to 2.49 nats (−0.93).

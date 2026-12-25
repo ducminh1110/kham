@@ -26,3 +26,11 @@ or the way HDC is used.
 
 Pre-stated strict rule for B: it only counts if KN5+cache+HDC beats KN5+cache by ≥ 0.05 nats (besides beating KN5),
 so a pass cannot come from merely re-implementing a cache.
+
+## D-004 · 2026-12-25 · M0 after attempt 2 (agent)
+Attempt 2 (online HDC) adds 0.020 ± 0.001 nats over the strongest exact counting baseline (R-0010): below 0.05.
+Attempts used: 2 of 8. Both were R0. Next, per D-003: option C (AST / data-flow keys from the original design's
+T2/T3 levels for code), a different design tier, est. 4–6 h. If C adds < 0.05 over the strongest exact baseline
+with exact neighbours (upper bound first, as in R-0009, before building the index), apply option D: drop the HDC
+representation from the language-model path (v0.2 rule) and write ESCALATION.md for M0 per protocol 9.4, with
+the counting + cache line as the recommended way forward to M1.
