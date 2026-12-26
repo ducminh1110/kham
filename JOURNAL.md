@@ -249,3 +249,8 @@ Tiles retrieved for the task (top K per arity) become primitives T0../B0.. in th
 element maps/filters/aggregates over list parameters, and as unary steps in deeper levels. Solutions carry the tile
 definitions as closed factories. Prediction vs R-0056 (11/43): MBPP +0..+4, HE 0..+2; risk: chance fits from the
 bigger search space (−2). Refuted if either moves by ≥ 5.
+
+## 2026-12-26 · Next: search depth (R-0061)
+With choice near its ceiling and coverage not closable by harvesting, test whether the enumerative half is
+budget-bound: 3× evaluations (360k, wall cap 60 s). Prediction: +0..+3 tasks per set (enumeration finds short
+expressions; deeper levels add mostly chance fits).
