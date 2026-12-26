@@ -8,7 +8,7 @@ For token t starting at character offset o, the features come only from text[:o]
 Writes /mnt/data/kham/data/pystd/{train,dev}_syn.npy: int32 (n_tokens, NF), aligned with train.bin / dev.bin
 (row of -1 at <|doc|> positions), and syn_vocab.json.
 """
-import argparse, bisect, builtins, io, json, keyword, sys, tokenize
+import argparse, bisect, builtins, io, json, keyword, sys, tokenize, zlib
 from pathlib import Path
 import numpy as np
 from tokenizers import Tokenizer
@@ -24,6 +24,25 @@ STR_T = {tokenize.STRING, getattr(tokenize, "FSTRING_START", -1), getattr(tokeni
 END_STR = {tokenize.STRING, getattr(tokenize, "FSTRING_END", -3), getattr(tokenize, "TSTRING_END", -6)}
 BUILTINS = set(dir(builtins))
 BLOCK_KW = {"def", "class", "if", "elif", "else", "for", "while", "try", "except", "finally", "with", "async", "match", "case"}
+
+
+NNAMES = 8
+
+
+class Scope(set):
+    """A set of bound names that also remembers the order of the latest binding (most recent last)."""
+    def __init__(self, items=()):
+        super().__init__(); self.order = []
+        for x in items:
+            self.add(x)
+
+    def add(self, x):
+        if x in self:
+            self.order.remove(x)
+        super().add(x); self.order.append(x)
+
+    def recent(self):
+        return self.order[-NNAMES:][::-1]
 
 
 class Vocab:
@@ -93,9 +112,10 @@ def snapshots(toks, V):
     head, ntok, br1, br2, depth, blk1, blk2, prev1, prev2, plus bind (index 9 here, column 'bind')."""
     n = len(toks)
     S = np.zeros((n + 1, 10), np.int32)
+    NM = np.zeros((n + 1, NNAMES), np.int64)   # crc32+1 of the latest bound names in the innermost scope
     head, ntok, brs, blocks, prevs = "start", 0, [], [], ["BOF", "BOF"]
     last_head_line = "start"
-    scopes = [set()]          # module scope at the bottom; one set per def
+    scopes = [Scope()]        # module scope at the bottom; one per def
     params = [set()]
     scope_is_def = [False]
     pending_scope = None      # params collected for a def whose INDENT has not come yet
@@ -108,6 +128,9 @@ def snapshots(toks, V):
         S[i] = [V(0, head), V(1, min(ntok, 6)), V(2, brs[-1] if brs else "-"), V(3, brs[-2] if len(brs) > 1 else "-"),
                 V(4, min(len(brs), 3)), V(5, blocks[-1] if blocks else "-"), V(6, blocks[-2] if len(blocks) > 1 else "-"),
                 V(7, prevs[-1]), V(8, prevs[-2]), V(10, bind)]
+        sc = next(x for x in reversed(scopes) if x is not None)
+        for j, nm in enumerate(sc.recent()):
+            NM[i, j] = zlib.crc32(nm.encode()) + 1
     snap(0)
     for i, (tp, s, a, b) in enumerate(toks):
         c = tclass(tp, s)
@@ -124,7 +147,7 @@ def snapshots(toks, V):
         if tp == tokenize.INDENT:
             blocks.append(last_head_line)
             if last_head_line == "KW_def" and pending_scope is not None:
-                scopes.append(set(pending_scope)); params.append(set(pending_scope)); scope_is_def.append(True)
+                scopes.append(Scope(pending_scope.order)); params.append(set(pending_scope)); scope_is_def.append(True)
             else:
                 scopes.append(None); params.append(None); scope_is_def.append(False)
             pending_scope = None
@@ -152,7 +175,7 @@ def snapshots(toks, V):
             if head in ("KW_import", "KW_from"):
                 in_import = True
             if head == "KW_def":
-                pending_scope = set()
+                pending_scope = Scope()
         ntok += 1
         if tp == tokenize.NAME and not keyword.iskeyword(s):
             if prev_sig == ("OP", "."):
@@ -219,7 +242,7 @@ def snapshots(toks, V):
         prev_sig = ("NAME", s) if tp == tokenize.NAME else ("OP", s) if tp == tokenize.OP else (c, "")
         prevs = [prevs[-1], c if c != "NAME" else "NAME"]
         snap(i + 1)
-    return S
+    return S, NM
 
 
 def complete_keys(toks):
@@ -237,13 +260,15 @@ def complete_keys(toks):
 def file_features(text, offsets, V):
     """offsets: start char offset of each BPE token of the file. Returns (n, NF) int32."""
     toks, ok = py_tokens(text)
-    S = snapshots(toks, V)
+    S, NM = snapshots(toks, V)
     keys = complete_keys(toks)
     out = np.zeros((len(offsets), NF), np.int32)
+    names = np.zeros((len(offsets), NNAMES), np.int64)
     piece = 0; last_partial = -1
     for j, o in enumerate(offsets):
         K = bisect.bisect_right(keys, 2 * o)
         row = S[K]
+        names[j] = NM[K]
         pc = partial_class(toks[K][0], text[toks[K][2]:o]) if K < len(toks) and toks[K][2] < o else None
         if pc is not None:
             piece = piece + 1 if last_partial == K else 1
@@ -260,7 +285,7 @@ def file_features(text, offsets, V):
         out[j, 10] = row[9]
         out[j, 11] = V(11, "start" if o == ls else ("ws" if at_start else "mid"))
         out[j, 12] = V(12, ind)
-    return out, ok
+    return out, ok, names
 
 
 def encode_file(tok, text):
@@ -278,7 +303,7 @@ def build(split_name, files, stream, tok, V):
     DOC = 0
     docs = np.split(stream, np.where(stream == DOC)[0])[1:]
     assert len(docs) == len(files), (len(docs), len(files))
-    rows = []; bad = 0; misaligned = 0
+    rows = []; nrows = []; bad = 0; misaligned = 0
     for f, d in zip(files, docs):
         text = (SRC / f).read_text(errors="replace")
         body = d[1:]
@@ -295,11 +320,12 @@ def build(split_name, files, stream, tok, V):
             misaligned += 1
             offs = offs + [offs[-1] if offs else 0] * (len(body) - len(offs))
             offs = offs[:len(body)]
-        F, ok = file_features(text, offs, V)
+        F, ok, NMf = file_features(text, offs, V)
         bad += not ok
         rows.append(np.full((1, NF), -1, np.int32))
         rows.append(F)
-    out = np.concatenate(rows)
+        nrows.append(np.zeros((1, NNAMES), np.int64)); nrows.append(NMf)
+    out = np.concatenate(rows); build.names = np.concatenate(nrows)
     assert len(out) == len(stream)
     return out, bad, misaligned
 
@@ -319,8 +345,12 @@ def check(n, seed=0):
             continue
         j = int(rng.integers(1, len(offs)))
         o = offs[j]
-        full, _ = file_features(text, [o], V)
-        trunc, ok_t = file_features(text[:o], [o], V)
+        full, _, fn = file_features(text, [o], V)
+        trunc, ok_t, tn = file_features(text[:o], [o], V)
+        if not np.array_equal(fn, tn):
+            bad += 1
+            print("NAMES MISMATCH", f, o, repr(text[max(0, o - 40):o]))
+            continue
         tested += 1
         cols = [c for c in range(NF) if ok_t or COLS[c] != "partial"]   # a cut inside a string stops the tokenizer
         skipped_partial += not ok_t
@@ -348,6 +378,7 @@ if __name__ == "__main__":
         stream = np.fromfile(P / f"{name}.bin", dtype=np.uint16).astype(np.int64)
         F, bad, mis = build(name, split[name], stream, tok, V)
         np.save(P / f"{name}_syn.npy", F)
+        np.save(P / f"{name}_scope.npy", build.names)
         info[name] = dict(tokens=len(F), tokenize_errors=bad, misaligned_files=mis)
         print(name, info[name], flush=True)
     info["vocab_sizes"] = {COLS[c]: len(V.d[c]) for c in range(NF)}

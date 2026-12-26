@@ -20,6 +20,9 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--probs", default="x1c_py_s1", help="x1c probs npz with the base components (same positions)")
 ap.add_argument("--tag", default="x1d_py_s1")
 ap.add_argument("--recall", type=int, default=300, help="queries for a full-8192 brute-force recall check")
+ap.add_argument("--key", default="v1", choices=["v1", "v2"],
+                help="v1: 13 syntax columns + last 3 tokens (19 votes). v2 (attempt 4): + tokens t-4..t-6 and the set of "
+                     "up to 8 latest bound names in scope (data flow, T3), variable vote count with a tie-break vote")
 args = ap.parse_args()
 
 P = "/mnt/data/kham/data/pystd/"
@@ -153,9 +156,75 @@ def build_keys(F, stream, feat_tab, tok_tab, keys, sk):
                 sk[t, wd] = maj
 
 
+@nb.njit(cache=True)
+def mix64(x):
+    x = (x ^ (x >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+    x = (x ^ (x >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+    return x ^ (x >> np.uint64(31))
+
+
+@nb.njit(parallel=True, cache=True)
+def build_keys_v2(F, NMS, stream, feat_tab, tok6, role_nm, tie, seed, keys, sk):
+    """Majority of: 13 syntax items (1 vote), tokens t-1..t-6 (4,3,2,2,1,1 votes), each bound name in scope
+    (1 vote, role ⊗ name vector, a set: no position), plus one tie-break vote when the total is even."""
+    n = len(stream); NF = F.shape[1]; NN = NMS.shape[1]
+    LAGV = np.array([4, 3, 2, 2, 1, 1])
+    for t in nb.prange(n):
+        if F[t, 0] < 0:
+            continue
+        nn = 0
+        for j in range(NN):
+            if NMS[t, j] != 0:
+                nn += 1
+        total = NF + 13 + nn
+        even = total % 2 == 0
+        if even:
+            total += 1
+        thr = total // 2 + 1
+        for wd in range(128):
+            c = np.zeros(6, np.uint64)
+            for it in range(NF + 13 + nn + (1 if even else 0)):
+                if it < NF:
+                    x = feat_tab[it, F[t, it], wd]
+                elif it < NF + 13:
+                    r = it - NF; acc = 0; lag = 0
+                    for L in range(6):
+                        acc += LAGV[L]
+                        if r < acc:
+                            lag = L + 1; break
+                    tk = stream[t - lag] if t - lag >= 0 else 0
+                    x = tok6[lag - 1, tk, wd]
+                elif it < NF + 13 + nn:
+                    j = it - NF - 13
+                    x = role_nm[wd] ^ mix64(np.uint64(NMS[t, j]) * np.uint64(0x9E3779B97F4A7C15) + np.uint64(wd) * np.uint64(0xD1B54A32D192ED03) + seed)
+                else:
+                    x = tie[wd]
+                carry = x
+                for b in range(6):
+                    nw = c[b] ^ carry; carry = c[b] & carry; c[b] = nw
+            gt = np.uint64(0); eq = ~np.uint64(0)
+            for b in range(5, -1, -1):
+                if (thr >> b) & 1:
+                    eq = eq & c[b]
+                else:
+                    gt = gt | (eq & c[b]); eq = eq & ~c[b]
+            maj = gt | eq
+            keys[t, wd] = maj
+            if wd < 16:
+                sk[t, wd] = maj
+
+
 keys = np.zeros((len(stream), W), np.uint64); sk = np.zeros((len(stream), SKW), np.uint64)
 t0 = time.time()
-build_keys(F, stream, feat_tab, tok_tab, keys, sk)
+if args.key == "v1":
+    build_keys(F, stream, feat_tab, tok_tab, keys, sk)
+else:
+    NMS = np.concatenate([np.load(P + "train_scope.npy"), np.load(P + "dev_scope.npy")])
+    tok6 = rnd(6, 8192) ^ rnd(6)[:, None, :]
+    for L in range(6):
+        tok6[L] = np.roll(tok6[L], L, axis=1)
+    build_keys_v2(F, NMS, stream, feat_tab, tok6, rnd(), rnd(), np.uint64(args.seed), keys, sk)
+    del NMS, tok6
 print(f"H: keys built {time.time()-t0:.0f}s ({keys.nbytes/1e9:.2f} GB)", flush=True)
 
 KS = np.array([8, 32]); TAUS = np.array([16.0, 48.0, 128.0, 400.0])

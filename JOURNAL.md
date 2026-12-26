@@ -127,3 +127,15 @@ First time an HDC component adds information the exact models lack: syntactic st
 Owner messages meanwhile: wants the long-run structure tuned toward frontier with very fast training, and asked
 whether GPU helps. Answered honestly (no structure guarantees frontier; HDC search is GPU-friendly; compare on equal
 hardware). Plan: decide the v0.3 structure from M0 + M1 evidence, not from hope.
+
+## 2026-12-26 · M0 attempt 4 · pre-registration (runs only if attempt 3 fails after 3 seeds) · R0
+Same direction as attempt 3 (allowed: attempt 3 improved the best dev score, protocol 6.9). One change: key v2.
+Hypothesis: what HDC can do and an exact count table cannot is condition on a *set* and on partial matches of a
+longer history. Key v2 = attempt 3's key + tokens t-4..t-6 (votes 4,3,2,2,1,1 for t-1..t-6) + the set of up to 8
+latest bound names in the innermost scope (data flow, design level T3), each name one vote, no position.
+The exact count model S stays as it was (it cannot use a set), so the comparison is still against everything the
+exact side has: base + S. The names feature passed the same causality test (1,500 positions, 0 mismatches).
+Prediction: H-v2 over base+S 0.035–0.065 (attempt 3 seed 1: 0.040).
+Pass: ≥ 0.05 mean over 3 codebook seeds, both folds, same harness. If it passes, M0 is confirmed per protocol 6.1
+with a new seed on the untouched test set (logged in TEST_LOG.md) before it counts.
+Guard against the garden of forking paths: v2 is the only variant that will be tried in attempt 4.
