@@ -207,3 +207,12 @@ time" (protocol), not a claim that counting beats transformers in general. The g
 quality claim.
 Conclusion: M1 conditions met on dev (below best n-gram/∞-gram in all domains; gap to the transformer measured).
 Next: one test confirmation run (pre-registered below in JOURNAL).
+
+## R-0017 · 2026-12-26 · M1 test confirmation (test run 1 of 2) · R0
+bits/byte on test: best n-gram/∞-gram → KHAM v0.3 doc-only (→ + stream cache); transformer 5 / 60 min:
+- vi_wiki 1.071 → 0.995 (0.738); 2.512 / 1.616
+- en_wiki 1.837 → 1.587 (1.584); 3.067 / 2.407
+- vi_news 1.314 → 1.215 (1.199); 2.249 / 1.769
+- code    1.856 → 1.246 (1.204); 3.424 / 2.372
+Prediction (gains 0.05–0.6 bpb, code largest): held (0.076–0.610, code largest). Build 253 s.
+Conclusion: **M1 passed.** Caveat as in R-0016: same CPU, same time; the transformer is compute-starved here.

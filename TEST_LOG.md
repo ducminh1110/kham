@@ -14,3 +14,4 @@ Result run 1: gain 0.0765 nats on test (pass). No second test run needed for M0.
 
 ## 2026-12-26 · M1 test run 1 of 2
 m1eval.py --split test --orders 4,5 (tag m1_test); m1_tfeval.py tf5/tf60 --split test. Result: RESULTS R-0017.
+Result run 1: pass in all four domains (R-0017). No second test run needed for M1.

@@ -1,7 +1,6 @@
 # STATE (2026-12-26)
-- Milestone: **M0 passed** (R-0014, test gain 0.0765 nats). Now: **M1** (vi + en + code language modelling, bits/byte).
-- Best M0 system: strong exact side + HDC key v2 (k = 32, τ = 128).
-- Running: run_chain3.sh → prep_m1.py (dedup + split + BPE 16k + 13-gram decontamination) on /mnt/data/kham/data/m1.
-- Next: m1eval.py on dev (KN4/5/6, KN+∞, KHAM v0.3), transformer baselines at equal time and 60 min, C0 size table.
-- Owner directions logged: proprietary runtime, dedup tooling (done), compact files (research/compact-files.md).
-- GPU: Colab T4 503; Modal needs a payment method. CPU only for now.
+- **M0 passed** (R-0014), **M1 passed** (R-0017, reports/M1.md). Next milestone: **M2** (write correct functions:
+  HumanEval+/MBPP+ via EvalPlus, pass@1 ≥ an open ~1B model; TARGETS.md to be filled from primary sources first).
+- Engineering in parallel with M2 preparation: compact files C0–C4 (count tables 2.6 GB raw vs 27 MB xz text).
+- Accelerators: Colab free TPU/GPU quota used up on both accounts; colab_retry.sh retries; JAX search ready.
+- Machine limit: ≈ 5.5 GB free RAM (owner's other services); memguard.sh protects them.
