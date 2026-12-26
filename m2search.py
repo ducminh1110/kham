@@ -646,7 +646,8 @@ def retrieve(prompt, n_args, top):
           if t["lo"] <= n_args <= t["hi"]]
     sc = [x for x in sc if x[0] > 0]
     sc.sort(reverse=True)
-    return [TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]]
+    return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
+            [TILES["tiles"][i].get("n_merged", 1) for _, i in sc[:top]])
 
 
 RGLOBS = None
@@ -765,7 +766,7 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
     where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
     the examples (in word-score order), the first robust one (crash <= 50%, type change <= 25% on mutated
     inputs) is used; else the first fitting one."""
-    cands, srcs = retrieve(prompt, len(params), abs(args.retr))
+    cands, srcs, nmerged = retrieve(prompt, len(params), abs(args.retr))
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r); fits = []
@@ -811,10 +812,13 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
     for f in robust:
         groups.setdefault(f[3], []).append(f)
     if args.tile_checks:
-        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -min(f[5] for f in g), -g[0][0]))
+        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g),
+                                                       -min(f[5] for f in g), -g[0][0]))
         best = sorted(best, key=lambda f: (f[5], f[0]))
     else:
-        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -g[0][0]))
+        # a merged tile stands for several sources with the same behaviour (sleep phase, m2sleep.py)
+        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g),
+                                                   -g[0][0]))
     return cands[best[0][0]]
 
 

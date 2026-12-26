@@ -68,3 +68,7 @@ Added: more_itertools (MIT), toolz (BSD-3), boltons (BSD), funcy (BSD), pydash (
 humanize (MIT), python-dateutil (BSD-3), from PyPI. 12,327 tiles.
 Declined (owner asked 2026-12-26 for unlicensed books/tutorials "for testing only"): not used, because the protocol
 requires licensed data and the tile store is published in this public repo verbatim. Licensed tutorials are used instead.
+Added: anthropics/skills (every skill folder carries Apache-2.0 LICENSE.txt, checked one by one): 75 .py files for
+tiles, SKILL.md prose for programming English (L0). Declined: x1xhlol/system-prompts-and-models-of-ai-tools (owner
+asked 2026-12-26): leaked prompts of commercial products, not a licensed skills set; hard rule on commercial-model
+material.
