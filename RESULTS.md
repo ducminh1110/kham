@@ -431,3 +431,8 @@ Change: syllable pairs containing a function syllable (của, và, là, các, m�
 152 s, 11.1M tokens after joining, file 5.3 MB. Hand check, same 10 probe words as R-0041: junk neighbours gone
 (vua → quốc_vương, vị_vua, hoàng_đế, nhà_vua; toán_học → vật_lý, lý_thuyết, hình_học; học_sinh → trung_học,
 sinh_viên, giáo_viên). No licensed Vietnamese similarity set yet, so no number; this is a qualitative check only.
+
+## R-0044 · 2026-12-26 · M2: intent prior also from task-like corpora (prior_task.json) · R0
+Runs 51968912920 (HE dev), 51968921064 (MBPP dev), tile-first + spec + expand 3: HE+ 10 (11.8%), MBPP+ 42 (23.0%).
+No change vs R-0042 (null result). The prior is dominated by the large packages (49k functions); the task corpora add
+too few docstring functions to move it. Kept prior_wide.json as default.
