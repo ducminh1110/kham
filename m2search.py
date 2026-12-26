@@ -33,6 +33,7 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
 ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
 ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid"])
@@ -128,6 +129,31 @@ def parse_examples(prompt, name):
         if k not in seen:
             seen.add(k); uniq.append((a, o))
     return uniq
+
+
+def factory(name, code):
+    """A tile as a closed definition `name` (its helpers and imports stay local), for composing pieces."""
+    return f"def _mk_{name}():\n" + textwrap.indent(code, "    ") + f"\n    return _tile\n{name} = _mk_{name}()\n"
+
+
+def compose_pieces(prompt, n_params):
+    """Top-K retrieved tiles of arity 1 (T0..) and 2 (B0..) as callables for the search (D-015)."""
+    comp, defs = {}, {}
+    for ar, pre in ((1, "T"), (2, "B")):
+        if ar == 2 and n_params < 2:
+            continue
+        codes, _, _ = retrieve(prompt, ar, args.compose)
+        for i, code in enumerate(codes):
+            nm = f"{pre}{i}"; src = factory(nm, code); ns = dict(GLOBS)
+            signal.setitimer(signal.ITIMER_REAL, 0.5)
+            try:
+                exec(src, ns)
+                comp[nm] = ns[nm]; defs[nm] = src
+            except (Exception, TO):
+                pass
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+    return comp, defs
 
 
 def seq_examples(prompt, ex):
@@ -306,10 +332,17 @@ if args.sketch in (2, 3, 4):
     MINED_N = {x["t"]: x["n"] for x in MINED}
 
 
-def search(params, ex, budget, max_exprs, k=1):
+def search(params, ex, budget, max_exprs, k=1, comp=None):
     """Bottom-up enumeration with observational equivalence; returns the list of matching expressions found
     (shortest first, at most k)."""
     matches = []
+    # D-015 composing pieces: retrieved tiles become primitives (T0.. for one argument, B0.. for two)
+    comp = comp or {}
+    G = dict(GLOBS); G.update(comp)
+    un1 = sorted(n for n in comp if n.startswith("T")); bin2 = sorted(n for n in comp if n.startswith("B"))
+    UNx = UN + [(n + "({})", None) for n in un1]
+    EUN = ELEM_UN + [n + "(x)" for n in un1]
+    EPR = ELEM_PRED + [n + "(x)" for n in un1]
     target = tuple(repr(o) for _, o in ex)
     envs = [dict(zip(params, a)) for a, _ in ex]
     bank = {}            # outputs-repr tuple -> expression (shortest first)
@@ -326,7 +359,7 @@ def search(params, ex, budget, max_exprs, k=1):
         for env in envs:
             signal.setitimer(signal.ITIMER_REAL, 0.05)
             try:
-                v = eval(expr, GLOBS, dict(env))
+                v = eval(expr, G, dict(env))
             except TO:
                 return None
             except (Exception, MemoryError):
@@ -386,16 +419,23 @@ def search(params, ex, budget, max_exprs, k=1):
                     for b in plain:
                         if a != b:
                             add(f"({a} if {c} else {b})", L0)
+        import itertools as _it
+        for n in un1:
+            for p in params:
+                add(f"{n}({p})", L0)
+        for n in bin2:
+            for p, q in _it.permutations(params, 2):
+                add(f"{n}({p}, {q})", L0)
         for p in params:          # comprehensions over each parameter
-            for f in ELEM_UN:
+            for f in EUN:
                 r = add(f"[{f} for x in {p}]", L0)
                 if r:
                     return r
-                for g in ELEM_PRED:
+                for g in EPR:
                     r = add(f"[{f} for x in {p} if {g}]", L0)
                     if r:
                         return r
-            for g in ELEM_PRED:
+            for g in EPR:
                 for agg in ("sum", "len", "any", "all", "max", "min"):
                     r = add(f"{agg}([1 for x in {p} if {g}])" if agg == "len" else f"{agg}([x for x in {p} if {g}])", L0)
                     if r:
@@ -405,7 +445,7 @@ def search(params, ex, budget, max_exprs, k=1):
             Ln = []
             prev = [e for L in levels for e in L]
             for e in levels[-1]:
-                for u, _ in UN:
+                for u, _ in UNx:
                     r = add(u.format(e), Ln)
                     if r:
                         return r
@@ -943,7 +983,9 @@ def solve(item):
         try:
             if tile:
                 raise StopIteration
-            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
+            comp, cdefs = compose_pieces(prompt, len(params)) if args.compose else ({}, {})
+            GLOBS.update(comp)
+            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k, comp=comp)
             if os.environ.get("KHAM_EVLOG"):
                 print("EVLOG", name, LAST_N_EV[0], file=sys.stderr)
             expr = None
@@ -965,6 +1007,11 @@ def solve(item):
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
         sol = expr or None
+        used = [n for n in (cdefs if args.compose and not tile else {}) if sol and re.search(r"\b" + n + r"\(", sol)]
+        pre_defs = "".join(cdefs[n] for n in used)
+        for n in list(GLOBS):
+            if re.fullmatch(r"[TB]\d+", n):
+                GLOBS.pop(n)
         if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
     secs = time.time() - t0
@@ -978,12 +1025,14 @@ def solve(item):
             solution = (prompt + "\nimport math, collections, functools, itertools, re, string, operator, heapq, bisect\n"
                         + tile + f"\ndef {name}({', '.join(params)}):\n    return {call}\n")
         return tid, solution, len(ex), attempted, "TILE " + tile.split("\n")[1].strip()[:60], secs
+    pre_defs = locals().get("pre_defs", "")
     if args.dataset == "humaneval":
         imp = "\n    import math, collections, functools" if sol else ""
-        solution = head + (f"{imp}\n    return {sol}\n" if sol else "\n    pass\n")
+        pd = ("\n" + textwrap.indent(pre_defs, "    ")) if pre_defs else ""
+        solution = head + (f"{imp}{pd}\n    return {sol}\n" if sol else "\n    pass\n")
     else:
         sig = ", ".join(params) if params else "*args"
-        solution = prompt + f"\nimport math, collections, functools\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
+        solution = prompt + f"\nimport math, collections, functools\n{pre_defs}def {name}({sig}):\n    return {sol if sol else 'None'}\n"
     if args.dump and attempted:
         rec = {"task_id": tid, "params": params, "found": found if found else [], "picked": sol}
         if args.dataset == "dream" and found:

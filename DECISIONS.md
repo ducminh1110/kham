@@ -122,3 +122,8 @@ hard protocol rule, and KHẢM stores code verbatim, so unlicensed input would b
 system prompts are not used (hard rule on commercial-model output; also KHẢM cannot follow instructions yet, M4).
 R-0048 showed that size alone adds chance fits; so every growth step is followed by the sleep phase (m2sleep.py):
 tiles with identical behaviour on fixed probes merge into one tile with the union of their words.
+
+## D-015 · 2026-12-26 · M2 layer change: compose pieces inside the search
+Evidence: R-0058 oracle (choice near ceiling, 87/183 MBPP dev tasks have no fitting tile, more stores do not help).
+Decision: test tiles as search primitives (the KHẢM "mosaic" idea) before any other layer. Scored on dev,
+deterministic budget, audited sources.

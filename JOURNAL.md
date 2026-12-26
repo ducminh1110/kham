@@ -243,3 +243,9 @@ Two generic changes: (a) seq_ex: a sequence listed in the text becomes extra exa
 with the given asserts; (b) tile_pick text: among fitting robust tiles take the best word match to the task instead of
 the most-agreed behaviour. Prediction vs R-0050 (12/40): (a) +0..+2 MBPP, 0 HE; (b) −2..+3 each. Refuted if (b)
 moves either set by ≥ 4.
+
+## 2026-12-26 · D-015 composing pieces, pre-registered (R-0059)
+Tiles retrieved for the task (top K per arity) become primitives T0../B0.. in the enumerative search: direct calls,
+element maps/filters/aggregates over list parameters, and as unary steps in deeper levels. Solutions carry the tile
+definitions as closed factories. Prediction vs R-0056 (11/43): MBPP +0..+4, HE 0..+2; risk: chance fits from the
+bigger search space (−2). Refuted if either moves by ≥ 5.
