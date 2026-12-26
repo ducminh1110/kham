@@ -29,6 +29,7 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max candidate evaluations per task (0: off)")
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
@@ -313,8 +314,13 @@ def search(params, ex, budget, max_exprs, k=1):
     bank = {}            # outputs-repr tuple -> expression (shortest first)
     levels = []
     deadline = [time.time() + budget]
+    ev_cap = [args.evals]
+    n_ev = [0]   # deterministic budget (--evals): count candidate evaluations instead of wall-clock seconds
+    global LAST_N_EV
+    LAST_N_EV = n_ev
 
     def ev(expr):
+        n_ev[0] += 1
         outs = []
         for env in envs:
             signal.setitimer(signal.ITIMER_REAL, 0.05)
@@ -330,7 +336,7 @@ def search(params, ex, budget, max_exprs, k=1):
         return outs
 
     def add(expr, lvl):
-        if time.time() > deadline[0] or len(bank) > max_exprs:
+        if time.time() > deadline[0] or len(bank) > max_exprs or (args.evals and n_ev[0] > ev_cap[0]):
             raise TO()
         outs = ev(expr)
         if outs is None:
@@ -416,6 +422,7 @@ def search(params, ex, budget, max_exprs, k=1):
         # D-008 v2: mined templates get their own extra budget after the plain search, so they cannot displace it
         import itertools
         deadline[0] = time.time() + budget * args.mined_budget
+        ev_cap[0] = n_ev[0] + int(args.evals * args.mined_budget)
         try:
             for x in MINED:
                 for perm in itertools.permutations(params, x["arity"]):
@@ -686,6 +693,7 @@ def retrieve(prompt, n_args, top):
 
 
 RGLOBS = None
+LAST_N_EV = [0]
 LANG = None
 SEM = None
 
@@ -917,6 +925,8 @@ def solve(item):
             if tile:
                 raise StopIteration
             found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
+            if os.environ.get("KHAM_EVLOG"):
+                print("EVLOG", name, LAST_N_EV[0], file=sys.stderr)
             expr = None
             if found:
                 rk = (lambda e: 0) if args.rank == "short" else (lambda e: prior_score(e, prompt))
