@@ -295,3 +295,7 @@ and the hand-written sketches (12.9 / 12.0). Prediction ("≥ plain search") ref
 Diagnosis (to be checked): the mined pool is evaluated first and uses much of the 5 s budget, so the depth-1/2
 expressions that solved tasks before are no longer reached; and more spurious matches enter the ranking (HE: same
 number of matches, 22, but 3 right instead of 6).
+
+## R-0026 · 2026-12-26 · M2: mined sketches after the search (--sketch 3) — INVALID, bug
+Runs 51930470401 / 51930472376 gave exactly R-0025's numbers (HE+ 3/85, MBPP+ 10/183). Cause: a branch error made
+mode 3 still put the mined pool before the search (mode 2 behaviour) and then again after it. Fixed; rerun as R-0027.

@@ -247,8 +247,8 @@ def search(params, ex, budget, max_exprs, k=1):
         if args.sketch:
             if args.sketch == 1:
                 pool = sketches(params, envs)
-            elif args.sketch == 2:
-                pool = []
+            elif args.sketch == 3:
+                pool = []                # mined templates run after the plain search (below)
             else:
                 import itertools
                 pool = []
