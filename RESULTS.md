@@ -579,3 +579,9 @@ Prediction (MBPP +0..+4) held at its low end. Composition of the top word-matche
 the current store; nearly all Rosetta solutions are scripts that print (side effects, no parameters, or not
 self-contained). Not scored (too small to matter). Task-like *licensed* function collections with parameters and
 return values are scarce; the remaining coverage gap is not closed by harvesting.
+
+## R-0061 · 2026-12-26 · M2: 3× search budget (--evals 360000, cap 60 s, 8 shards) · R0
+Runs 52009074330 (HE), 52009084224 (MBPP), remote commit 727b4d5 (search code as in 73845a6); audits clean.
+HE+ 11/85 (=), **MBPP+ 44/183 (24.0%, +1)**; base tests +2/+1. Prediction (+0..+3) held. The enumerative half is
+not budget-bound: 3× compute buys one task. Kept as an option, not default (cost).
+Status of the D-014/D-015 layer: since R-0056 four attempts (R-0057, R-0059, R-0060, R-0061) with at most +1.
