@@ -26,7 +26,7 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
-ap.add_argument("--retr", type=int, default=0, help="if search finds nothing, test the top-N function tiles (D-010)")
+ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
@@ -602,7 +602,7 @@ def tile_fits(code, ex):
 def tiles_in_child(prompt, params, ex):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
     where SIGALRM never fires, so the parent kills the child after 2 x budget."""
-    cands = retrieve(prompt, len(params), args.retr)
+    cands = retrieve(prompt, len(params), abs(args.retr))
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r); idx = -1
@@ -646,7 +646,11 @@ def solve(item):
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
+        if args.retr < 0 and args.dataset != "dream":
+            tile = tiles_in_child(prompt, params, ex)
         try:
+            if tile:
+                raise StopIteration
             found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
             expr = None
             if found:
@@ -663,9 +667,11 @@ def solve(item):
                     expr = found[0] if args.rank == "short" else max(found, key=rk)
         except TO:                       # a timer that fired outside the guarded region
             expr = None
+        except StopIteration:            # a tile fitted first (--retr < 0)
+            expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
         sol = expr or None
-        if not sol and args.retr and args.dataset != "dream":
+        if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
     secs = time.time() - t0
     if tile:

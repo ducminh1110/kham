@@ -7,7 +7,7 @@ retrained. Tiles whose 13-token windows overlap a HumanEval+/MBPP+ reference sol
 
   python m2retr.py            -> assets/funcs.json.gz
 """
-import ast, builtins, gzip, hashlib, io, json, math, re, sys, sysconfig, textwrap, tokenize, collections
+import ast, builtins, gzip, os, hashlib, io, json, math, re, sys, sysconfig, textwrap, tokenize, collections
 from pathlib import Path
 
 MODULES = {"math", "collections", "functools", "itertools", "re", "string", "operator", "heapq", "bisect"}
@@ -59,6 +59,48 @@ def free_names(fn):
     return loads - bound - set(dir(builtins)) - MODULES - {fn.name}
 
 
+IMPORTABLE = MODULES | {"statistics", "fractions", "decimal", "datetime", "calendar", "string", "cmath", "typing",
+                        "unicodedata", "textwrap", "copy"}
+
+
+def strip_annotations(fn):
+    import copy as _c
+    fn = _c.deepcopy(fn)
+    for a in fn.args.args + fn.args.kwonlyargs + fn.args.posonlyargs:
+        a.annotation = None
+    fn.returns = None
+    for n in ast.walk(fn):
+        if isinstance(n, ast.AnnAssign):
+            n.annotation = ast.Constant(None)
+    return fn
+
+
+def resolve(fn, imports, defs, depth=0):
+    """Statements to put at the top of the tile so its free names resolve: stdlib imports of the file and
+    self-contained helper functions of the same file (one level). Returns (statements, ok)."""
+    pre, names = [], set()
+    for name in sorted(free_names(fn)):
+        if name in imports:
+            pre.append(ast.parse(imports[name]).body[0]); continue
+        if name in defs and depth == 0 and name != fn.name:
+            h = strip_annotations(defs[name])
+            if any(isinstance(n, (ast.Yield, ast.YieldFrom, ast.Global, ast.Nonlocal, ast.With)) for n in ast.walk(h)):
+                return [], False
+            hpre, ok = resolve(h, imports, defs, depth + 1)
+            if not ok:
+                return [], False
+            pre.extend(hpre); pre.append(h); continue
+        if name in ("List", "Optional", "Dict", "Tuple", "Any", "Union", "Iterable", "Sequence"):
+            continue
+        return [], False
+    seen, out = set(), []
+    for p in pre:
+        k = ast.unparse(p)
+        if k not in seen:
+            seen.add(k); out.append(p)
+    return out, True
+
+
 def main():
     from evalplus.data import get_human_eval_plus, get_mbpp_plus
     bad = set()
@@ -69,6 +111,8 @@ def main():
     roots = [Path(sysconfig.get_paths()["stdlib"])]
     site = Path(sysconfig.get_paths()["purelib"])
     roots += [site / p for p in PKGS if (site / p).exists()]
+    # extra licensed corpora (directories), e.g. TheAlgorithms/Python (MIT); see DATA.md
+    roots += [Path(p) for p in os.environ.get("KHAM_EXTRA_CORPUS", "").split(":") if p and Path(p).exists()]
     tiles, seen = [], set(); st = collections.Counter()
     for r in roots:
         for f in sorted(r.rglob("*.py")):
@@ -78,9 +122,21 @@ def main():
                 src = f.read_text(errors="replace"); tree = ast.parse(src)
             except (SyntaxError, ValueError, RecursionError, OSError):
                 continue
+            # module-level stdlib imports and top-level functions of this file can be carried into a tile
+            imports = {}
+            for n in tree.body:
+                if isinstance(n, ast.Import):
+                    for al in n.names:
+                        if al.name.split(".")[0] in IMPORTABLE:
+                            imports[(al.asname or al.name).split(".")[0]] = ast.unparse(n)
+                elif isinstance(n, ast.ImportFrom) and n.module and n.module.split(".")[0] in IMPORTABLE and n.level == 0:
+                    for al in n.names:
+                        imports[al.asname or al.name] = f"from {n.module} import {al.name}" + (f" as {al.asname}" if al.asname else "")
+            defs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef) and not n.decorator_list}
             for fn in tree.body:                       # top level only: no methods, no closures
                 if not isinstance(fn, ast.FunctionDef) or fn.decorator_list:
                     continue
+                fn = strip_annotations(fn)
                 st["functions"] += 1
                 a = fn.args
                 if a.vararg or a.kwarg or a.kwonlyargs or a.posonlyargs or not a.args or len(a.args) > 4:
@@ -88,15 +144,19 @@ def main():
                 if a.args[0].arg in ("self", "cls"):
                     continue
                 if any(isinstance(n, (ast.Yield, ast.YieldFrom, ast.Global, ast.Nonlocal, ast.Import, ast.ImportFrom,
-                                      ast.Await, ast.With, ast.Raise)) for n in ast.walk(fn)):
+                                      ast.Await, ast.With)) for n in ast.walk(fn)):
                     st["side_effects"] += 1; continue
-                if free_names(fn):
+                pre, ok = resolve(fn, imports, defs)
+                if not ok:
                     st["not_self_contained"] += 1; continue
+                if pre:
+                    st["carried_imports_or_helpers"] += 1
                 seg = ast.get_source_segment(src, fn)
                 if not seg or len(seg) > 2500:
                     st["too_long"] += 1; continue
                 body = [s for s in fn.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)
                                                    and isinstance(s.value.value, str))] or [ast.Pass()]
+                body = pre + body
                 nf = ast.FunctionDef(name="_tile", args=fn.args, body=body, decorator_list=[], returns=None,
                                      type_params=[])
                 code = ast.unparse(ast.fix_missing_locations(ast.copy_location(nf, fn)))

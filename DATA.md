@@ -37,3 +37,10 @@ sympy, pandas, scipy, networkx, numpy, mpmath, pygments, joblib, toolz, idna, cl
 python-dateutil (BSD); nltk, requests, sortedcontainers (Apache-2.0); setuptools, pip, rich, pydantic, markdown-it-py,
 more-itertools, attrs, urllib3, pytz, six (MIT); packaging (Apache-2.0 or BSD). Exact duplicates removed; any function
 with a 13-token overlap with a HumanEval+/MBPP+ reference solution dropped (local test build: 112 of 142k).
+
+## TheAlgorithms/Python (MIT), 2026-12-26
+git clone --depth 1 https://github.com/TheAlgorithms/Python (commit 9059f70e, 1,608 .py files, 28 MB) into
+/mnt/data/kham/corpus/thealgorithms. Used only by parsing (ast) to build function tiles (m2retr.py,
+KHAM_EXTRA_CORPUS); tiles run only in the sandbox. 13-token overlap with any HumanEval+/MBPP+ reference solution
+→ tile dropped (59 dropped over all sources). Tiles now: 4,888 (497 KB), incl. 930 carrying stdlib imports or
+same-file helpers.

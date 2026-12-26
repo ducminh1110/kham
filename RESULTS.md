@@ -368,3 +368,6 @@ Benchmark check (runs 51958962761 MBPP dev, 51958964633 HE dev, --select learned
 transfer. Likely cause: dream tasks are library internals (numeric/polynomial helpers), unlike MBPP; the strongest
 learned weight (behaviour-family share) is exactly the signal that failed on enumeration in R-0028. Refuted for
 now; kept as infrastructure. Fix to try later: dream tasks closer to small, task-like functions.
+
+## R-0036 · 2026-12-26 · M2: 4× search budget on HE (20 s/task) · R0
+Run 51959090337: HE+ dev 7/85, unchanged. Reach is not limited by search time but by what the search can express.

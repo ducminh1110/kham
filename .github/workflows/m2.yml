@@ -15,7 +15,7 @@ on:
       shards:  {description: "parallel jobs (1-18; keep all runs together under 20 runners)", default: "8"}
       sketch:  {description: "0 none, 1 hand-written, 2/3 mined (D-008)", default: "1"}
       select:  {description: "rank, cluster, spec or learned (D-011)", default: "rank"}
-      retr:    {description: "function tiles tested when search finds nothing (D-010), 0 = off", default: "0"}
+      retr:    {description: "function tiles: N>0 fallback after search, N<0 tiles first, 0 off (D-010)", default: "0"}
       runner:  {description: "runner label", default: "ubuntu-24.04-arm"}
 permissions:
   contents: read
