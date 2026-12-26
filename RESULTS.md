@@ -499,3 +499,15 @@ benchmark task ids, or that define 3+ functions named like HumanEval+/MBPP+ entr
 time and to existing stores: big store 51,430 → 49,983 raw (1,447 dropped: lm-evaluation-harness 686, the skills
 collection 225, …); old store 12,327 → 12,308 (19 ordinary algorithm files dropped by the name rule; none were answer
 files, so R-0039…R-0050 stand). Every future M2 score gets a source audit of its passing tiles before it is reported.
+
+## R-0052 · 2026-12-26 · M2: clean big store (45,612 tiles, decontaminated, slept) · R0
+Runs 51986256242/51986265872 (no sem), 51986274877/51986284285 (sem 0.25), commit 7492ece (checked).
+No sem: HE+ 10/85 (11.8%), MBPP+ 37/183 (20.2%). sem 0.25: HE+ 11/85 (12.9%), MBPP+ 39/183 (21.3%).
+vs R-0050 (12,327-tile store): HE −2/−1, MBPP −3/−1. Audit (m2audit.py): no answer files; flagged files are
+general code (pygorithm bubble_sort used by 3 sorting tasks, norvig AdventUtils by 2).
+Prediction (HE 12–15, MBPP 40–44) refuted on the low side: 4× more tiles from general software lowers the score:
+near-miss tiles crowd the right ones out of the top 300 and add chance fits. sem 0.25 helps a little on the big store
+(+1/+2) but stays below the small store.
+Conclusion: tile count is not the bottleneck (with R-0048 this is the second "more tiles" try without gain).
+Default store goes back to the R-0050 store; the big clean store is kept on disk (funcs_big_clean.json.gz).
+Next layer: task understanding (D-014).
