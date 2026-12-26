@@ -32,3 +32,15 @@ Infrastructure
   share-alike; FineWeb page text: publishers' copyright). Internal use is fine; for a distributed model, train on
   data with clear rights.
 - Optional interoperability: export the KN core to ARPA format (runs in KenLM).
+
+## Owner criterion 2026-12-26: very compact model files at unchanged quality
+Measured from M1 on: every report gives the model file size next to bits/byte (MDL: L(model) + L(data | model)).
+Lossless first:
+- HDC keys are never stored: rebuilt from the data and the seed (≈6 s for 2.4M positions on 8 cores).
+- Training text for the ∞-gram as an FM-index / compressed suffix array (size ≈ compressed text) instead of a raw
+  suffix array (8 bytes per token).
+- Count tables as succinct structures: Elias-Fano for sorted hash keys, entropy-coded counts.
+Then lossy with a measured budget: MDL / entropy pruning of n-gram entries (drop an entry when the bits it saves in
+prediction are fewer than the bits it costs to store), with a stated loss cap (e.g. ≤ 0.5% bits/byte on dev).
+Limit stated to the owner: nothing compresses below the information it holds, so "much smaller, same quality" holds
+only down to that floor.
