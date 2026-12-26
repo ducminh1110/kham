@@ -27,7 +27,7 @@ ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
-ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles, prefer fewer boundary crashes")
+ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
@@ -800,7 +800,7 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
             pass
     if not fits:
         return None
-    if args.tile_checks:
+    if args.tile_checks == 1:
         fits = [f for f in fits if not f[4]]          # chance-fitting constant predicates are not evidence
         if not fits:
             return None
