@@ -22,7 +22,7 @@ args = ap.parse_args()
 P = "/mnt/data/kham/data/m1/"
 meta = json.load(open(P + "meta.json"))
 DOMS = meta["domain_order"]
-DOMS = [d for d in DOMS if f"{d}_{args.split}" in meta["eval"]]
+DOMS = [d for d in DOMS if meta["eval"].get(f"{d}_{args.split}", {}).get("tokens", 0) > 0]
 t_all = time.time()
 train = np.fromfile(P + "train.bin", dtype=np.uint16).astype(np.int64)
 tokj = json.load(open(P + "tok.json"))

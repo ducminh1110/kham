@@ -30,36 +30,112 @@ def discounts(counts):
     return np.array([0.0, 1 - 2 * Y * n[1] / n[0], 2 - 3 * Y * n[2] / n[1], 3 - 4 * Y * n[3] / n[2]])
 
 
+@nb.njit(cache=True)
+def _kgh(tok, t, k):
+    """same value as hashes(tok, k)[t]"""
+    h = np.uint64(0)
+    for i in range(k):
+        sh = np.uint64(tok[t - i] + 1) if t - i >= 0 else np.uint64(0)
+        h = h * M + sh
+        h ^= h >> np.uint64(29)
+    return h
+
+
+@nb.njit(cache=True)
+def _slot(keys, used, key, mask):
+    i = (key * np.uint64(0xBF58476D1CE4E5B9)) >> np.uint64(20)
+    i = np.int64(i & mask)
+    while used[i] and keys[i] != key:
+        i = (i + 1) & mask
+    return i
+
+
+@nb.njit(cache=True)
+def _level(tok, k, top, start, keys, used, cnt, ctx, skeys, sused, n_dist, n_set):
+    """Fill the k-gram table from position `start`. top: raw counts; else continuation counts via the set of
+    distinct (k+1)-grams. Returns the next position to process (== len(tok) when done) and the new sizes;
+    stops early when a table passes 70% load so the caller can grow it."""
+    mask = len(keys) - 1; smask = len(skeys) - 1
+    N = len(tok)
+    for t in range(start, N):
+        if n_dist * 10 > len(keys) * 7 or (not top and n_set * 10 > len(skeys) * 7):
+            return t, n_dist, n_set
+        if not top:
+            hn = _kgh(tok, t, k + 1)
+            j = _slot(skeys, sused, hn, smask)
+            if sused[j]:
+                continue
+            sused[j] = True; skeys[j] = hn; n_set += 1
+        g = _kgh(tok, t, k)
+        i = _slot(keys, used, g, mask)
+        if not used[i]:
+            used[i] = True; keys[i] = g; n_dist += 1
+            ctx[i] = _kgh(tok, t - 1, k - 1) if k > 1 else np.uint64(0)
+        cnt[i] += 1
+    return N, n_dist, n_set
+
+
+@nb.njit(cache=True)
+def _rehash_map(keys, used, cnt, ctx, nk, nu, nc, nx):
+    mask = len(nk) - 1
+    for i in range(len(keys)):
+        if used[i]:
+            j = _slot(nk, nu, keys[i], mask)
+            nu[j] = True; nk[j] = keys[i]; nc[j] = cnt[i]; nx[j] = ctx[i]
+
+
+@nb.njit(cache=True)
+def _rehash_set(keys, used, nk, nu):
+    mask = len(nk) - 1
+    for i in range(len(keys)):
+        if used[i]:
+            j = _slot(nk, nu, keys[i], mask)
+            nu[j] = True; nk[j] = keys[i]
+
+
 class KN2:
+    """Build with numba hash tables (peak RAM ≈ token array + two tables), no full-length hash arrays."""
     def __init__(self, tok, order=5, V=16384):
         self.order, self.V = order, V
-        N = len(tok)
+        tok = np.ascontiguousarray(tok, dtype=np.int64)
         self.lv = []
         for k in range(1, order + 1):
-            Hk = hashes(tok, k); Hk1 = hashes(tok, k - 1) if k > 1 else None
-            if k == order:
-                pos = np.arange(k - 1, N)
-                g, idx, cnt = np.unique(Hk[pos], return_index=True, return_counts=True)
-                ctx = Hk1[pos[idx] - 1] if k > 1 else np.zeros(len(g), np.uint64)
-            else:
-                Hn = hashes(tok, k + 1)
-                p2 = np.arange(k, N)
-                _, i2 = np.unique(Hn[p2], return_index=True)
-                del Hn
-                sp = p2[i2]
-                g, idx, cnt = np.unique(Hk[sp], return_index=True, return_counts=True)
-                ctx = Hk1[sp[idx] - 1] if k > 1 else np.zeros(len(g), np.uint64)
-            del Hk, Hk1
-            cnt = cnt.astype(np.float32)
-            D = discounts(cnt)
-            o = np.argsort(ctx, kind="stable"); cs = ctx[o]; cc = cnt[o]
-            uc, start = np.unique(cs, return_index=True)
+            top = k == order
+            sz = 1 << 20
+            keys = np.zeros(sz, np.uint64); used = np.zeros(sz, np.bool_)
+            cnt = np.zeros(sz, np.int32); ctx = np.zeros(sz, np.uint64)
+            ssz = 1 << (4 if top else 20)
+            skeys = np.zeros(ssz, np.uint64); sused = np.zeros(ssz, np.bool_)
+            t, nd, ns = (k - 1 if top else k), 0, 0
+            while True:
+                t, nd, ns = _level(tok, k, top, t, keys, used, cnt, ctx, skeys, sused, nd, ns)
+                if t >= len(tok):
+                    break
+                if nd * 10 > len(keys) * 7:
+                    n2 = len(keys) * 2
+                    nk = np.zeros(n2, np.uint64); nu = np.zeros(n2, np.bool_)
+                    nc = np.zeros(n2, np.int32); nx = np.zeros(n2, np.uint64)
+                    _rehash_map(keys, used, cnt, ctx, nk, nu, nc, nx)
+                    keys, used, cnt, ctx = nk, nu, nc, nx
+                if not top and ns * 10 > len(skeys) * 7:
+                    n2 = len(skeys) * 2
+                    nk = np.zeros(n2, np.uint64); nu = np.zeros(n2, np.bool_)
+                    _rehash_set(skeys, sused, nk, nu)
+                    skeys, sused = nk, nu
+            del skeys, sused
+            g = keys[used]; c = cnt[used].astype(np.float32); cx = ctx[used]
+            del keys, used, cnt, ctx
+            o = np.argsort(g); g = g[o]; c = c[o]; cx = cx[o]; del o
+            D = discounts(c)
+            o = np.argsort(cx, kind="stable"); cs = cx[o]; cc = c[o]; del cx, o
+            uc, start = np.unique(cs, return_index=True); del cs
             tot = np.add.reduceat(cc.astype(np.float64), start)
             n1 = np.add.reduceat((cc == 1).astype(np.float64), start)
-            n2 = np.add.reduceat((cc == 2).astype(np.float64), start)
+            n2_ = np.add.reduceat((cc == 2).astype(np.float64), start)
             n3 = np.add.reduceat((cc >= 3).astype(np.float64), start)
-            self.lv.append(dict(g=g, cnt=cnt, D=D, ctx=uc, tot=tot.astype(np.float32),
-                                gnum=(D[1] * n1 + D[2] * n2 + D[3] * n3).astype(np.float32)))
+            del cc
+            self.lv.append(dict(g=g, cnt=c, D=D, ctx=uc, tot=tot.astype(np.float32),
+                                gnum=(D[1] * n1 + D[2] * n2_ + D[3] * n3).astype(np.float32)))
 
     @staticmethod
     def _look(keys, vals, q):
