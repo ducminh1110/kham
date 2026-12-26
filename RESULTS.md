@@ -189,3 +189,21 @@ Self-critique: the whole-stream cache adapts across dev documents (dynamic evalu
 comes from it (Wikipedia template pages that survive dedup below Jaccard 0.8), so doc-only is the headline number
 for the transformer comparison. Mixture weights are fitted on the other fold of the same domain.
 Conclusion: below the best n-gram/∞-gram in all four domains (first M1 condition met on dev). Transformer gap: pending.
+
+## R-0016 · 2026-12-26 · M1 dev: transformer baselines at equal time · (baseline, gradient)
+Config: train.py --arch base (GPT, d 256, 6 layers, 4 heads, ctx 256), same data/tokenizer (BPE 16k), 8 CPU cores.
+5-min run: 0.49M tokens seen. 60-min run: 6.22M tokens seen (≈ 0.2 epoch; ~10 min of it shared the CPU with a side
+evaluation, ≈ 3% fewer steps). Scored with m1_tfeval.py (sliding window, stride 128).
+bits/byte on dev:
+| domain | transformer 5 min | transformer 60 min | KHAM v0.3 doc-only (4.7 min) | KHAM v0.3 |
+|---|---|---|---|---|
+| vi_wiki | 2.437 | 1.605 | 1.022 | 0.804 |
+| en_wiki | 3.051 | 2.400 | 1.637 | 1.634 |
+| vi_news | 2.237 | 1.771 | 1.249 | 1.231 |
+| code    | 3.372 | 2.323 | 1.225 | 1.184 |
+Self-critique: on this CPU the transformer is compute-starved (6M tokens in an hour); on a GPU it would see 100×
+more tokens in the same hour and the gap would shrink or reverse. The comparison is fair for "same hardware, same
+time" (protocol), not a claim that counting beats transformers in general. The gap is reported, not used as a
+quality claim.
+Conclusion: M1 conditions met on dev (below best n-gram/∞-gram in all domains; gap to the transformer measured).
+Next: one test confirmation run (pre-registered below in JOURNAL).

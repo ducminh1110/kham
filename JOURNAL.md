@@ -187,3 +187,8 @@ colab-cli: v5e1 503, v6e1 not entitled, T4 503. Colab web on the owner's Chrome:
 Colab web on winbox (HumanInput): "cannot connect to TPU/GPU due to usage limits". Free quota is used up on both
 accounts; paid options not used (CLOUD_BUDGET 0). knn_gpu.shortlist_jax is ready (matches torch 300/300 on CPU);
 x1d --device jax runs it. colab_retry.sh keeps trying v5e1/T4 every 15 min for 8 h.
+
+## 2026-12-26 · Pre-registration: M1 test confirmation (test run 1 of 2)
+Same scripts, no change: m1eval.py --split test --orders 4,5; m1_tfeval.py on tf5.pt and tf60.pt with --split test.
+Pass: KHAM v0.3 doc-only below the best n-gram/∞-gram in all four domains. Prediction: gains 0.05–0.6 bits/byte,
+code largest. Transformer gap reported as measured.
