@@ -541,3 +541,9 @@ Runs 51990408656/51990419216 (hybrid), 51990429931/51990440069 (hybrid + seq_ex)
 clean (flags: stdlib, one bubble sort). Hybrid: **HE+ 10/85 (11.8%), MBPP+ 43/183 (23.5%)** vs deterministic
 reference 11/40: −1 HE, +3 MBPP, net +2 tasks (53 vs 51). seq_ex adds nothing (identical scores). Adopted: hybrid
 becomes the M2 default; seq_ex stays off. Best MBPP+ dev so far (23.5%); HE+ best stays 14.1% (R-0050, wall-clock).
+
+## R-0056 · 2026-12-26 · M2: sentence meaning and wider pool on top of hybrid (deterministic) · R0
+Runs 51991190280/51991200010 (sem 0.25), 51991209894/51991220137 (sem 0.5), 51991230051/51991239413 (retr −600),
+commit 19f4220; audits clean. vs R-0055 (10/43): sem 0.25 → 10/43 (0); sem 0.5 → 9/43 (−1); retr −600 → **11/43
+(+1 HE)**. Sentence-meaning retrieval (L1 vectors from counts) does not help tile ranking: not adopted.
+Wider pool adopted: default retr −600. Dev now HE+ 11/85 (12.9%), MBPP+ 43/183 (23.5%).
