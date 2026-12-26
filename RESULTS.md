@@ -334,3 +334,8 @@ never among the matches. By the refutation rule in research/verification-ranking
 effort moves to reaching more correct programs (dream tasks, statement-level search). MBPP oracle pending.
 MBPP dev oracle@30 (base inputs): **41 of 170** tasks with matches contain a correct program; we pick ~25 (base).
 So MBPP has large ranking headroom (one example per prompt), HE has almost none. Ranking work continues for MBPP.
+
+## R-0032 · 2026-12-26 · M2: + 518 standard-library call tiles (2,495 tiles) · R0
+Runs 51956912145 (HE dev), 51956913916 (MBPP dev); --sketch 4 --retr 300, rank prior.
+Result: HE+ dev 7/85 (8.2%, unchanged); **MBPP+ dev 21/183 (11.5%)** (base 14.8%), +2 over R-0030.
+**Best honest M2 so far: HE+ 8.2%, MBPP+ 11.5% (dev).**
