@@ -299,3 +299,10 @@ number of matches, 22, but 3 right instead of 6).
 ## R-0026 · 2026-12-26 · M2: mined sketches after the search (--sketch 3) — INVALID, bug
 Runs 51930470401 / 51930472376 gave exactly R-0025's numbers (HE+ 3/85, MBPP+ 10/183). Cause: a branch error made
 mode 3 still put the mined pool before the search (mode 2 behaviour) and then again after it. Fixed; rerun as R-0027.
+
+## R-0027 · 2026-12-26 · M2: mined sketches after the plain search, own budget (--sketch 3, fixed) · R0
+Runs 51930974541 (HE dev), 51930976150 (MBPP dev); budget 5 s + 2.5 s for mined templates, rank prior.
+Result: **dev HE+ 7/85 (8.2%)**, **dev MBPP+ 17/183 (9.3%)** (base 12.0%). vs plain search 6 / 15: +1 / +2 tasks.
+vs hand-written sketches (R-0024) 11 / 22: lower. Prediction ("≥ plain") held, but the gain is small.
+Reading: the mined library (return expressions only, 860 templates) covers few of the idioms these tasks need;
+mining comprehension bodies and loop statements, not only returns, is the next step for the honest track.
