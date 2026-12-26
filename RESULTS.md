@@ -382,3 +382,9 @@ MBPP tile-first 51960530869.
 One mode for both datasets (no per-benchmark switch): tile-first, total 42 vs 37. **Best honest M2 so far:
 HE+ 10.6–11.8%, MBPP+ 18.0% (dev)**, up from 8.2% / 9.8% this morning. Gain came from adding licensed,
 task-like code as tiles: the KHẢM thesis (capacity by adding pieces) in action.
+
+## R-0038 · 2026-12-26 · M2: five more licensed corpora, 6,697 tiles (tile-first, spec) · R0
+Runs 51962268578 (HE dev), 51962276341 (MBPP dev).
+Result: HE+ dev 8/85 (9.4%; base 13/85 = 15.3%, up from 12); **MBPP+ dev 38/183 (20.8%)** (base 28.4%), +5.
+HE: more tiles fit the prompt examples (base up) but some fail EvalPlus' extra inputs (plus down by 1): the
+first fitting tile is not always the right one. Next: choose among all fitting tiles with the spec checks.
