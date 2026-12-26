@@ -367,6 +367,7 @@ def check(n, seed=0):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", type=int, default=0)
+    ap.add_argument("--with-test", action="store_true", help="also the test split (only for a milestone confirmation)")
     a = ap.parse_args()
     if a.check:
         sys.exit(1 if check(a.check) else 0)
@@ -374,7 +375,7 @@ if __name__ == "__main__":
     split = json.load(open(P / "split.json"))["files"]
     V = Vocab()
     info = {}
-    for name in ("train", "dev"):
+    for name in ("train", "dev") + (("test",) if "--with-test" in sys.argv else ()):
         stream = np.fromfile(P / f"{name}.bin", dtype=np.uint16).astype(np.int64)
         F, bad, mis = build(name, split[name], stream, tok, V)
         np.save(P / f"{name}_syn.npy", F)

@@ -139,3 +139,29 @@ Prediction: H-v2 over base+S 0.035–0.065 (attempt 3 seed 1: 0.040).
 Pass: ≥ 0.05 mean over 3 codebook seeds, both folds, same harness. If it passes, M0 is confirmed per protocol 6.1
 with a new seed on the untouched test set (logged in TEST_LOG.md) before it counts.
 Guard against the garden of forking paths: v2 is the only variant that will be tried in attempt 4.
+
+## 2026-12-26 · M0 attempt 4, seed 1: unusually good → treated as a bug until shown otherwise (protocol 6.8)
+x1e seed 1: H-v2 over base+S = 0.1555 (F→S) / 0.0920 (S→F), mean 0.124. Prediction was 0.035–0.065: refuted high.
+Both new features passed the causality test, so the first suspect is fairness, not leakage: key v2 sees 6 tokens of
+history while the exact dynamic caches in "base" stop at order 4 (3 tokens), and the dev stream holds near-duplicate
+files (e.g. encodings/cp*.py) where any longer-context copy model wins. Exact counting can do that too.
+### Pre-registration of the check (before running it)
+Stronger exact side with at least the same context: dynamic caches order 7 (per file and whole stream, Witten-Bell on
+KN5), static ∞-gram on train (longest match), plus the old components and S. Same EM 2-fold harness.
+Rule: attempt 4 counts only if H-v2 still adds ≥ 0.05 over this exact side (mean of seeds), and the gain is not
+concentrated in a handful of near-duplicate files (report the share of the gain from the top 5 files).
+Prediction: H-v2 over the stronger exact side 0.02–0.08.
+
+## 2026-12-26 · Attempt 4 seed 1 fairness check result (x1e_check.py)
+Strong exact side (KN5, bigram cache, dynamic caches order 4 and 7 per file + whole stream, static ∞-gram, S):
+2.3166 / 2.9211. + H-v2: 2.2188 / 2.8393. **H adds 0.0978 / 0.0818 (mean 0.090)**. Prediction 0.02–0.08: refuted high.
+Top-5 files carry 50–57% of the summed gain, but they are large files; without them the per-token gain is
+0.0952 / 0.0734. Top files include encodings/cp866/cp864/cp437 (near duplicates, 0.09–0.20 per token) and ordinary
+modules (statistics, traceback, shutil, re/_parser: 0.08–0.12). So the gain is broad, not a duplicate artefact.
+Seed 1 passes the pre-registered check. Waiting for seeds 2–3, then the test-set confirmation (protocol 6.1).
+
+## 2026-12-26 · Pre-registration: M0 test confirmation (protocol 6.1), to run after seeds 2–3 if they hold
+Script x1t.py, fixed before seeing any test number: key v2, new codebook seed 4, k = 32, τ = 128; weights fitted by EM
+on all dev positions (seed-1 HDC arrays) for the strong exact side and for strong exact + H, applied unchanged to
+test (positions 48..end of test.bin, 285,825 tokens). Memory for HDC and S = train + test read so far.
+Pass: H adds ≥ 0.05 nats on test. Prediction: 0.05–0.11. This is test run 1 of at most 2 for M0.
