@@ -114,3 +114,9 @@ its nearest competitor, not a weak baseline. Deviation decided after seeing resu
 Conclusion: **M0 not passed** under the fair comparison. The HDC memory works as a fuzzy cache that is slightly
 worse than an exact dynamic n-gram cache (2.80 vs ≈ 2.52 alone) and adds ≈ 0.02 nats on top of it.
 Side result worth keeping: pure counting with dynamic caches takes code dev loss from 3.42 to 2.49 nats (−0.93).
+
+## R-0011 · 2026-12-26 · exploratory (not a milestone gate) · R0 · X1b on Vietnamese chat (x1b.py --data vi, seed 1)
+Config: 2.44M train tokens, caps 300k/1.5M/150k tiles, 64×12-bit LSH, θ 2000; dev-B scored positions 75,265.
+Result: KN5 3.2121 → KN5 + HDC at back-off ≤ 2: 3.2114 (gain 0.0007); everywhere 3.2112 (gain 0.0009).
+On back-off positions (6.5% of tokens): 4.4895 → 4.4798. LSH hit rate T2/T3/T4 0.82/0.13/0.015. Wake 20.7 min.
+Conclusion: same picture as code (R-0007): a frozen HDC fallback adds nothing measurable over KN5 on Vietnamese.

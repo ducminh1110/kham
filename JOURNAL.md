@@ -89,3 +89,28 @@ strongest exact baseline, all exact caches mixed together, weights fitted on one
 directions (x1c_check.py). Seed 1: base 2.4940 → 2.4799 (gain 0.014), reverse direction 3.0312 → 3.0056 (gain 0.026);
 mean 0.020 < 0.05. Reading: against a fair exact baseline the online HDC memory adds ≈ 0.02 nats. The 0.11 seen at
 first came mostly from a weak baseline. Waiting for seeds 2–3 before concluding.
+
+## 2026-12-26 · Vietnamese X1b exploratory run done (R-0011)
+Gain 0.0007 nats. Consistent with R-0007 on code. No change to the M0 plan.
+Owner feedback: run autonomously end to end and do not stop to ask; only protocol section 9 stops the work.
+Proceeding with D-004: attempt 3 (option C).
+
+## 2026-12-26 · M0 attempt 3 · pre-registration (option C, AST / data-flow keys) · R0
+What I know: token-window HDC keys add ≤ 0.027 (exact neighbours, frozen) and 0.020 (online) over exact counting.
+The original design's claim for code is that T2 (syntax tree) and T3 (data flow) give context that token n-grams
+lack. Untested so far.
+Hypothesis (refutable): an HDC key bundling causal syntactic state (statement kind, open-bracket stack with what
+opened each bracket, enclosing blocks, last tokens' categories, binding class of the last name, line position)
+with the last two tokens lets similarity-weighted neighbours predict the next token better than any exact counting
+model given the same information.
+Causality rule: features at position t come only from text before the start of token t. A Python token that ends
+exactly at that offset counts as complete only if its end cannot move (newline, string end, brackets , ; ~);
+otherwise it is "partial" and only its class is used. Unit test: features from the full-file tokenizer must equal
+features from tokenizing the truncated prefix, on random positions.
+Fairness rule (fixed now, before any number): the HDC model must beat the strongest exact baseline **plus an exact
+count model on the same syntactic state** (static + online, Witten-Bell back-off state+prev-token → state). Weights
+by EM on one dev half, loss on the other, both directions. Upper bound first: exact (brute-force) neighbours over
+train + already-read dev positions.
+Prediction: syntactic count model adds 0.03–0.12 over the R-0010 baseline; HDC-AST adds 0.00–0.03 on top of that.
+Pass (M0): HDC-AST gain ≥ 0.05 over baseline + syntactic count model, mean of 3 codebook seeds, both folds.
+If the upper bound is < 0.05: option D (drop HDC from the LM path, ESCALATION.md for M0, counting line to M1).
