@@ -204,3 +204,10 @@ honest starting pass@1. Prediction: 0–2% HumanEval+.
 ## 2026-12-26 · M2 process fix
 I scored full HumanEval+ three times without a dev split (TEST_LOG). Split now: sha1(task_id) % 2 == 0 → dev,
 else test. All further development runs use --split dev only.
+
+## 2026-12-26 · GitHub macOS runner
+The owner asked for a new repo + GitHub-hosted macOS runners for compute, then asked for it to be public (public repos
+get unlimited standard runner minutes). Repo: github.com/ducminh1110/kham (public; scanned for secrets and private
+details before). This changes the earlier "proprietary runtime" direction: the code and records are now visible.
+Workflow .github/workflows/macos-m2.yml: M2 search under sandbox-exec (no network, writes only to out/), scored with
+EvalPlus, dev half by default. Priors shipped gzipped in assets/ (built from permissively licensed code, DATA.md).

@@ -22,7 +22,7 @@ Vietnamese/English (M1, M4)
 Infrastructure
 - Rust + SIMD core, mmap tile store (store already mmap on /mnt/data); parallel sleep; quantised count tables.
 
-## Owner direction 2026-12-26: proprietary runtime
+## Owner direction 2026-12-26: proprietary runtime (note: repo made public on the owner's request the same day)
 - KHẢM may become a proprietary system with its own runtime, optimised for train/inference speed and cost.
 - Plan: Rust core (SIMD hashing/counting, mmap'd suffix array and count tables, zero-copy load), Python bindings,
   GPU only where it pays (HDC neighbour search as an fp16 matrix product, any small learned part), CPU elsewhere.

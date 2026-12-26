@@ -50,7 +50,9 @@ for qi, t in enumerate(pos):
 print("infgram ok")
 
 # KN2 == kn.KN on real code data (V = 8192)
-P = "/mnt/data/kham/data/pystd/"
+P = os.environ.get("KHAM_PYSTD", "/mnt/data/kham/data/pystd/")
+if not os.path.exists(P + "train.bin"):
+    print("KN2 check skipped: no pystd data here"); sys.exit(0)
 tr = np.fromfile(P + "train.bin", dtype=np.uint16).astype(np.int64)[:300_000]
 ev = np.fromfile(P + "dev.bin", dtype=np.uint16).astype(np.int64)[:20_000]
 a, _ = KN(tr, 5).prob(ev, np.arange(8, len(ev)))
