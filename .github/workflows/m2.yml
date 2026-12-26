@@ -30,7 +30,7 @@ jobs:
           sudo apt-get install -y -qq bubblewrap > /dev/null
           # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor; bubblewrap needs them
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          pip install -q numpy numba tokenizers evalplus
+          pip install numpy numba tokenizers evalplus
       - name: Hardware
         run: |
           uname -m; nproc; free -g | sed -n 2p; lscpu | grep -E "Model name|Vendor"; python -V
@@ -50,13 +50,14 @@ jobs:
       - name: Search and score (sandboxed)
         run: |
           SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
-          /usr/bin/time -v $SB python -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
+          set -o pipefail
+          # stream every line to the Actions log as it happens (and keep a copy)
+          /usr/bin/time -v $SB python -u -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
             --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --tag "$TAG" \
-            > "$KHAM_M2/$TAG.log" 2>&1
-          grep -E "Elapsed|Maximum resident" "$KHAM_M2/$TAG.log"; grep '^{' "$KHAM_M2/$TAG.log" | tail -1
+            2>&1 | tee "$KHAM_M2/$TAG.log"
           python m2pad.py "$KHAM_M2/$TAG.jsonl" ${{ inputs.dataset }}
-          $SB evalplus.evaluate --dataset ${{ inputs.dataset }} --samples "$KHAM_M2/$TAG.jsonl" > "$KHAM_M2/${TAG}_eval.txt" 2>&1 || true
-          tail -4 "$KHAM_M2/${TAG}_eval.txt"
+          echo "== scoring with EvalPlus (sandboxed)"
+          $SB env PYTHONUNBUFFERED=1 evalplus.evaluate --dataset ${{ inputs.dataset }} --samples "$KHAM_M2/$TAG.jsonl" 2>&1 | tee "$KHAM_M2/${TAG}_eval.txt" || true
           python m2score.py "$KHAM_M2/${TAG}_eval_results.json" ${{ inputs.split }} | tee "$KHAM_M2/${TAG}_score.json"
       - uses: actions/upload-artifact@v4
         if: always()
