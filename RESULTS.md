@@ -468,3 +468,9 @@ grows (MBPP 60 vs 42). Size alone now adds chance fits, not right answers. Next:
 behaviour, R-0049) so agreement between independent sources becomes a stronger signal than one chance fit.
 Utility libraries (more_itertools, toolz, boltons, funcy, pydash, inflection, humanize, dateutil; MIT/BSD) add
 only 242 tiles (most are methods, decorated or variadic): 12,327 tiles.
+
+## R-0049 (void) · 2026-12-26 · runs 51974765747 / 51974773937
+Meant to score the slept store, but the push step did not run (the commit had already been made by another command,
+so `git commit && push` stopped), and the runs used commit 5d01543 (R-0048 store). They repeat R-0048: HE+ 10,
+MBPP+ 42 (MBPP base 59 vs 60: one task flips between runs, timing). Rerun on f42442a: R-0050. Fix: check the
+remote head sha of every run before reading its score.
