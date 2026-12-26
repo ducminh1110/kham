@@ -26,3 +26,10 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
 - M2 default: retr "-300 --assert_forms 1 --evals 120000 --tile_pick hybrid", budget 30.
   Dev: HE+ 10/85 (11.8%), MBPP+ 43/183 (23.5%). Targets 25.6 / 47.9. Owner stretch aim: HE+ > 90% by 2027-01-02.
 - Current layer: task understanding (D-014).
+
+## Update 2026-12-26 night (R-0058…R-0062)
+- Oracle analyses: the picker already gets every task the tile store can solve (HE 10, MBPP 42 on dev, whole store).
+  R0 tile layer is at its ceiling (~HE+ 12%, MBPP+ 24%). Composition, bigger stores, Rosetta, 3× budget: flat.
+- D-016: next layer is an R2 generator (small non-transformer, from scratch, licensed Python with docstrings,
+  one GPU session, ≤ 20% compute) whose samples KHẢM filters and ranks. Data: decontaminated functions from the
+  harvested corpora (m2decon.py).
