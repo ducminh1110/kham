@@ -3,7 +3,15 @@
 | Set | Source | License | Size | Use |
 |---|---|---|---|---|
 | Vietnamese chat (data/train.bin, val.bin) | 5CD-AI/Vietnamese-Multi-turn-Chat-Alpaca, bkai-foundation-models/vi-self-chat-sharegpt-format, MrCookieDev/Vietnamese-Chatting-Dataset (Hugging Face) | see each dataset card; recorded at download time in ~/minichat (prepare.py) | 25.5M train / 0.34M val tokens (8k BPE) | X1, X1b exploratory dev |
-| Python code | CPython 3.14 standard library, /usr/lib/python3.14 (tests and idlelib excluded) | PSF License 2.0 | ≈10.6 MB | M0 |
+| Python code | CPython 3.14 standard library, /usr/lib/python3.14 (tests and idlelib excluded) | PSF License 2.0 | ≈10.6 MB | M0, M1 (code domain, same file split) |
+| M1 vi_wiki | wikimedia/wikipedia 20231101.vi, train-00002-of-00004.parquet (Hugging Face) | CC BY-SA 4.0 (Wikipedia text) | ≤ 50M chars train, ≤ 1.5M dev, ≤ 1.5M test | M1 |
+| M1 en_wiki | wikimedia/wikipedia 20231101.en, train-00002-of-00041.parquet | CC BY-SA 4.0 | same caps | M1 |
+| M1 vi_news | HuggingFaceFW/fineweb-2, data/vie_Latn/test/000_00000.parquet, rows whose URL is one of ~50 Vietnamese news sites (list in prep_m1.py) | ODC-By 1.0 (dataset); page text remains its publishers' copyright, used here only for research measurement as FineWeb-2 permits | all news rows of that file | M1 |
+| M1 vi_web | the other rows of the same FineWeb-2 file | ODC-By 1.0 | ≤ 30M chars, train only | M1 |
 
 13-gram overlap train vs eval: to be filled before each training run.
 All KHẢM data, stores and logs live on /mnt/data/kham (80 GB SSD), code in ~/minichat/kham.
+
+M1 split: per document by sha1(domain:id) % 20 (0 test, 1 dev, else train); dev/test capped at 1.5M characters per
+domain, leftover dev/test documents dropped. 13-gram overlap (16k BPE tokens) recorded in /mnt/data/kham/data/m1/meta.json
+and below once prep_m1.py has run.

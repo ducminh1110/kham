@@ -114,3 +114,16 @@ train + already-read dev positions.
 Prediction: syntactic count model adds 0.03–0.12 over the R-0010 baseline; HDC-AST adds 0.00–0.03 on top of that.
 Pass (M0): HDC-AST gain ≥ 0.05 over baseline + syntactic count model, mean of 3 codebook seeds, both folds.
 If the upper bound is < 0.05: option D (drop HDC from the LM path, ESCALATION.md for M0, counting line to M1).
+
+## 2026-12-26 · M0 attempt 3, seed 1 (x1d.py)
+Causality: astfeat.py features match re-tokenized prefixes on 3,000 random dev positions (0 mismatches) after two
+leaks were found and fixed by the test: a partial token's class read from the full file ('f' becoming an f-string)
+and a partial INDENT (whether the line will be indented deeper). Sketch shortlist found the exact nearest neighbour
+in 300/300 recall queries.
+Seed 1 (2-fold, EM weights): S over base 0.103; H over base 0.101; **H over base+S 0.040** (0.038 / 0.042).
+Best dev loss: 2.494 → 2.339 (scored half). Prediction "H adds 0.00–0.03 over base+S" refuted on the high side;
+prediction "S adds 0.03–0.12" held. Still below the 0.05 gate; seeds 2–3 running, no conclusion yet.
+First time an HDC component adds information the exact models lack: syntactic state with partial matching.
+Owner messages meanwhile: wants the long-run structure tuned toward frontier with very fast training, and asked
+whether GPU helps. Answered honestly (no structure guarantees frontier; HDC search is GPU-friendly; compare on equal
+hardware). Plan: decide the v0.3 structure from M0 + M1 evidence, not from hope.

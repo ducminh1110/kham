@@ -11,3 +11,16 @@
 No external numbers needed: the baseline is KN 5-gram measured by us on the same tokens and harness.
 - Vietnamese chat, 2.44M tokens, dev-B: KN5 3.212 nats/token (assistant tokens).
 - Python stdlib, dev: to be measured.
+
+## M1 (2026-12-26)
+Pass rule (protocol): bits-per-byte on held-out Wikipedia vi, Wikipedia en, Vietnamese news and Python code below the
+best n-gram / ∞-gram; the gap to a small transformer trained for the same time is measured and reported.
+No external numbers are used: every baseline is trained and measured by us on the same tokens and harness
+(m1eval.py, m1_tfeval.py):
+- n-gram: interpolated modified Kneser-Ney, orders 4/5/6, best order per domain.
+- ∞-gram: longest-suffix count estimate over a suffix array of the train stream (Liu et al. 2024, "Infini-gram"),
+  interpolated with KN (EM weights per bin, 2-fold over documents).
+- transformer: the MiniChat CPU trainer (RoPE, QK-norm, ReLU², Muon), same train tokens, same 8-core CPU, wall time
+  equal to the KHẢM train time and 60 minutes.
+Known weakness of the rule, stated in advance: KHẢM v0.3 contains the n-gram and ∞-gram as components, so beating them
+mostly measures what the online caches add. The informative number for M1 is the gap to the transformer.
