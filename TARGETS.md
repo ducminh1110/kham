@@ -46,3 +46,7 @@ own harness when the machine allows (1.3B on CPU: to be measured once the harnes
 | M5 | Lập trình thi đấu, không nhiễm dữ liệu | LiveCodeBench, chỉ bài ra sau ngày chốt dữ liệu train | ≥ model open cỡ ~7–8B |
 | M6 | Lập trình tác tử | SWE-bench Verified (tập con), Terminal-Bench | ≥ model open cỡ ~7–8B |
 | M7 | **Mục tiêu cuối** | Cùng harness: LiveCodeBench v6, SWE-bench Pro, Terminal-Bench 2.1, GSM8K/MATH-500/AIME, VMLU, MMLU-Pro | **≥ Qwen3.8-27B** trên bộ code và toán; không thua đáng kể ở Việt/Anh; vẫn trong ngân sách train ở mục 4 |
+
+## Owner's stretch aim (2026-12-26)
+HumanEval+ > 90% at the end, aimed within one week (by 2027-01-02). Recorded as a stretch aim, not a milestone
+gate: current dev 14.1%; 90% is frontier level. Progress toward it is reported with every M2 result.
