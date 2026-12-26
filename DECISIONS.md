@@ -113,3 +113,12 @@ R-0039) or from understanding the task words (R-0042); four selection/parsing tw
 | Occam length term in expression ranking | R0 | 0.3 | +1–2 | 0.5 | no gain | backlog |
 This is also KHẢM's core claim (capacity grows by adding pieces, no retraining): the tile count vs score curve is the
 measurement.
+
+## D-013 · 2026-12-26 · Grow memory from GitHub at scale, licensed only; sleep phase merges by behaviour
+Owner asked for a very broad, self-growing knowledge store, including grey-zone sources. Decision: broad and
+automatic (m2harvest.py: GitHub search by licence and star band, shallow clone, keep .py/.md/.ipynb, manifest with
+repo/licence/commit), but licensed only (MIT, Apache-2.0, BSD-2/3, ISC, Unlicense) and no bot-forbidden crawling:
+hard protocol rule, and KHẢM stores code verbatim, so unlicensed input would be redistributed. Leaked commercial
+system prompts are not used (hard rule on commercial-model output; also KHẢM cannot follow instructions yet, M4).
+R-0048 showed that size alone adds chance fits; so every growth step is followed by the sleep phase (m2sleep.py):
+tiles with identical behaviour on fixed probes merge into one tile with the union of their words.

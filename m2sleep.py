@@ -9,7 +9,7 @@ forked child with a memory cap and a wall-clock kill; run the whole script insid
   python m2sleep.py --inp funcs_raw.json.gz --out funcs.json.gz
 """
 import argparse, collections, gzip, hashlib, itertools, json, math, os, random, sys, time
-from multiprocessing import Pool
+import multiprocessing as mp
 from pathlib import Path
 
 sys.argv_backup = list(sys.argv)
@@ -18,6 +18,7 @@ ap.add_argument("--inp", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--workers", type=int, default=4)
 ap.add_argument("--min_ok", type=int, default=3)
+ap.add_argument("--limit", type=int, default=0)
 args = ap.parse_args()
 sys.argv = [sys.argv[0], "--out", "/dev/null"]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,6 +43,13 @@ PROBES = {k: probes(k) for k in range(0, 5)}
 
 
 def signature(t):
+    try:
+        return _signature(t)
+    except Exception:
+        return None
+
+
+def _signature(t):
     res = run_child(t["c"], PROBES[t["lo"]], limit=2.0)
     if not res:
         return None
@@ -58,7 +66,9 @@ def main():
     t0 = time.time()
     lib = json.load(gzip.open(args.inp, "rt"))
     tiles = lib["tiles"]
-    with Pool(args.workers) as p:
+    if args.limit:
+        tiles = tiles[: args.limit]
+    with mp.get_context("fork").Pool(args.workers) as p:
         sigs = p.map(signature, tiles, chunksize=16)
     groups = collections.defaultdict(list)
     for i, s in enumerate(sigs):
