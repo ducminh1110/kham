@@ -151,7 +151,8 @@ Config: x1d.py --key v2, seeds 1/2/3, train 2.08M tokens, dev 320,701 tokens (2-
 Result (H over base+S, F→S / S→F, mean):
 - seed 1: 0.1555 / 0.0920 → 0.1237
 - seed 2: 0.1556 / 0.0918 → 0.1237
-- seed 3: (pending)
+- seed 3: 0.1550 / 0.0919 → 0.1235
+Mean over 3 seeds: 0.1236 ± 0.0001.
 Fairness check (x1e_check.py, pre-registered): exact side given ≥ the same context (dynamic caches order 7 per file
 and whole stream, static ∞-gram): H still adds 0.0978 / 0.0818 (seed 1, mean 0.0898) and 0.0981 / 0.0816
 (seed 2, mean 0.0899). Without the top-5 files: 0.095 / 0.073. Gain is broad, not a near-duplicate artefact.
