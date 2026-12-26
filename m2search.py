@@ -230,7 +230,7 @@ def nl_examples(prompt, params):
     return uniq
 
 
-class TO(Exception):
+class TO(BaseException):          # not an Exception: tile code with `except Exception` cannot swallow it
     pass
 
 
@@ -1050,7 +1050,62 @@ items = [it for j, it in enumerate(items) if j % sn == si]
 out = open(OUT / f"{args.tag}.jsonl", "w")
 st = dict(tasks=0, with_examples=0, found=0, seconds=0.0, workers=args.workers, shard=args.shard)
 t_wall = time.time()
-if args.workers > 1:
+def run_forked(items, workers):
+    """One forked process group per task, at most `workers` at once, hard wall-clock kill (used with --compose:
+    tile code inside the search can hang, swallow timers or take a pool worker down)."""
+    import select
+    pending = list(items); live = {}          # read fd -> [pid, item, buf, deadline]
+    limit = 3 * args.budget + 30
+    while pending or live:
+        while pending and len(live) < workers:
+            item = pending.pop(0)
+            r, w = os.pipe(); pid = os.fork()
+            if pid == 0:
+                os.close(r); os.setsid()
+                # tile code may read stdin (input()), print, or write to inherited descriptors: give it nothing
+                dn = os.open(os.devnull, os.O_RDWR)
+                for fd in (0, 1, 2):
+                    os.dup2(dn, fd)
+                try:
+                    os.close(out.fileno())
+                except OSError:
+                    pass
+                try:
+                    os.write(w, json.dumps(solve(item)).encode())
+                except BaseException:
+                    pass
+                os._exit(0)
+            os.close(w); live[r] = [pid, item, b"", time.time() + limit]
+        now = time.time()
+        rd, _, _ = select.select(list(live), [], [], max(0.0, min(v[3] for v in live.values()) - now))
+        done = []
+        for r in rd:
+            c = os.read(r, 1 << 16)
+            if c:
+                live[r][2] += c
+            else:
+                done.append(r)
+        done += [r for r, v in live.items() if time.time() > v[3] and r not in done]
+        for r in done:
+            pid, item, buf, _ = live.pop(r)
+            try:
+                os.killpg(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+            os.close(r); os.waitpid(pid, 0)
+            try:
+                yield tuple(json.loads(buf))
+            except ValueError:
+                tid, t = item
+                p = t.get("prompt", "")
+                yield (tid, p + "\n    pass\n" if args.dataset == "humaneval" else p + "\ndef _none():\n    pass\n",
+                       0, True, None, limit)
+
+
+pool = None
+if args.compose:
+    results = run_forked(items, max(1, args.workers))
+elif args.workers > 1:
     import multiprocessing as mp
     pool = mp.get_context("fork").Pool(args.workers, maxtasksperchild=8)
     results = pool.imap_unordered(solve, items)
@@ -1060,7 +1115,7 @@ for tid, solution, nex, attempted, sol, secs in results:
     out.write(json.dumps({"task_id": tid, "solution": solution}) + "\n"); out.flush()
     st["tasks"] += 1; st["with_examples"] += attempted; st["found"] += bool(sol); st["seconds"] += secs
     print(f"[{st['tasks']}/{len(items)}] {tid}: examples {nex} found {sol!r:.80}", flush=True)
-if args.workers > 1:
+if pool is not None:
     pool.close(); pool.join()
 st["wall_seconds"] = round(time.time() - t_wall, 1)
 json.dump(st, open(OUT / f"{args.tag}_meta.json", "w"), indent=1)
