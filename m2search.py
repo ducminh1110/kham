@@ -24,7 +24,7 @@ ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--retr", type=int, default=0, help="if search finds nothing, test the top-N function tiles (D-010)")
-ap.add_argument("--select", default="rank", choices=["rank", "cluster"],
+ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
@@ -397,6 +397,56 @@ def cluster_pick(found, params, ex, rk, n_inputs=24):
     return max(best, key=rk)
 
 
+TRIVIAL = {0, 1, -1, 2, "", True, False, None}
+
+
+def spec_pick(found, params, ex, rk, n_inputs=24):
+    """D-011 step 1 (R0): reject matches that break generic specification checks, then rank the rest by the prior.
+    Checks (no benchmark-specific rules): every parameter is used; no literal copied from an expected output;
+    on mutated inputs it must not crash on most of them, must keep the example output type, and must not be
+    constant when the example outputs differ."""
+    rnd = random.Random(0)
+    inputs = []
+    for j in range(n_inputs):
+        a, _ = ex[j % len(ex)]
+        inputs.append(tuple(mutate(copy.deepcopy(x), rnd) for x in a))
+    want_types = {type(o) for _, o in ex}
+    outs_vary = len({repr(o) for _, o in ex}) > 1
+    out_lits = {repr(o) for _, o in ex if not isinstance(o, bool)}
+    keep = []
+    for e in found:
+        try:
+            tree = ast.parse(e, mode="eval")
+        except SyntaxError:
+            continue
+        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+        if any(p not in names for p in params):
+            continue
+        lits = [n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)]
+        if any(repr(v) in out_lits and v not in TRIVIAL for v in lits if isinstance(v, (int, float, str))):
+            continue
+        res, crash = [], 0
+        for a in inputs:
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                res.append(eval(e, GLOBS, dict(zip(params, copy.deepcopy(a)))))
+            except TO:
+                crash += 1
+            except (Exception, MemoryError):
+                crash += 1
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+        if crash > len(inputs) // 2:
+            continue
+        if res and sum(type(r) not in want_types for r in res) > len(res) // 4:
+            continue
+        if outs_vary and len(res) > 3 and len({repr(r)[:200] for r in res}) == 1:
+            continue
+        keep.append(e)
+    pool = keep or found
+    return max(pool, key=rk), len(found) - len(keep)
+
+
 TILES = None
 
 
@@ -496,6 +546,8 @@ def solve(item):
                 rk = (lambda e: 0) if args.rank == "short" else (lambda e: prior_score(e, prompt))
                 if args.select == "cluster" and len(found) > 1:
                     expr = cluster_pick(found, params, ex, rk)
+                elif args.select == "spec":
+                    expr, _rej = spec_pick(found, params, ex, rk)
                 else:
                     expr = found[0] if args.rank == "short" else max(found, key=rk)
         except TO:                       # a timer that fired outside the guarded region
