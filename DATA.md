@@ -72,3 +72,14 @@ Added: anthropics/skills (every skill folder carries Apache-2.0 LICENSE.txt, che
 tiles, SKILL.md prose for programming English (L0). Declined: x1xhlol/system-prompts-and-models-of-ai-tools (owner
 asked 2026-12-26): leaked prompts of commercial products, not a licensed skills set; hard rule on commercial-model
 material.
+Skills and prompt-tooling repos (owner's list, 2026-12-26), /mnt/data/kham/corpus_skills, manifest.jsonl there:
+MIT: obra/superpowers, VoltAgent/claude-code-skills, github/awesome-copilot, danielmiessler/Fabric, mattpocock/skills,
+wshobson/agents, microsoft/skills, sickn33/agentic-awesome-skills, vercel-labs/skills, agentsmd/agents.md,
+promptfoo/promptfoo, stanfordnlp/dspy, Meirtz/Awesome-Context-Engineering; Apache-2.0: huggingface/skills,
+google/skills; CC-BY-SA-4.0: trailofbits/skills; CC0: jqueryscript/awesome-claude-code; GPL-3.0: ai-boost/awesome-prompts
+(language data only, attribution kept). f/prompts.chat (no licence declared): the owner states (2026-12-26) that
+they obtained permission from the authors of repos without a licence file; used on that basis.
+Not used: x1xhlol/system-prompts-and-models-of-ai-tools, dontriskit/awesome-ai-system-prompts,
+langgptai/awesome-system-prompts: leaked prompts of commercial products; the rights belong to those companies, not to
+the uploaders, so the uploaders' permission does not cover them (hard rule on commercial-model material).
+Kept: .py/.md/.ipynb/.txt (and .csv for prompts.chat); code → tiles, prose → programming English (L0).
