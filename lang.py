@@ -23,6 +23,7 @@ ap.add_argument("--window", type=int, default=4)
 ap.add_argument("--vocab", type=int, default=30000)
 ap.add_argument("--chars", type=int, default=120_000_000)
 ap.add_argument("--ctx", type=int, default=10000, help="context words (most frequent)")
+ap.add_argument("--eig", type=float, default=0.5, help="SVD eigenvalue weighting power (Levy et al. 2015)")
 ap.add_argument("--phrases", type=int, default=0, help="join the top-N syllable pairs into words (vi)")
 ap.add_argument("--svd", type=int, default=256, help="SVD rank before SimHash (0 = SimHash of raw PPMI)")
 args = ap.parse_args()
@@ -130,7 +131,7 @@ def build():
         # truncated SVD of the PPMI matrix (a fixed decomposition of counts, no gradient): denoises sparse rows
         from scipy.sparse.linalg import svds
         U, Sv, _ = svds(P.astype(np.float64), k=args.svd)
-        E = (U * np.sqrt(Sv)).astype(np.float32)
+        E = (U * Sv ** args.eig).astype(np.float32)
         E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-9
         R = np.random.default_rng(12345).standard_normal((args.svd, args.D)).astype(np.float32)
         proj = E @ R

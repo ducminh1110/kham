@@ -26,7 +26,7 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
-ap.add_argument("--expand", type=int, default=0, help="add up to N near words per task word (lang_en.npz)")
+ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],

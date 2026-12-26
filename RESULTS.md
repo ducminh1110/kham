@@ -412,3 +412,16 @@ similarity set found yet; neighbours inspected by hand (mẹ → cha/vợ/chồn
 vui/lo_lắng; antonyms mix with synonyms, as expected for distributional counts). Junk phrases with function
 syllables (của_vua) remain: filter next.
 Use: query expansion for M2 tile retrieval (R-0042, pending).
+
+## R-0042 · 2026-12-26 · M2 + L0: query expansion with word-meaning tiles · R0
+Hypothesis: adding near words (lang_en.npz, R-0041) to the task words finds tiles that use other words for the same
+operation. Prediction: +0–3 tasks per dataset; too many neighbours adds noise.
+Runs: HE dev e3 51966886400, e6 51966895298; MBPP dev e3 51966903852, e6 51966912016 (tile-first, spec, sketch 4).
+| near words per task word | HE+ dev | MBPP+ dev |
+|---|---|---|
+| 0 (R-0040) | 10 (11.8%) | 40 (21.9%) |
+| 3 | 10 (11.8%) | **42 (23.0%)** |
+| 6 | 9 (10.6%) | 40 (21.9%) |
+Conclusion: 3 near words help MBPP by 2, no change on HE; 6 adds noise (prediction held). Default --expand 3.
+Side check: SVD eigenvalue power 0 / 0.25 / 0.5 gives SimLex 0.208 / 0.220 / 0.214 (within noise; asset kept).
+**Best honest M2: HE+ 11.8%, MBPP+ 23.0% (dev).** First measured use of the language branch inside M2.
