@@ -161,7 +161,7 @@ def sample(a):
     with open(a.out, "w") as f:
         for line in open(a.prompts):
             p = json.loads(line)
-            ids = tok.encode(p["prompt"]).ids
+            ids = tok.encode(p["prompt"].rstrip("\n")).ids   # end on the docstring quotes: a lone "\n" token starts a new def in BPE
             torch.manual_seed(a.seed)
             outs = model.generate(ids, a.n, a.max_new, a.temp, a.top_p, stop, dev)
             texts = [tok.decode(o).split("\x00")[0] for o in outs]
