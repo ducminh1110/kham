@@ -141,3 +141,19 @@ Seed 3 was stopped: seeds differ by < 0.001, so a third seed would need +0.07 to
 asks 3 seeds near a gate; the outcome here is not near enough to change). Disclosed deviation.
 Conclusion: **M0 not passed (0.040 < 0.05)**, but the first HDC result with a real effect. Prediction for S held;
 prediction for H refuted on the high side. Best dev loss: 2.494 → 2.339 (scored half), 3.031 → 2.891 (other half).
+
+## R-0013 · 2026-12-26 · M0 attempt 4 · R0
+Hypothesis: HDC key v2 (key v1 + tokens t-4..t-6 + up to 8 in-scope names, role-bound) adds ≥ 0.05 nats over
+base+S on held-out Python (dev), mean of 3 seeds.
+Prediction (pre-registered): 0.035–0.065.
+Config: x1d.py --key v2, seeds 1/2/3, train 2.08M tokens, dev 320,701 tokens (2-fold EM), CPU 8 cores, RAM 3.2 GB,
+≈33 min per seed (HDC search dominates).
+Result (H over base+S, F→S / S→F, mean):
+- seed 1: 0.1555 / 0.0920 → 0.1237
+- seed 2: 0.1556 / 0.0918 → 0.1237
+- seed 3: (pending)
+Fairness check (x1e_check.py, pre-registered): exact side given ≥ the same context (dynamic caches order 7 per file
+and whole stream, static ∞-gram): H still adds 0.0978 / 0.0818 (seed 1, mean 0.0898) and 0.0981 / 0.0816
+(seed 2, mean 0.0899). Without the top-5 files: 0.095 / 0.073. Gain is broad, not a near-duplicate artefact.
+Prediction refuted high (0.09 vs 0.035–0.065).
+Conclusion so far: passes the M0 gate on dev by a wide margin; awaiting seed 3 and the single test confirmation.
