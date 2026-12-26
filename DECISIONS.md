@@ -53,3 +53,15 @@ Target: HumanEval+ 25.6 / MBPP+ 47.9 (DeepSeek-Coder-1.3B-base, TARGETS.md).
 Honest prior: none of A–C is likely to reach 25.6% HE+ on this machine and budget; the protocol's section 9.4
 ("not reachable under current constraints") may apply. The work is still worth doing to measure where KHẢM stands.
 Chosen first: A+B combined (both R0; B is the verifier A needs). C waits for the rule.
+
+## D-007 · 2026-12-26 · M2 after three attempts in the same layer (rule 8: change the design layer)
+Best on dev: HE+ 7.1%, MBPP+ 8.2%. Attempts R-0019..R-0021 tuned ranking only; R-0021 gave no gain → stop tuning.
+Diagnosis (measured): (1) many tasks have no matching expression at all (HE dev: 47/69 tasks with examples, MBPP dev:
+61/170) → the program space is too small (no loops, no if/else, no helper variables); (2) matches that exist are
+mostly wrong on hidden tests (HE dev 22 found → 6 right; MBPP dev 109 found → 15 right) → too few examples.
+| Option | R | P | Benefit | Cost (h) | Refuted by | Note |
+|---|---|---|---|---|---|---|
+| E. Sketch search: statement-level templates (loop + accumulator, filter-map-reduce, if/else chains, two-pointer, counting dict) with holes filled by the expression search | R0 | medium for (1) | more tasks get a candidate | 6 | dev found-rate up but pass not up | layer change: expression → program sketches |
+| F. Extra checks without hidden tests: type/shape agreement with the signature and docstring, plus "metamorphic" sanity (e.g. sorted output stays sorted, length relations stated in the docstring) to reject wrong matches | R0 | low–medium for (2) | fewer wrong picks | 4 | no gain on dev | cheap, complements E |
+| A. Verified retrieval from licensed code (D-006) | R0 | low | — | 8 | — | kept in BACKLOG |
+Chosen: E then F. Parallel runners make each try ≈ 4 min.

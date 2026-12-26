@@ -265,3 +265,10 @@ under-determine the function, and most tasks have no match at all in the current
 Same config as R-0021 (HE dev, prior_wide, budget 5 s), split over 4 GitHub ubuntu-24.04-arm jobs, 4 processes each
 (run 51928074532). Search wall time: max 25.5 s per shard vs 305 s single-threaded (≈ 12× faster); whole run incl.
 setup and scoring 3 min 26 s. Score identical: dev HE+ 6/85 (7.1%), as expected (each task keeps its full budget).
+
+## R-0023 · 2026-12-26 · M2: program search on MBPP+ dev half (GitHub ARM64) · R0
+Config: as R-0021 (prior_wide, budget 5 s), MBPP+ dev half (183 tasks; the single test line in each prompt is the
+only example), run 51927267915. Prediction (D-006): 3–10%.
+Result: **dev MBPP 19/183 (10.4%), MBPP+ 15/183 (8.2%)**. 109 of 170 tasks with an example got a matching
+expression; most fail the hidden tests (one example under-determines the function). Search 9 min, one process.
+Target 47.9% MBPP+ (DeepSeek-Coder-1.3B-base): far.
