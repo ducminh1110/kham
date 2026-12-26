@@ -547,3 +547,8 @@ Runs 51991190280/51991200010 (sem 0.25), 51991209894/51991220137 (sem 0.5), 5199
 commit 19f4220; audits clean. vs R-0055 (10/43): sem 0.25 → 10/43 (0); sem 0.5 → 9/43 (−1); retr −600 → **11/43
 (+1 HE)**. Sentence-meaning retrieval (L1 vectors from counts) does not help tile ranking: not adopted.
 Wider pool adopted: default retr −600. Dev now HE+ 11/85 (12.9%), MBPP+ 43/183 (23.5%).
+
+## R-0057 · 2026-12-26 · M2: pool 1000; big clean store with hybrid (deterministic) · R0
+Runs 51992100272/51992110500 (retr −1000), 51992120157/51992130067 (big store, −600), commit ba00ce5; audits clean.
+vs R-0056 (11/43): −1000 → 10/43 (−1); big store → 10/41 (−1/−2). Not adopted. Retrieval-pool and store-size
+knobs are saturated around 11/43. Next: oracle analysis on dev (is the right tile in the pool at all?).
