@@ -565,7 +565,7 @@ def retrieve(prompt, n_args, top):
           if t["lo"] <= n_args <= t["hi"]]
     sc = [x for x in sc if x[0] > 0]
     sc.sort(reverse=True)
-    return [TILES["tiles"][i]["c"] for _, i in sc[:top]]
+    return [TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]]
 
 
 RGLOBS = None
@@ -602,7 +602,7 @@ def tile_fits(code, ex):
 def tile_robust(code, ex, n_inputs=24):
     """Crash and type-change rates of a tile on mutated inputs (same generic checks as spec_pick)."""
     ns = dict(RGLOBS); old = signal.signal(signal.SIGALRM, _tile_alarm)
-    rnd = random.Random(0); want = {type(o) for _, o in ex}; crash = tchg = 0
+    rnd = random.Random(0); want = {type(o) for _, o in ex}; crash = tchg = 0; outs = []
     try:
         signal.setitimer(signal.ITIMER_REAL, 0.1)
         exec(compile(code, "<tile>", "exec"), ns)
@@ -612,31 +612,32 @@ def tile_robust(code, ex, n_inputs=24):
             a = tuple(mutate(copy.deepcopy(x), rnd) for x in ex[j % len(ex)][0])
             signal.setitimer(signal.ITIMER_REAL, 0.05)
             try:
-                tchg += type(f(*a)) not in want
+                o = f(*a); tchg += type(o) not in want; outs.append(repr(o)[:100])
             except BaseException:
-                crash += 1
+                crash += 1; outs.append("<err>")
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
     except BaseException:
-        return 1.0, 1.0
+        return 1.0, 1.0, ""
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
-    return crash / n_inputs, tchg / n_inputs
+    import hashlib as _h
+    return crash / n_inputs, tchg / n_inputs, _h.sha1("|".join(outs).encode()).hexdigest()[:16]
 
 
-def tiles_in_child(prompt, params, ex, max_fit=5):
+def tiles_in_child(prompt, params, ex, max_fit=8):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
     where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
     the examples (in word-score order), the first robust one (crash <= 50%, type change <= 25% on mutated
     inputs) is used; else the first fitting one."""
-    cands = retrieve(prompt, len(params), abs(args.retr))
+    cands, srcs = retrieve(prompt, len(params), abs(args.retr))
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r); fits = []
         for i, code in enumerate(cands):
             if tile_fits(code, ex):
-                c, t = tile_robust(code, ex)
-                fits.append([i, c, t])
+                c, t, sig = tile_robust(code, ex)
+                fits.append([i, c, t, sig])
                 os.write(w, (json.dumps(fits[-1]) + "\n").encode())
                 if len(fits) >= max_fit:
                     break
@@ -664,8 +665,14 @@ def tiles_in_child(prompt, params, ex, max_fit=5):
             pass
     if not fits:
         return None
-    robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25]
-    return cands[(robust or fits)[0][0]]
+    robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25] or fits
+    # agreement across independent sources (different corpora), not across rewrites (research/verification-ranking)
+    repo = lambda i: srcs[i].split("/")[0].split(":")[0]
+    groups = {}
+    for f in robust:
+        groups.setdefault(f[3], []).append(f)
+    best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -g[0][0]))
+    return cands[best[0][0]]
 
 
 def solve(item):
