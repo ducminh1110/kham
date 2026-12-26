@@ -81,8 +81,10 @@ def build():
         for ws in docs:
             bi.update(zip(ws, ws[1:]))
         N = sum(cnt.values())
+        FUNC = set("của và là có được các những một trong cho với đã này đó khi thì mà để từ tại theo về như nhưng "
+                   "cũng rất sẽ đang bị bởi vào ra lại nên vì hay hoặc nó ông bà họ ở".split())
         sc = sorted(((math.log(c * N / (cnt[a] * cnt[b])) * min(1.0, c / 100), (a, b)) for (a, b), c in bi.items()
-                     if c >= 30), reverse=True)
+                     if c >= 30 and a not in FUNC and b not in FUNC), reverse=True)
         keep = {p for _, p in sc[: args.phrases]}
         del bi
         cnt = collections.Counter(); out = []

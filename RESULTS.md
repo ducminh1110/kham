@@ -425,3 +425,9 @@ Runs: HE dev e3 51966886400, e6 51966895298; MBPP dev e3 51966903852, e6 5196691
 Conclusion: 3 near words help MBPP by 2, no change on HE; 6 adds noise (prediction held). Default --expand 3.
 Side check: SVD eigenvalue power 0 / 0.25 / 0.5 gives SimLex 0.208 / 0.220 / 0.214 (within noise; asset kept).
 **Best honest M2: HE+ 11.8%, MBPP+ 23.0% (dev).** First measured use of the language branch inside M2.
+
+## R-0043 · 2026-12-26 · L0 Vietnamese: no compounds built from function syllables · R0
+Change: syllable pairs containing a function syllable (của, và, là, các, một, trong, …) are not joined. Build
+152 s, 11.1M tokens after joining, file 5.3 MB. Hand check, same 10 probe words as R-0041: junk neighbours gone
+(vua → quốc_vương, vị_vua, hoàng_đế, nhà_vua; toán_học → vật_lý, lý_thuyết, hình_học; học_sinh → trung_học,
+sinh_viên, giáo_viên). No licensed Vietnamese similarity set yet, so no number; this is a qualitative check only.
