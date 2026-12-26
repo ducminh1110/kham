@@ -23,7 +23,7 @@ model.load_state_dict(ck["model"]); model.eval()
 C = A["ctx"]; S = C // 2
 res = dict(ckpt=a.ckpt, args=A, domains={})
 t0 = time.time()
-for d in meta["domain_order"]:
+for d in [d for d in meta["domain_order"] if meta["eval"].get(f"{d}_{args.split}", {}).get("tokens", 0) > 0]:
     key = f"{d}_{a.split}"
     if key not in meta["eval"]:
         continue
