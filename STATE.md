@@ -17,3 +17,12 @@ Best honest dev: HE+ 11.8% (R-0037), MBPP+ 20.8% (R-0038). Target 25.6 / 47.9.
 Refuted today: behavioural clustering (R-0028), learned ranker from library dream tasks (R-0035), minGRU with
 federated averaging (R-0034), 4× search budget (R-0036).
 Next: better tile choice (R-0039 pending), more licensed task-like corpora, dream tasks from task-like tiles.
+
+
+## Update 2026-12-26 late evening
+- R-0051 VOID (benchmark answers inside a skills repo); m2decon.py provenance filter + m2audit.py source audit on
+  every run. Clean big store (45,612 tiles) scores lower than the 12k store: tile count is not the bottleneck.
+- Scoring is now deterministic (--evals 120000, budget 30): repeat runs identical.
+- M2 default: retr "-300 --assert_forms 1 --evals 120000 --tile_pick hybrid", budget 30.
+  Dev: HE+ 10/85 (11.8%), MBPP+ 43/183 (23.5%). Targets 25.6 / 47.9. Owner stretch aim: HE+ > 90% by 2027-01-02.
+- Current layer: task understanding (D-014).

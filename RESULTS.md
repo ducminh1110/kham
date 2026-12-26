@@ -535,3 +535,9 @@ reproducible**, so 1-task differences are real for this config. New deterministi
 tile_pick text (deterministic): HE+ 9 (−2), MBPP+ 42 (+2). Per-task diff: text wins where meaning matters
 (sorted-check vs distinct-check, distinct vs empty); agreement wins where several sources agree on a robust version
 (a+b vs (a+b) mod 2^32, factorisation). Next: hybrid (agreement ≥ 2 sources first, else best word match).
+
+## R-0055 · 2026-12-26 · M2 (D-014): hybrid tile choice (deterministic) · R0
+Runs 51990408656/51990419216 (hybrid), 51990429931/51990440069 (hybrid + seq_ex), commit 42047f8 (checked); audits
+clean (flags: stdlib, one bubble sort). Hybrid: **HE+ 10/85 (11.8%), MBPP+ 43/183 (23.5%)** vs deterministic
+reference 11/40: −1 HE, +3 MBPP, net +2 tasks (53 vs 51). seq_ex adds nothing (identical scores). Adopted: hybrid
+becomes the M2 default; seq_ex stays off. Best MBPP+ dev so far (23.5%); HE+ best stays 14.1% (R-0050, wall-clock).
