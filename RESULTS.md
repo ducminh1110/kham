@@ -240,3 +240,12 @@ Self-critique: no contamination path (no data); the library was written by hand 
 not from benchmark solutions. Weakness: few examples per task → most matches are wrong.
 Next: rank matching candidates by plausibility (KHAM LM likelihood of the code given the docstring, MDL) instead of
 shortest-first, and widen the library; MBPP+ run in progress.
+
+## R-0020 · 2026-12-26 · M2: rank matches by a learned intent prior · R0
+Hypothesis: among expressions that match the examples, the one whose code tokens co-occur with the docstring
+words in training code (PMI from 4,256 documented stdlib functions, m2prior.py) is right more often than the
+shortest. Prediction: HE+ 6.1 → 7–10%.
+Config: m2search.py --rank prior, up to 30 matches per task, score = mean max-PMI − 0.02·length.
+Result: **HumanEval 6.7%, HumanEval+ 6.7%** (11/164 both); +1 task on HE+ vs R-0019. Search 9.3 min.
+Prediction: below range (6.7 vs 7–10). Self-critique: one task is within noise; the prior is weak (4k functions,
+noisy associations such as sorted ↔ "unset"). More documented code would sharpen it.

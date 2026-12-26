@@ -20,6 +20,9 @@ ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--rank", default="short", choices=["short", "prior"],
+                help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
+ap.add_argument("--k", type=int, default=30)
 args = ap.parse_args()
 OUT = Path("/mnt/data/kham/m2")
 
@@ -110,8 +113,14 @@ ELEM_PRED = ["x > 0", "x < 0", "x % 2 == 0", "x % 2 == 1", "x != 0", "x.isdigit(
              "x.islower()", "x in 'aeiouAEIOU'", "len(x) % 2 == 0", "x >= 0", "x"]
 
 
-def search(params, ex, budget, max_exprs):
-    """Bottom-up enumeration with observational equivalence; returns the shortest matching expression or None."""
+class Done(Exception):
+    pass
+
+
+def search(params, ex, budget, max_exprs, k=1):
+    """Bottom-up enumeration with observational equivalence; returns the list of matching expressions found
+    (shortest first, at most k)."""
+    matches = []
     target = tuple(repr(o) for _, o in ex)
     envs = [dict(zip(params, a)) for a, _ in ex]
     bank = {}            # outputs-repr tuple -> expression (shortest first)
@@ -144,7 +153,10 @@ def search(params, ex, budget, max_exprs):
         except Exception:
             return None
         if key == target:
-            return expr
+            matches.append(expr)
+            if len(matches) >= k:
+                raise Done()
+            return None
         if key not in bank and len(key[0]) < 2000:
             bank[key] = expr; lvl.append(expr)
         return None
@@ -187,9 +199,21 @@ def search(params, ex, budget, max_exprs):
                             if r:
                                 return r
             levels.append(Ln)
-    except TO:
-        return None
-    return None
+    except (TO, Done):
+        return matches
+    return matches
+
+
+import io, math, tokenize
+PRIOR = json.load(open("/mnt/data/kham/m2/prior.json"))["pmi"] if args.rank == "prior" else {}
+WORD = re.compile(r"[a-z]{3,}")
+
+
+def prior_score(expr, doc):
+    words = set(WORD.findall(doc.lower()))
+    toks = [t.string for t in tokenize.generate_tokens(io.StringIO(expr).readline) if t.type in (tokenize.NAME, tokenize.OP)]
+    sc = [max((PRIOR.get(t, {}).get(w, 0.0) for w in words), default=0.0) for t in toks]
+    return (sum(sc) / max(len(sc), 1)) - 0.02 * len(expr)
 
 
 from evalplus.data import get_human_eval_plus, get_mbpp_plus
@@ -211,7 +235,10 @@ for tid, t in data.items():
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         st["with_examples"] += 1
         try:
-            expr = search(params, ex, args.budget, args.max_exprs)
+            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
+            expr = None
+            if found:
+                expr = found[0] if args.rank == "short" else max(found, key=lambda e: prior_score(e, prompt))
         except TO:                       # a timer that fired outside the guarded region
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
