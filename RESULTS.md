@@ -249,3 +249,14 @@ Config: m2search.py --rank prior, up to 30 matches per task, score = mean max-PM
 Result: **HumanEval 6.7%, HumanEval+ 6.7%** (11/164 both); +1 task on HE+ vs R-0019. Search 9.3 min.
 Prediction: below range (6.7 vs 7–10). Self-critique: one task is within noise; the prior is weak (4k functions,
 noisy associations such as sorted ↔ "unset"). More documented code would sharpen it.
+
+## R-0021 · 2026-12-26 · M2: wider intent prior, HumanEval+ dev half, GitHub ARM64 runner · R0
+Hypothesis: a prior from 44k documented functions (prior_wide, DATA.md) ranks matches better than the 4k-function
+prior. Prediction: dev HE+ 6/85 → 7–9/85.
+Config: m2search --rank prior --prior prior_wide.json --split dev, budget 5 s; GitHub ubuntu-24.04-arm (Neoverse-N2,
+4 vCPU, 15 GB), bubblewrap sandbox verified to have no network; run 51926475532.
+Result: **dev HE 6/85 (7.1%), HE+ 6/85 (7.1%)**, same as the 4k prior on dev (R-0020 recomputed on the dev half: 6/85).
+22 of 69 tasks with examples got a matching expression. Search 5 min 06 s, single-threaded, mostly bound by the
+per-task time budget. Unit tests pass on aarch64.
+Prediction refuted (no gain). The prior is not the bottleneck: most matches are wrong because 1–3 examples
+under-determine the function, and most tasks have no match at all in the current expression space.
