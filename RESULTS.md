@@ -552,3 +552,13 @@ Wider pool adopted: default retr −600. Dev now HE+ 11/85 (12.9%), MBPP+ 43/183
 Runs 51992100272/51992110500 (retr −1000), 51992120157/51992130067 (big store, −600), commit ba00ce5; audits clean.
 vs R-0056 (11/43): −1000 → 10/43 (−1); big store → 10/41 (−1/−2). Not adopted. Retrieval-pool and store-size
 knobs are saturated around 11/43. Next: oracle analysis on dev (is the right tile in the pool at all?).
+
+## R-0058 · 2026-12-26 · M2 analysis: oracle over fitting tiles (MBPP+ dev, local, deterministic config of R-0056)
+--oracle 30 dumps up to 30 tiles that fit the task examples; m2oracle_eval.py runs each on the base+plus inputs
+against the canonical outputs (sandbox, own process group, hard kill; evalplus' own pool hung on these samples).
+183 dev tasks: 96 have ≥ 1 fitting tile; **42 have a fitting tile that is fully correct; the picker takes a correct
+one in 35** (7 missed, mostly 1-of-24..30). 54 tasks: tiles fit the examples but none is correct; 87 tasks: no tile
+fits at all. Conclusion: tile choice is near its ceiling (+7 at most); the bottleneck is coverage: the needed function
+is not a stored tile. Since adding stores of general code did not help (R-0048, R-0052), the needed functions are
+compositions (a tile plus glue: map, filter, sum, sort, a second tile). Next (D-015): tiles as primitives inside the
+enumerative search ("ghép mảnh": composing pieces), the original KHẢM idea.

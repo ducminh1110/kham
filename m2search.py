@@ -33,6 +33,7 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
 ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid"])
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
@@ -694,6 +695,7 @@ def retrieve(prompt, n_args, top):
 
 RGLOBS = None
 LAST_N_EV = [0]
+LAST_FITS = []
 LANG = None
 SEM = None
 
@@ -868,6 +870,8 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
             fits.append(json.loads(line))
         except ValueError:
             pass
+    global LAST_FITS
+    LAST_FITS = [cands[f[0]] for f in fits]
     if not fits:
         return None
     if args.tile_checks == 1:
@@ -925,7 +929,17 @@ def solve(item):
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
         if args.retr < 0 and args.dataset != "dream":
-            tile = tiles_in_child(prompt, params, ex)
+            tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or 8)
+            if args.oracle and LAST_FITS:
+                # analysis only (dev half): every fitting tile as a separate sample, to see if the right one was there
+                with open(OUT / f"{args.tag}_oracle.jsonl", "a") as g:
+                    for tc in LAST_FITS:
+                        cl = f"_tile({', '.join(params)})"
+                        if args.dataset == "humaneval":
+                            sl = head + "\n" + textwrap.indent("import math, collections, functools, itertools, re, string, operator, heapq, bisect\n" + tc, "    ") + f"\n    return {cl}\n"
+                        else:
+                            sl = prompt + "\nimport math, collections, functools, itertools, re, string, operator, heapq, bisect\n" + tc + f"\ndef {name}({', '.join(params)}):\n    return {cl}\n"
+                        g.write(json.dumps({"task_id": tid, "solution": sl}) + "\n")
         try:
             if tile:
                 raise StopIteration
