@@ -58,6 +58,7 @@ jobs:
           mkdir -p "$KHAM_M2" "$HOME/.cache/evalplus"
           gunzip -c assets/prior.json.gz > "$KHAM_M2/prior.json"
           gunzip -c assets/prior_wide.json.gz > "$KHAM_M2/prior_wide.json"
+          if [ -f assets/prior_task.json.gz ]; then gunzip -c assets/prior_task.json.gz > "$KHAM_M2/prior_task.json"; fi
           python -c "from evalplus.data import get_human_eval_plus, get_mbpp_plus; get_human_eval_plus(); get_mbpp_plus()"
           printf 'import urllib.request\ntry:\n    urllib.request.urlopen("https://github.com", timeout=5); print("SANDBOX HAS NETWORK"); raise SystemExit(1)\nexcept OSError:\n    print("sandbox: no network (ok)")\n' > /tmp/netcheck.py
           bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind /tmp/netcheck.py /tmp/netcheck.py \

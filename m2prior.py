@@ -13,9 +13,14 @@ SP = Path("/home/ubuntu/minichat/.venv/lib/python3.14/site-packages")
 PKGS = ["sympy", "pandas", "scipy", "networkx", "numpy", "nltk", "mpmath", "pygments", "setuptools", "pip", "rich",
         "numba", "jax", "joblib", "shapely", "trimesh", "pydantic", "markdown_it"]
 paths = [SRC / f for f in json.load(open("/mnt/data/kham/data/pystd/split.json"))["files"]["train"]]
-if "--wide" in sys.argv:
+if "--wide" in sys.argv or "--task" in sys.argv:
     for p in PKGS:
         paths += sorted((SP / p).rglob("*.py"))
+if "--task" in sys.argv:
+    # task-like licensed corpora (DATA.md): docstrings there describe small tasks, close to how tasks are worded
+    for r in sorted(Path("/mnt/data/kham/corpus").iterdir()):
+        if r.is_dir():
+            paths += sorted(r.rglob("*.py"))
 # 13-gram decontamination against HumanEval+/MBPP+ reference solutions (token level)
 from evalplus.data import get_human_eval_plus, get_mbpp_plus
 def toks(src):
@@ -81,7 +86,7 @@ for (w, t), c in cwt.items():
         v = math.log(c * n / (cw[w] * ct[t]))
         if v > 0:
             pmi.setdefault(t, {})[w] = round(v, 3)
-out_name = "prior_wide.json" if "--wide" in sys.argv else "prior.json"
+out_name = "prior_task.json" if "--task" in sys.argv else "prior_wide.json" if "--wide" in sys.argv else "prior.json"
 json.dump(dict(n_functions=n, n_contaminated_dropped=n_contam, pmi=pmi), open(f"/mnt/data/kham/m2/{out_name}", "w"))
 print("functions", n, "dropped (13-gram overlap with benchmark solutions)", n_contam, "code tokens with associations", len(pmi))
 for t in ("sorted", "set", "upper", "sum", "len", "reversed", "max", "join"):
