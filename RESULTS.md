@@ -363,3 +363,8 @@ m2verifier.py: logistic regression on 17 generic features (tiny R2, < 10 s CPU),
 Held-out 105 dream tasks, top-1 correct: prior 62, first match 64, spec rule 65, **learned 69** (oracle 79).
 Strongest weights: behaviour-family share +1.64, constant output −1.20, many matches −1.11, distinct outputs +0.74.
 Benchmark scoring with --select learned: pending.
+Benchmark check (runs 51958962761 MBPP dev, 51958964633 HE dev, --select learned): MBPP+ 21/183 (11.5%, base
+31), HE+ 7/85. **Worse than the spec rule on MBPP (26)**: the ranker helps on held-out dream tasks but does not
+transfer. Likely cause: dream tasks are library internals (numeric/polynomial helpers), unlike MBPP; the strongest
+learned weight (behaviour-family share) is exactly the signal that failed on enumeration in R-0028. Refuted for
+now; kept as infrastructure. Fix to try later: dream tasks closer to small, task-like functions.
