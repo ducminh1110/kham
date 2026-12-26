@@ -23,6 +23,8 @@ ap.add_argument("--recall", type=int, default=300, help="queries for a full-8192
 ap.add_argument("--key", default="v1", choices=["v1", "v2"],
                 help="v1: 13 syntax columns + last 3 tokens (19 votes). v2 (attempt 4): + tokens t-4..t-6 and the set of "
                      "up to 8 latest bound names in scope (data flow, T3), variable vote count with a tie-break vote")
+ap.add_argument("--device", default="numba", choices=["numba", "cuda", "torch-cpu"],
+                help="neighbour shortlist: numba scan on CPU, or the matrix-product search of knn_gpu.py")
 args = ap.parse_args()
 
 P = "/mnt/data/kham/data/pystd/"
@@ -329,9 +331,18 @@ hS = np.zeros((len(qS), len(KS) * len(TAUS))); dS = np.zeros(len(qS), np.int64)
 hF = np.zeros((len(qF), len(KS) * len(TAUS))); dF = np.zeros(len(qF), np.int64)
 CH = 8000
 LIMIT = int(os.environ.get("X1D_LIMIT", "0"))   # smoke test: only the first LIMIT queries of each half
+if args.device != "numba":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import knn_gpu
+    def knn(qidx, keys, sk, valid, stream, KS, TAUS, out, dmin_out):   # same contract as the numba version
+        cand = knn_gpu.shortlist(qidx, sk, valid, device="cuda" if args.device == "cuda" else "cpu",
+                                 log=lambda i, n: print(f"    gpu shortlist {i}/{n} {(time.time()-t0)/60:.1f} min", flush=True))
+        knn_gpu.rerank(qidx, cand, keys, stream, KS, TAUS, out, dmin_out)
+    CH = 1 << 30
 for qs, h, dm, name in ((qS, hS, dS, "S"), (qF, hF, dF, "F")):
     for c in range(0, LIMIT or len(qs), CH):
-        knn(qs[c:c + CH], keys, sk, valid, stream, KS, TAUS, h[c:c + CH], dm[c:c + CH])
+        e = min(c + CH, LIMIT or len(qs))
+        knn(qs[c:e], keys, sk, valid, stream, KS, TAUS, h[c:e], dm[c:e])
         el = time.time() - t0
         print(f"  knn {name} {c + CH}/{len(qs)}  {el/60:.1f} min", flush=True)
 knn_min = (time.time() - t0) / 60
