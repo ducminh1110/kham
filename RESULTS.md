@@ -306,3 +306,11 @@ Result: **dev HE+ 7/85 (8.2%)**, **dev MBPP+ 17/183 (9.3%)** (base 12.0%). vs pl
 vs hand-written sketches (R-0024) 11 / 22: lower. Prediction ("≥ plain") held, but the gain is small.
 Reading: the mined library (return expressions only, 860 templates) covers few of the idioms these tasks need;
 mining comprehension bodies and loop statements, not only returns, is the next step for the honest track.
+
+## R-0028 · 2026-12-26 · M2: behavioural clustering to pick among matches (D-007 F) · R0
+Config: as R-0027 (--sketch 3) plus --select cluster (24 mutated inputs, largest behaviour group, prior tie-break);
+runs 51931385642 (HE dev), 51931387210 (MBPP dev).
+Result: **dev HE+ 5/85 (5.9%)**, **dev MBPP+ 12/183 (6.6%)**: worse than rank-by-prior (7 / 17). Refuted.
+Reading: with few, mostly wrong candidates per task, the biggest group is usually a family of equivalent wrong
+expressions (enumeration produces many rewrites of the same simple wrong idea), so majority favours them.
+Clustering helps when candidates are independent samples (AlphaCode); bottom-up enumeration is not.
