@@ -371,3 +371,14 @@ now; kept as infrastructure. Fix to try later: dream tasks closer to small, task
 
 ## R-0036 · 2026-12-26 · M2: 4× search budget on HE (20 s/task) · R0
 Run 51959090337: HE+ dev 7/85, unchanged. Reach is not limited by search time but by what the search can express.
+
+## R-0037 · 2026-12-26 · M2: tiles from TheAlgorithms/Python (MIT), 4,888 tiles · R0
+Runs (spec selection, sketch 4): HE fallback 51960507249, HE tile-first 51960515301, MBPP fallback 51960523125,
+MBPP tile-first 51960530869.
+| | HE+ dev | MBPP+ dev |
+|---|---|---|
+| tiles after search (--retr 300) | **10/85 (11.8%)**, base 12.9% | 27/183 (14.8%), base 19.1% |
+| tiles first (--retr -300) | 9/85 (10.6%), base 14.1% | **33/183 (18.0%)**, base 25.1% |
+One mode for both datasets (no per-benchmark switch): tile-first, total 42 vs 37. **Best honest M2 so far:
+HE+ 10.6–11.8%, MBPP+ 18.0% (dev)**, up from 8.2% / 9.8% this morning. Gain came from adding licensed,
+task-like code as tiles: the KHẢM thesis (capacity by adding pieces) in action.
