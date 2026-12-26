@@ -447,6 +447,32 @@ def tile_fits(code, ex):
     return ok
 
 
+def tiles_in_child(prompt, params, ex):
+    """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
+    where SIGALRM never fires, so the parent kills the child after 2 x budget."""
+    cands = retrieve(prompt, len(params), args.retr)
+    r, w = os.pipe(); pid = os.fork()
+    if pid == 0:
+        os.close(r); idx = -1
+        for i, code in enumerate(cands):
+            if tile_fits(code, ex):
+                idx = i; break
+        os.write(w, str(idx).encode()); os._exit(0)
+    os.close(w)
+    import select
+    ready, _, _ = select.select([r], [], [], 2 * args.budget + 1)
+    idx = -1
+    if ready:
+        try:
+            idx = int(os.read(r, 32) or b"-1")
+        except ValueError:
+            idx = -1
+    else:
+        os.kill(pid, signal.SIGKILL)
+    os.close(r); os.waitpid(pid, 0)
+    return cands[idx] if idx >= 0 else None
+
+
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
@@ -477,12 +503,7 @@ def solve(item):
         signal.setitimer(signal.ITIMER_REAL, 0)
         sol = expr or None
         if not sol and args.retr:
-            t_end = time.time() + 2 * args.budget
-            for code in retrieve(prompt, len(params), args.retr):
-                if time.time() > t_end:
-                    break
-                if tile_fits(code, ex):
-                    tile = code; break
+            tile = tiles_in_child(prompt, params, ex)
     secs = time.time() - t0
     if tile:
         call = f"_tile({', '.join(params)})"
