@@ -165,3 +165,7 @@ Script x1t.py, fixed before seeing any test number: key v2, new codebook seed 4,
 on all dev positions (seed-1 HDC arrays) for the strong exact side and for strong exact + H, applied unchanged to
 test (positions 48..end of test.bin, 285,825 tokens). Memory for HDC and S = train + test read so far.
 Pass: H adds ≥ 0.05 nats on test. Prediction: 0.05–0.11. This is test run 1 of at most 2 for M0.
+
+## 2026-12-26 · Owner direction: compact files
+Recorded in research/compact-files.md (rules, techniques, C0–C4). It fits what M1 already measures: m1eval will
+report model size per block next to bits/byte from now on, so C0 is free once M1 runs. No change to M0.

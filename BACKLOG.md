@@ -44,3 +44,4 @@ Then lossy with a measured budget: MDL / entropy pruning of n-gram entries (drop
 prediction are fewer than the bits it costs to store), with a stated loss cap (e.g. ≤ 0.5% bits/byte on dev).
 Limit stated to the owner: nothing compresses below the information it holds, so "much smaller, same quality" holds
 only down to that floor.
+- Owner note 2026-12-26 recorded in research/compact-files.md; experiments C0–C4 run after the M1 decision.
