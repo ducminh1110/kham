@@ -14,6 +14,9 @@ MODULES = {"math", "collections", "functools", "itertools", "re", "string", "ope
 PKGS = ["sympy", "pandas", "scipy", "networkx", "numpy", "nltk", "mpmath", "pygments", "setuptools", "pip", "rich",
         "joblib", "pydantic", "markdown_it", "more_itertools", "toolz", "sortedcontainers", "attr", "click", "jinja2",
         "werkzeug", "flask", "requests", "urllib3", "idna", "packaging", "dateutil", "pytz", "six"]
+STDLIB_TILE_MODULES = ["statistics", "string", "math", "itertools", "operator", "heapq", "bisect", "collections",
+                       "re", "textwrap", "fractions", "decimal", "datetime", "calendar", "functools", "unicodedata",
+                       "cmath", "difflib", "binascii", "base64", "hashlib", "zlib", "json", "ipaddress"]
 WORD = re.compile(r"[a-z]{3,}")
 STOP = set("the and for with that this from are was were has have not but you your its can will into than then "
            "return returns given list string number numbers function value values each which should element elements "
@@ -109,6 +112,33 @@ def main():
                 need = len(a.args) - len(a.defaults)
                 tiles.append(dict(c=code, lo=need, hi=len(a.args), k=key,
                                   src=str(f.relative_to(r.parent)) + ":" + fn.name))
+    # standard-library call tiles: one tile per public callable and arity, "import mod; return mod.fn(args)"
+    import importlib, inspect
+    for mname in STDLIB_TILE_MODULES:
+        try:
+            mod = importlib.import_module(mname)
+        except ImportError:
+            continue
+        for fname, obj in sorted(vars(mod).items()):
+            if fname.startswith("_") or not callable(obj) or not (getattr(obj, "__doc__", None) or ""):
+                continue
+            if getattr(obj, "__module__", mname) not in (mname, "_" + mname, None) and not mname.startswith("os"):
+                continue
+            try:
+                sig = inspect.signature(obj)
+                pos = [p for p in sig.parameters.values() if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+                req = sum(p.default is p.empty for p in pos)
+                var = any(p.kind == p.VAR_POSITIONAL for p in sig.parameters.values())
+                arities = range(max(req, 1), min(len(pos) if not var else 3, 3) + 1)
+            except (ValueError, TypeError):
+                arities = range(1, 3)
+            doc = obj.__doc__.strip().split("\n\n")[0][:300]
+            key = sorted(set(words(fname) + words(mname) + words(doc)))
+            for n in arities:
+                a = ", ".join(f"a{i}" for i in range(n))
+                code = f"def _tile({a}):\n    import {mname}\n    return {mname}.{fname}({a})\n"
+                tiles.append(dict(c=code, lo=n, hi=n, k=key, src=f"stdlib:{mname}.{fname}"))
+                st["stdlib_tiles"] += 1
     df = collections.Counter(w for t in tiles for w in t["k"])
     out = dict(n=len(tiles), idf={w: round(math.log(len(tiles) / c), 3) for w, c in df.items()}, tiles=tiles)
     p = Path(__file__).resolve().parent / "assets" / "funcs.json.gz"
