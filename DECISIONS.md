@@ -127,3 +127,13 @@ tiles with identical behaviour on fixed probes merge into one tile with the unio
 Evidence: R-0058 oracle (choice near ceiling, 87/183 MBPP dev tasks have no fitting tile, more stores do not help).
 Decision: test tiles as search primitives (the KHẢM "mosaic" idea) before any other layer. Scored on dev,
 deterministic budget, audited sources.
+
+## D-016 · 2026-12-26 · M2: R0 tile layer is at its ceiling; next layer is an R2 generator verified by KHẢM
+Evidence: R-0058 and R-0062 (oracle = picker on the whole store), R-0048/R-0052/R-0060 (more licensed stores add
+nothing), R-0059 (simple composition adds nothing), R-0061 (search budget adds 1).
+Options scored: (a) more corpora (0: shown flat), (b) hand rules per task type (forbidden by 7.3 if benchmark-shaped;
+small), (c) R2: a small non-transformer generator (≤ 50M params, e.g. minGRU/RNN) trained from scratch on licensed
+Python with docstrings, sampling many candidates that KHẢM filters by the task examples and ranks by agreement (the
+KHẢM layer stays the judge and the memory), compute ≤ 20% of the project, on free Colab GPU or runners.
+Decision: (c). The earlier minGRU attempt failed from weight averaging across runners, not from the idea; train on one
+GPU session instead. Success test: any gain over HE+ 11 / MBPP+ 43 on dev with sources audited.

@@ -585,3 +585,12 @@ Runs 52009074330 (HE), 52009084224 (MBPP), remote commit 727b4d5 (search code as
 HE+ 11/85 (=), **MBPP+ 44/183 (24.0%, +1)**; base tests +2/+1. Prediction (+0..+3) held. The enumerative half is
 not budget-bound: 3× compute buys one task. Kept as an option, not default (cost).
 Status of the D-014/D-015 layer: since R-0056 four attempts (R-0057, R-0059, R-0060, R-0061) with at most +1.
+
+## R-0062 · 2026-12-26 · M2 analysis: oracle over the whole tile store (no word filter)
+Runs 52011433561 (HE), 52011444461 (MBPP), commit e0e82c1, retr −20000 (all ~12.3k tiles tried on the examples),
+--oracle 30, checked locally with m2oracle_eval.py (base+plus inputs vs canonical outputs, sandbox).
+HE+ dev: 26 tasks have a fitting tile, **10 have a correct one; the picker solves 10**. MBPP+ dev: 102 tasks have a
+fitting tile, **42 have a correct one; 42 solved** (tiles + enumeration). With the word filter (R-0058, pool 600)
+the ceiling was the same 42. Conclusion: neither retrieval nor choice limits M2; the store does not contain the
+needed functions, and larger licensed stores (R-0052, R-0060) do not add them. Tile retrieval + enumeration at R0
+caps near HE+ 12%, MBPP+ 24% on dev, far below M2 (25.6 / 47.9).
