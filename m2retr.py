@@ -9,6 +9,7 @@ retrained. Tiles whose 13-token windows overlap a HumanEval+/MBPP+ reference sol
 """
 import ast, builtins, gzip, os, hashlib, io, json, math, re, sys, sysconfig, textwrap, tokenize, collections
 from pathlib import Path
+from m2decon import is_benchmark   # R-0051: drop benchmark answer files
 
 MODULES = {"math", "collections", "functools", "itertools", "re", "string", "operator", "heapq", "bisect"}
 PKGS = ["sympy", "pandas", "scipy", "networkx", "numpy", "nltk", "mpmath", "pygments", "setuptools", "pip", "rich",
@@ -174,7 +175,10 @@ def main():
             if r == roots[0] and "site-packages" in str(f):
                 continue
             try:
-                src = source_of(f); tree = ast.parse(src)
+                src = source_of(f)
+                if extra and is_benchmark(f, src):
+                    st["benchmark_file"] += 1; continue
+                tree = ast.parse(src)
             except (SyntaxError, ValueError, RecursionError, OSError):
                 continue
             # module-level stdlib imports and top-level functions of this file can be carried into a tile

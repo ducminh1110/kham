@@ -483,3 +483,19 @@ vs R-0048 (same settings, unmerged store): HE +2, MBPP −2: equal total (52), w
 file (1.09 MB vs 1.16 MB). The two parts (merged store, agreement bonus) were changed together, so their effects are
 not separated. Kept (same score, smaller model = MDL preference).
 **Best honest dev so far: HE+ 14.1% (R-0050), MBPP+ 23.0% (R-0042/R-0048).** No single config holds both yet.
+
+## R-0051 · 2026-12-26 · M2: 46,870-tile store (400 GitHub repos + skills repos) · R0 · **VOID: benchmark leakage**
+Runs 51981810436/51981820497 (store, no sem), 51981830979/51981841478 (store + sem 0.5), 51981851695/51981861540
+(old store + sem 0.5), commit 33b3c27. Raw scores, all void for the big store: HE+ 52/85 (61.2%) and 53/85; MBPP+
+38/183 and 42/183. Audit of the 52 HE passes: 49 used tiles from
+sickn33_agentic-awesome-skills/.../loki-mode/benchmarks/results/{humaneval…, 2026-…}: stored HumanEval solutions written
+by another AI system. The 13-gram filter only compared against the canonical solutions, so differently written
+answers passed. This breaks hard rules (benchmark leakage; indirect commercial-model material). Prediction (12–15)
+was refuted by contamination, not by method.
+Valid part: old clean store + sem 0.5: HE+ 10/85 (11.8%), MBPP+ 40/183 (21.9%) vs R-0050 12/40 → sentence-meaning
+retrieval at weight 0.5 does not help on the old store (−2 HE, 0 MBPP); not adopted at this weight.
+Fix: m2decon.py drops source files whose path names a code benchmark or stores benchmark results, whose text carries
+benchmark task ids, or that define 3+ functions named like HumanEval+/MBPP+ entry points. Applied in m2retr.py at build
+time and to existing stores: big store 51,430 → 49,983 raw (1,447 dropped: lm-evaluation-harness 686, the skills
+collection 225, …); old store 12,327 → 12,308 (19 ordinary algorithm files dropped by the name rule; none were answer
+files, so R-0039…R-0050 stand). Every future M2 score gets a source audit of its passing tiles before it is reported.

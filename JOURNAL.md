@@ -230,3 +230,8 @@ MBPP+ 40–44/183). Reason: R-0048 showed that more tiles mostly add chance fits
 (web back ends, tools), less task-like than the algorithm corpora, so few new right answers. Risk: retrieval top-300
 from 4× more tiles can push the right tile out (score could drop). Refuted if plus rises by ≥ 5 on either dataset
 (more than predicted) or falls by ≥ 3.
+
+## 2026-12-26 · Leakage caught (R-0051)
+A jump from 14% to 61% HE+ was treated as a bug first (protocol 6.8). Source audit showed a skills collection that
+ships another system's HumanEval answers. Lesson: broad crawling makes leakage likely; decontaminate by provenance
+(paths, ids, entry-point names), not only by n-gram overlap with canonical solutions, and audit sources of every pass.
