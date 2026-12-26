@@ -216,3 +216,10 @@ EvalPlus, dev half by default. Priors shipped gzipped in assets/ (built from per
 Scoring m2_mbpp_dev_prior locally: one evaluated solution grew to ~2.4 GB, the kernel OOM killer killed it (and a
 user-session dbus-daemon); EvalPlus aborted with BrokenProcessPool, no score. The owner's services (gpu-host) stayed up.
 From now on M2 search + scoring run on the GitHub ARM64 runner (16 GB, isolated from this machine's services).
+
+## 2026-12-26 · Compute check on D-009 (owner asked "is this still KHẢM?")
+Honest accounting: KHẢM's own learning for M2 (KN counts, PMI prior, sketch mining) costs ~1 CPU-hour in total.
+The minGRU plan (16 runners × 50 min × 6 rounds ≈ 80 runner-hours) would make the gradient part > 95% of training
+compute, far over the R2 cap (≤ 20%). That is R3-scale compute, not R2. Correction: round 1 (already running) finishes
+and is measured as a probe; automatic chaining is stopped. The neural part continues only if round 1 shows it adds
+verified solutions on dev, and then sized so KHẢM stays the core (counted in RESULTS with compute shares).
