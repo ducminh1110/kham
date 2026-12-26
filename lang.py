@@ -20,8 +20,10 @@ ap.add_argument("--lang", default="en", choices=["en", "vi"])
 ap.add_argument("--D", type=int, default=1024)
 ap.add_argument("--k", type=int, default=8)
 ap.add_argument("--window", type=int, default=4)
-ap.add_argument("--vocab", type=int, default=40000)
+ap.add_argument("--vocab", type=int, default=30000)
 ap.add_argument("--chars", type=int, default=120_000_000)
+ap.add_argument("--ctx", type=int, default=10000, help="context words (most frequent)")
+ap.add_argument("--svd", type=int, default=256, help="SVD rank before SimHash (0 = SimHash of raw PPMI)")
 args = ap.parse_args()
 ASSET = Path(__file__).resolve().parent / "assets" / f"lang_{args.lang}.npz"
 RAW = Path("/mnt/data/kham/raw/m1")
@@ -32,6 +34,13 @@ WORD = {"en": re.compile(r"[a-z]+"),
 def texts():
     import pyarrow.parquet as pq
     n = 0
+    if args.lang == "en":
+        # programming English first: docstrings and comments of the licensed code corpora (code_english.txt)
+        ce = Path("/mnt/data/kham/m2/code_english.txt")
+        if ce.exists():
+            with open(ce, errors="replace") as f:
+                for line in f:
+                    yield line
     f = pq.ParquetFile(RAW / f"wiki_{args.lang}_2.parquet")
     for b in f.iter_batches(columns=["text"], batch_size=2000):
         for t in b.column(0).to_pylist():
@@ -56,48 +65,60 @@ def index_vectors(vocab, D, k):
 
 
 def build():
+    """Exact co-occurrence counts (target x context window), PPMI weighting, SimHash to D sign bits.
+    No gradient: one counting pass, a fixed transform, a fixed random projection."""
+    import scipy.sparse as sp
     t0 = time.time()
-    cnt = collections.Counter()
-    docs = []
+    cnt = collections.Counter(); docs = []
     for t in texts():
         ws = WORD.findall(t.lower()); cnt.update(ws); docs.append(ws)
     vocab = [w for w, c in cnt.most_common(args.vocab) if c >= 5]
     vid = {w: i for i, w in enumerate(vocab)}
-    V, D, k = len(vocab), args.D, args.k
-    P, S = index_vectors(vocab, D, k)
-    freq = np.array([cnt[w] for w in vocab], dtype=np.float64)
-    cw = (1.0 / np.sqrt(freq / freq.sum() * 1e5 + 1)).astype(np.float32)     # down-weight frequent context words
-    C = np.zeros(V * D, dtype=np.float64)
-    ids_all = [np.array([vid.get(w, -1) for w in ws], dtype=np.int64) for ws in docs]
-    del docs
-    buf_i, buf_w = [], []
+    V = len(vocab); Cn = min(args.ctx, V)
+    M = sp.csr_matrix((V, Cn), dtype=np.float32)
+    rows, cols, vals, pending = [], [], [], 0
 
     def flush():
-        if buf_i:
-            ii = np.concatenate(buf_i); ww = np.concatenate(buf_w)
-            C[:] += np.bincount(ii, weights=ww, minlength=V * D)
-            buf_i.clear(); buf_w.clear()
+        nonlocal M
+        if rows:
+            M = M + sp.coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                                  shape=(V, Cn), dtype=np.float32).tocsr()
+            rows.clear(); cols.clear(); vals.clear()
 
-    pending = 0
-    for ids in ids_all:
+    for ws in docs:
+        ids = np.array([vid.get(w, -1) for w in ws], dtype=np.int64)
         for o in range(1, args.window + 1):
             for a, b in ((ids[:-o], ids[o:]), (ids[o:], ids[:-o])):
-                m = (a >= 0) & (b >= 0)
-                c, x = a[m], b[m]
-                if not len(c):
-                    continue
-                wgt = (1.0 / o) * cw[x]
-                for j in range(k):
-                    buf_i.append(c * D + P[x, j]); buf_w.append(wgt * S[x, j]); pending += len(c)
-        if pending > 30_000_000:
+                m = (a >= 0) & (b >= 0) & (b < Cn)
+                if m.any():
+                    rows.append(a[m]); cols.append(b[m]); vals.append(np.full(m.sum(), 1.0 / o, np.float32))
+                    pending += int(m.sum())
+        if pending > 20_000_000:
             flush(); pending = 0
-    flush()
-    C = C.reshape(V, D)
-    C -= C.mean(axis=0, keepdims=True)                 # remove the shared "any text" direction
-    bits = np.packbits(C > 0, axis=1)
-    np.savez_compressed(ASSET, vocab=np.array(vocab), bits=bits, freq=freq.astype(np.int64))
-    print(json.dumps(dict(lang=args.lang, words=V, D=D, tokens=int(sum(cnt.values())), seconds=round(time.time() - t0),
-                          bytes=ASSET.stat().st_size)))
+    flush(); del docs
+    # PPMI with context-distribution smoothing (alpha 0.75)
+    tot = M.sum()
+    pw = np.asarray(M.sum(axis=1)).ravel() / tot
+    pc = np.asarray(M.sum(axis=0)).ravel() ** 0.75; pc /= pc.sum()
+    M = M.tocoo()
+    pmi = np.log(np.maximum(M.data / tot, 1e-30) / (pw[M.row] * pc[M.col]))
+    keep = pmi > 0
+    P = sp.csr_matrix((pmi[keep].astype(np.float32), (M.row[keep], M.col[keep])), shape=(V, Cn))
+    if args.svd:
+        # truncated SVD of the PPMI matrix (a fixed decomposition of counts, no gradient): denoises sparse rows
+        from scipy.sparse.linalg import svds
+        U, Sv, _ = svds(P.astype(np.float64), k=args.svd)
+        E = (U * np.sqrt(Sv)).astype(np.float32)
+        E /= np.linalg.norm(E, axis=1, keepdims=True) + 1e-9
+        R = np.random.default_rng(12345).standard_normal((args.svd, args.D)).astype(np.float32)
+        proj = E @ R
+    else:
+        R = np.random.default_rng(12345).standard_normal((Cn, args.D)).astype(np.float32)
+        proj = np.asarray(P @ R)
+    bits = np.packbits(proj > 0, axis=1)
+    np.savez_compressed(ASSET, vocab=np.array(vocab), bits=bits, freq=np.array([cnt[w] for w in vocab]))
+    print(json.dumps(dict(lang=args.lang, words=V, contexts=Cn, D=args.D, tokens=int(sum(cnt.values())),
+                          nonzero=int(P.nnz), seconds=round(time.time() - t0), bytes=ASSET.stat().st_size)))
 
 
 class Lang:

@@ -26,6 +26,8 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--expand", type=int, default=0, help="add up to N near words per task word (lang_en.npz)")
+ap.add_argument("--expand_min", type=float, default=0.45)
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
@@ -561,7 +563,14 @@ def retrieve(prompt, n_args, top):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from m2retr import words
     q = set(words(prompt)); idf = TILES["idf"]
-    sc = [(sum(idf.get(w, 0) for w in t["k"] if w in q), i) for i, t in enumerate(TILES["tiles"])
+    qw = {w: 1.0 for w in q}
+    if args.expand:
+        # word-meaning tiles (lang.py): add near words of each task word, weighted by similarity
+        for w in q:
+            for v, sim in lang_near(w, args.expand):
+                if sim >= args.expand_min and v not in q:
+                    qw[v] = max(qw.get(v, 0.0), sim)
+    sc = [(sum(idf.get(w, 0) * qw[w] for w in t["k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
           if t["lo"] <= n_args <= t["hi"]]
     sc = [x for x in sc if x[0] > 0]
     sc.sort(reverse=True)
@@ -569,6 +578,24 @@ def retrieve(prompt, n_args, top):
 
 
 RGLOBS = None
+LANG = None
+
+
+def lang_near(w, n):
+    """Nearest words by Hamming distance of the sign vectors in assets/lang_en.npz (no gradient, see lang.py)."""
+    global LANG
+    if LANG is None:
+        import numpy as np
+        z = np.load(Path(__file__).resolve().parent / "assets" / "lang_en.npz")
+        LANG = (list(z["vocab"]), np.unpackbits(z["bits"], axis=1).astype(bool), {})
+        LANG[2].update({v: i for i, v in enumerate(LANG[0])})
+    import numpy as np
+    vocab, bits, idx = LANG
+    if w not in idx:
+        return []
+    s = 1.0 - 2.0 * np.count_nonzero(bits ^ bits[idx[w]], axis=1) / bits.shape[1]
+    order = np.argpartition(-s, n + 1)[: n + 1]
+    return sorted(((vocab[i], float(s[i])) for i in order if vocab[i] != w), key=lambda x: -x[1])[:n]
 
 
 class TileTO(BaseException):      # not an Exception, so `except Exception` inside a tile cannot swallow it
