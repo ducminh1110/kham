@@ -388,3 +388,8 @@ Runs 51962268578 (HE dev), 51962276341 (MBPP dev).
 Result: HE+ dev 8/85 (9.4%; base 13/85 = 15.3%, up from 12); **MBPP+ dev 38/183 (20.8%)** (base 28.4%), +5.
 HE: more tiles fit the prompt examples (base up) but some fail EvalPlus' extra inputs (plus down by 1): the
 first fitting tile is not always the right one. Next: choose among all fitting tiles with the spec checks.
+
+## R-0039 · 2026-12-26 · M2: 7,369 tiles (+exercism, +interactive-coding-challenges), robust choice among ≤5 fits · R0
+Runs 51963435001 (HE dev), 51963442192 (MBPP dev): HE+ 9/85 (10.6%; base 14 = 16.5%), **MBPP+ 39/183 (21.3%)**
+(base 29.5%). Small gains. The base-vs-plus gap (HE 14 vs 9, MBPP 54 vs 39) is now the main loss: chosen
+programs fit ordinary inputs but break on EvalPlus' edge inputs.
