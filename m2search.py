@@ -19,12 +19,15 @@ except (ValueError, OSError):            # macOS does not enforce RLIMIT_AS; the
 from pathlib import Path
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
+ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp", "dream"])
+ap.add_argument("--dream_file", default="dream.jsonl", help="dream tasks in $KHAM_M2 (m2dream.py)")
+ap.add_argument("--n_ex", type=int, default=1, help="dream: examples shown to the search")
+ap.add_argument("--verifier", default="verifier.json", help="assets file for --select learned")
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--retr", type=int, default=0, help="if search finds nothing, test the top-N function tiles (D-010)")
-ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec"],
+ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
@@ -338,7 +341,12 @@ def prior_score(expr, doc):
 
 
 from evalplus.data import get_human_eval_plus, get_mbpp_plus
-data = get_human_eval_plus() if args.dataset == "humaneval" else get_mbpp_plus()
+if args.dataset == "dream":
+    data = {}
+    for _l in open(OUT / args.dream_file):
+        _t = json.loads(_l); _t["prompt"] = " ".join(_t["words"]); _t["entry_point"] = "_f"; data[_t["task_id"]] = _t
+else:
+    data = get_human_eval_plus() if args.dataset == "humaneval" else get_mbpp_plus()
 import hashlib
 def half(tid):
     return "dev" if int(hashlib.sha1(tid.encode()).hexdigest(), 16) % 2 == 0 else "test"
@@ -448,6 +456,97 @@ def spec_pick(found, params, ex, rk, n_inputs=24):
     return max(pool, key=rk), len(found) - len(keep)
 
 
+def _norm(v):
+    return list(v) if isinstance(v, tuple) else v
+
+
+def expr_correct(e, params, pairs):
+    for a, want in pairs:
+        signal.setitimer(signal.ITIMER_REAL, 0.05)
+        try:
+            got = eval(e, GLOBS, dict(zip(params, copy.deepcopy(a))))
+        except TO:
+            return False
+        except (Exception, MemoryError):
+            return False
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+        try:
+            if isinstance(want, float) or isinstance(got, float):
+                if not (isinstance(got, (int, float)) and abs(got - want) <= 1e-6 * max(1, abs(want))):
+                    return False
+            elif json.loads(json.dumps(_norm(got), default=str)) != json.loads(json.dumps(_norm(want), default=str)):
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
+_W = None
+
+
+def verifier_weights():
+    global _W
+    if _W is None:
+        _W = json.load(open(Path(__file__).resolve().parent / "assets" / args.verifier))["w"]
+    return _W
+
+
+def cand_features(found, params, ex, prompt, n_inputs=24):
+    """Generic features of each match for ranking (D-011 step 4). No benchmark-specific content."""
+    rnd = random.Random(0)
+    inputs = [tuple(mutate(copy.deepcopy(x), rnd) for x in ex[j % len(ex)][0]) for j in range(n_inputs)]
+    want_types = {type(o) for _, o in ex}
+    out_lits = {repr(o) for _, o in ex if not isinstance(o, bool)}
+    sigs, feats = {}, {}
+    for e in found:
+        try:
+            tree = ast.parse(e, mode="eval")
+        except SyntaxError:
+            tree = None
+        nodes = list(ast.walk(tree)) if tree else []
+        names = {n.id for n in nodes if isinstance(n, ast.Name)}
+        lits = [n.value for n in nodes if isinstance(n, ast.Constant)]
+        outs, crash, tchg = [], 0, 0
+        for a in inputs:
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                o = eval(e, GLOBS, dict(zip(params, copy.deepcopy(a))))
+                outs.append(repr(o)[:200]); tchg += type(o) not in want_types
+            except TO:
+                crash += 1; outs.append("<to>")
+            except (Exception, MemoryError):
+                crash += 1; outs.append("<err>")
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+        sig = tuple(outs); sigs[sig] = sigs.get(sig, 0) + 1
+        ok_outs = [o for o in outs if o not in ("<to>", "<err>")]
+        f = {
+            "bias": 1.0,
+            "prior": prior_score(e, prompt) if PRIOR else 0.0,
+            "len": len(e) / 50,
+            "nodes": len(nodes) / 20,
+            "uses_all": float(all(p in names for p in params)),
+            "unused_frac": sum(p not in names for p in params) / max(len(params), 1),
+            "copies_output": float(any(repr(v) in out_lits and v not in TRIVIAL for v in lits
+                                       if isinstance(v, (int, float, str)))),
+            "n_consts": sum(not isinstance(v, bool) for v in lits) / 3,
+            "crash": crash / n_inputs,
+            "type_change": tchg / n_inputs,
+            "constant": float(len(set(ok_outs)) <= 1),
+            "distinct_outs": len(set(ok_outs)) / n_inputs,
+            "comprehension": float(any(isinstance(n, (ast.ListComp, ast.GeneratorExp)) for n in nodes)),
+            "conditional": float(any(isinstance(n, ast.IfExp) for n in nodes)),
+            "rank_pos": found.index(e) / max(len(found), 1),
+            "_sig": sig,
+        }
+        feats[e] = f
+    for e, f in feats.items():
+        f["family"] = sigs[f.pop("_sig")] / len(found)
+        f["n_found"] = math.log1p(len(found)) / 4
+    return feats
+
+
 TILES = None
 
 
@@ -528,10 +627,15 @@ def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
     prompt, name = t["prompt"], t["entry_point"]
-    ex = parse_examples(prompt, name)
+    if args.dataset == "dream":
+        ex = [(tuple(a), o) for a, o in t["examples"][: args.n_ex]]
+    else:
+        ex = parse_examples(prompt, name)
     head = prompt.rstrip("\n")
     sol = None; attempted = False; tile = None
-    if args.dataset == "humaneval":
+    if args.dataset == "dream":
+        params = [f"a{i}" for i in range(len(t["kinds"]))]
+    elif args.dataset == "humaneval":
         m = re.search(r"def\s+" + re.escape(name) + r"\s*\((.*?)\)\s*(->[^:]*)?:", prompt, re.S)
         params = [p.split(":")[0].split("=")[0].strip() for p in m.group(1).split(",") if p.strip()] if m else []
         params = [p for p in params if p and not p.startswith("*")]
@@ -549,13 +653,17 @@ def solve(item):
                     expr = cluster_pick(found, params, ex, rk)
                 elif args.select == "spec":
                     expr, _rej = spec_pick(found, params, ex, rk)
+                elif args.select == "learned":
+                    feats = cand_features(found, params, ex, prompt)
+                    W = verifier_weights()
+                    expr = max(found, key=lambda e: sum(W.get(k, 0.0) * v for k, v in feats[e].items()))
                 else:
                     expr = found[0] if args.rank == "short" else max(found, key=rk)
         except TO:                       # a timer that fired outside the guarded region
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
         sol = expr or None
-        if not sol and args.retr:
+        if not sol and args.retr and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
     secs = time.time() - t0
     if tile:
@@ -575,12 +683,17 @@ def solve(item):
         sig = ", ".join(params) if params else "*args"
         solution = prompt + f"\nimport math, collections, functools\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
     if args.dump and attempted:
+        rec = {"task_id": tid, "params": params, "found": found if found else [], "picked": sol}
+        if args.dataset == "dream" and found:
+            feats = cand_features(found, params, ex, prompt)
+            hid = [(tuple(a), o) for a, o in (t["examples"][args.n_ex:] + t["hidden"])]
+            rec["cands"] = [dict(e=e, f=feats[e], y=int(expr_correct(e, params, hid))) for e in found]
         with open(OUT / f"{args.tag}_all.jsonl", "a") as g:
-            g.write(json.dumps({"task_id": tid, "params": params, "found": found if found else []}) + "\n")
+            g.write(json.dumps(rec) + "\n")
     return tid, solution, len(ex), attempted, sol, secs
 
 
-items = [(tid, t) for tid, t in data.items() if args.split == "all" or half(tid) == args.split]
+items = [(tid, t) for tid, t in data.items() if args.split == "all" or args.dataset == "dream" or half(tid) == args.split]
 si, sn = (int(x) for x in args.shard.split("/"))
 items = [it for j, it in enumerate(items) if j % sn == si]
 out = open(OUT / f"{args.tag}.jsonl", "w")
