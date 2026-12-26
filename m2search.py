@@ -23,6 +23,7 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
+ap.add_argument("--prior", default="prior.json", help="file in /mnt/data/kham/m2 made by m2prior.py")
 ap.add_argument("--split", default="dev", choices=["dev", "test", "all"],
                 help="sha1(task_id) %% 2: 0 = dev, 1 = test (confirmation only, see TEST_LOG.md)")
 args = ap.parse_args()
@@ -207,7 +208,7 @@ def search(params, ex, budget, max_exprs, k=1):
 
 
 import io, math, tokenize
-PRIOR = json.load(open("/mnt/data/kham/m2/prior.json"))["pmi"] if args.rank == "prior" else {}
+PRIOR = json.load(open(f"/mnt/data/kham/m2/{args.prior}"))["pmi"] if args.rank == "prior" else {}
 WORD = re.compile(r"[a-z]{3,}")
 
 

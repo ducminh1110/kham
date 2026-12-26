@@ -15,3 +15,10 @@ All KHẢM data, stores and logs live on /mnt/data/kham (80 GB SSD), code in ~/m
 M1 split: per document by sha1(domain:id) % 20 (0 test, 1 dev, else train); dev/test capped at 1.5M characters per
 domain, leftover dev/test documents dropped. 13-gram overlap (16k BPE tokens) recorded in /mnt/data/kham/data/m1/meta.json
 and below once prep_m1.py has run.
+
+## M2 intent prior (m2prior.py --wide), 2026-12-26
+Code read from locally installed packages, function bodies + docstrings only, for word↔token co-occurrence counts:
+Python stdlib train split (PSF-2.0); sympy, mpmath, networkx, pandas, scipy, numpy, numba, joblib, shapely, pygments
+(BSD); nltk, jax (Apache-2.0); setuptools, pip, rich, trimesh, pydantic, markdown_it (MIT). Licences taken from each
+package's metadata. 43,999 documented functions; 84 dropped for a 13-token overlap with any HumanEval+/MBPP+
+reference solution.

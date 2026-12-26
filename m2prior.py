@@ -77,7 +77,7 @@ for f in paths:
             cwt.update((w, t) for w in words for t in toks_)
 pmi = {}
 for (w, t), c in cwt.items():
-    if c >= 3:
+    if c >= 5 and cw[w] >= 30:          # rare words give large but meaningless PMI
         v = math.log(c * n / (cw[w] * ct[t]))
         if v > 0:
             pmi.setdefault(t, {})[w] = round(v, 3)
