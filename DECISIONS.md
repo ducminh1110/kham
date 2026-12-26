@@ -41,3 +41,15 @@ best dev score by 0.155 nats, so protocol 6.9 allows the next improvement in the
 pre-registered: key v2 = longer token history + set of bound names in scope). Attempts used: 3 of 8, all R0.
 If attempt 4 fails: apply the v0.2 rule (drop HDC from the language-model path), write reports/M0.md as a negative
 result, and continue to M1 with the exact counting core; the syntactic count model S is kept for code.
+
+## D-006 · 2026-12-26 · M2 approach (before the baseline number; options per protocol 8.E)
+Smoke test: the counting sampler echoes the docstring; it does not write code. Expected baseline pass@1 ≈ 0.
+Target: HumanEval+ 25.6 / MBPP+ 47.9 (DeepSeek-Coder-1.3B-base, TARGETS.md).
+| Option | R | P(success, est.) | Benefit | Cost (h) | Refuted by | Note |
+|---|---|---|---|---|---|---|
+| A. Verified retrieval: index functions (signature + docstring + body) from a permissively licensed corpus; retrieve by intent (HDC T4 key over docstring words + types), rename to the entry point, keep the first that passes the prompt's examples | R0 | low–medium for MBPP-style, low for HumanEval | measures how far "knowing many functions" goes | 6–10 | < 5% HE+ after a 1M-function index | needs a licensed corpus + 13-gram decontamination (HumanEval/MBPP solutions circulate on GitHub) |
+| B. Example-guided program search: enumerate compositions of a small library (list/str/dict ops, comprehensions) checked against the prompt's examples, MDL-ranked | R0 | low (examples are few, hidden tests are strict) | the "verification" half of KHẢM, needed anyway | 8–12 | < 5% HE+ | DreamCoder-style; the sleep phase would grow the library |
+| C. Small learned non-transformer generator (GRU/SSM ≤ 50M params) on licensed code, plus B's verification | R2 | low on this CPU (≈ 6M tokens/h measured for a 6-layer model) | first component that generalises | 10+ | < 5% HE+ | allowed only after ≥ 3 R0–R1 options fail |
+Honest prior: none of A–C is likely to reach 25.6% HE+ on this machine and budget; the protocol's section 9.4
+("not reachable under current constraints") may apply. The work is still worth doing to measure where KHẢM stands.
+Chosen first: A+B combined (both R0; B is the verifier A needs). C waits for the rule.
