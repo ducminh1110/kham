@@ -34,7 +34,7 @@ ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'asser
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
-ap.add_argument("--tile_pick", default="agree", choices=["agree", "text"])
+ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid"])
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
@@ -880,6 +880,11 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
     groups = {}
     for f in robust:
         groups.setdefault(f[3], []).append(f)
+    if args.tile_pick == "hybrid":
+        # behaviour backed by 2+ independent sources wins (robust versions); otherwise the best word match (meaning)
+        agree = lambda g: len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g)
+        best = max(groups.values(), key=lambda g: (min(agree(g), 2), -min(f[0] for f in g)))
+        return cands[min(f[0] for f in best)]
     if args.tile_pick == "text":
         # task understanding first: the fitting robust tile whose words match the task best (retrieval order)
         return cands[min(f[0] for f in robust)]

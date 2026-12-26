@@ -526,3 +526,12 @@ noise of the wall-clock budget on shared runners is at least ±1–2 tasks. tile
 near that noise. Prediction (a) 0..+2 MBPP held trivially; (b) not refuted (no move ≥ 4). Neither adopted.
 Finding: differences of ≤ 2 tasks between single runs are not evidence. Next: make the search deterministic
 (count-based budget instead of wall-clock) so that small effects can be measured.
+
+## R-0054 · 2026-12-26 · M2: deterministic budget (--evals 120000, wall-clock cap 30 s) · R0
+Runs 51989364850/51989375255 and 51989385585/51989396449 (same config twice), 51989406824/51989417227 (tile_pick
+text), commit 6cf7ef4 (checked). Calibration: a 5 s search here does median 115k, p90 163k evaluations.
+Repeat check: both copies give exactly HE+ 11/85, MBPP+ 40/183 (and identical per-source audits): **scores are now
+reproducible**, so 1-task differences are real for this config. New deterministic reference: HE+ 11, MBPP+ 40.
+tile_pick text (deterministic): HE+ 9 (−2), MBPP+ 42 (+2). Per-task diff: text wins where meaning matters
+(sorted-check vs distinct-check, distinct vs empty); agreement wins where several sources agree on a robust version
+(a+b vs (a+b) mod 2^32, factorisation). Next: hybrid (agreement ≥ 2 sources first, else best word match).
