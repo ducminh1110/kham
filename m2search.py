@@ -23,6 +23,8 @@ ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--select", default="rank", choices=["rank", "cluster"],
+                help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
@@ -334,6 +336,60 @@ def half(tid):
     return "dev" if int(hashlib.sha1(tid.encode()).hexdigest(), 16) % 2 == 0 else "test"
 
 
+import copy, random
+
+
+def mutate(v, rnd):
+    """A nearby input of the same type (no benchmark knowledge: generic perturbations)."""
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, int):
+        return rnd.choice([v + 1, v - 1, v * 2, -v, 0, v + rnd.randint(2, 9), abs(v) + 3])
+    if isinstance(v, float):
+        return rnd.choice([v + 0.5, v * 2, -v, 0.0, v + 1.25])
+    if isinstance(v, str):
+        if not v:
+            return rnd.choice(["a", "ab", "Z"])
+        ops = [v[::-1], v + v[-1], v[1:], v.upper(), v.lower(), v + " x", v[: len(v) // 2]]
+        return rnd.choice(ops)
+    if isinstance(v, (list, tuple)):
+        l = list(v)
+        if l:
+            ops = [l[::-1], l + [copy.deepcopy(l[-1])], l[1:], sorted(l, key=repr), l + l[:1],
+                   [mutate(x, rnd) for x in l]]
+        else:
+            ops = [[0], [1, 2], ["a"]]
+        out = rnd.choice(ops)
+        return tuple(out) if isinstance(v, tuple) else out
+    return v
+
+
+def cluster_pick(found, params, ex, rk, n_inputs=24):
+    """Behavioural clustering (as in AlphaCode/CodeT): candidates that agree on many new inputs are more likely right."""
+    rnd = random.Random(0)
+    inputs = []
+    for j in range(n_inputs):
+        a, _ = ex[j % len(ex)]
+        inputs.append(tuple(mutate(copy.deepcopy(x), rnd) for x in a))
+    sig = {}
+    for e in found:
+        outs = []
+        for a in inputs:
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                o = repr(eval(e, GLOBS, dict(zip(params, copy.deepcopy(a)))))[:200]
+            except TO:
+                o = "<timeout>"
+            except (Exception, MemoryError):
+                o = "<error>"
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+            outs.append(o)
+        sig.setdefault(tuple(outs), []).append(e)
+    best = max(sig.values(), key=lambda g: (len(g), max(rk(e) for e in g)))
+    return max(best, key=rk)
+
+
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
@@ -354,7 +410,11 @@ def solve(item):
             found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
             expr = None
             if found:
-                expr = found[0] if args.rank == "short" else max(found, key=lambda e: prior_score(e, prompt))
+                rk = (lambda e: 0) if args.rank == "short" else (lambda e: prior_score(e, prompt))
+                if args.select == "cluster" and len(found) > 1:
+                    expr = cluster_pick(found, params, ex, rk)
+                else:
+                    expr = found[0] if args.rank == "short" else max(found, key=rk)
         except TO:                       # a timer that fired outside the guarded region
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
