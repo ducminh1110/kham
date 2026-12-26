@@ -50,3 +50,5 @@ keon/algorithms (MIT), OmkarPathak/pygorithm (MIT), norvig/pytudes (MIT; noteboo
 trekhleb/learn-python (MIT), 30-seconds/30-seconds-of-python (CC BY 4.0; ```py blocks of the snippet .md files;
 attribution: 30-seconds-of-python contributors, https://github.com/30-seconds/30-seconds-of-python).
 Parsed only (ast); same 13-token decontamination (94 tiles dropped over all sources).
+Added: exercism/python (MIT; exercise example solutions), donnemartin/interactive-coding-challenges (Apache-2.0;
+.py and notebook code). Tiles: 7,369 (710 KB), 109 dropped for benchmark overlap.

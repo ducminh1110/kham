@@ -599,30 +599,73 @@ def tile_fits(code, ex):
     return ok
 
 
-def tiles_in_child(prompt, params, ex):
+def tile_robust(code, ex, n_inputs=24):
+    """Crash and type-change rates of a tile on mutated inputs (same generic checks as spec_pick)."""
+    ns = dict(RGLOBS); old = signal.signal(signal.SIGALRM, _tile_alarm)
+    rnd = random.Random(0); want = {type(o) for _, o in ex}; crash = tchg = 0
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 0.1)
+        exec(compile(code, "<tile>", "exec"), ns)
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        f = ns["_tile"]
+        for j in range(n_inputs):
+            a = tuple(mutate(copy.deepcopy(x), rnd) for x in ex[j % len(ex)][0])
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                tchg += type(f(*a)) not in want
+            except BaseException:
+                crash += 1
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+    except BaseException:
+        return 1.0, 1.0
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
+    return crash / n_inputs, tchg / n_inputs
+
+
+def tiles_in_child(prompt, params, ex, max_fit=5):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
-    where SIGALRM never fires, so the parent kills the child after 2 x budget."""
+    where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
+    the examples (in word-score order), the first robust one (crash <= 50%, type change <= 25% on mutated
+    inputs) is used; else the first fitting one."""
     cands = retrieve(prompt, len(params), abs(args.retr))
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
-        os.close(r); idx = -1
+        os.close(r); fits = []
         for i, code in enumerate(cands):
             if tile_fits(code, ex):
-                idx = i; break
-        os.write(w, str(idx).encode()); os._exit(0)
+                c, t = tile_robust(code, ex)
+                fits.append([i, c, t])
+                os.write(w, (json.dumps(fits[-1]) + "\n").encode())
+                if len(fits) >= max_fit:
+                    break
+        os._exit(0)
     os.close(w)
     import select
-    ready, _, _ = select.select([r], [], [], 2 * args.budget + 1)
-    idx = -1
-    if ready:
-        try:
-            idx = int(os.read(r, 32) or b"-1")
-        except ValueError:
-            idx = -1
-    else:
+    buf = b""; t_end = time.time() + 2 * args.budget + 1; killed = False
+    while True:
+        rem = t_end - time.time()
+        ready, _, _ = select.select([r], [], [], max(rem, 0))
+        if not ready:
+            killed = True; break
+        chunk = os.read(r, 4096)
+        if not chunk:
+            break
+        buf += chunk
+    if killed:
         os.kill(pid, signal.SIGKILL)
     os.close(r); os.waitpid(pid, 0)
-    return cands[idx] if idx >= 0 else None
+    fits = []
+    for line in buf.decode(errors="replace").split("\n"):
+        try:
+            fits.append(json.loads(line))
+        except ValueError:
+            pass
+    if not fits:
+        return None
+    robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25]
+    return cands[(robust or fits)[0][0]]
 
 
 def solve(item):
