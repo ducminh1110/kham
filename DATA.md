@@ -27,3 +27,6 @@ reference solution.
 Same licensed corpus as the intent prior (stdlib train split + BSD/MIT/Apache packages). 187,901 functions read; 153
 dropped for a 13-token overlap with HumanEval+/MBPP+ reference solutions; 7,800 return expressions abstracted;
 860 templates with ≥ 2 occurrences kept.
+Comprehension library (m2mine.py --sub → assets/sketches_sub.json.gz): same corpus and decontamination; comprehensions,
+generator calls and returns anywhere in a function, free local names as holes; 87,743 expressions, 11,858 templates
+(≥ 2 occurrences); the search keeps the 3,000 most frequent that do not call a hole.

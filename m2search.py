@@ -187,9 +187,15 @@ def sketches(params, envs):
 
 MINED = []
 MINED_N = {}
-if args.sketch in (2, 3):
+if args.sketch in (2, 3, 4):
     import gzip
-    MINED = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / "sketches.json.gz", "rt"))["lib"]
+    _f = "sketches_sub.json.gz" if args.sketch == 4 else "sketches.json.gz"
+    MINED = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / _f, "rt"))["lib"]
+    if args.sketch == 4:
+        # holes are filled with parameters (data), so a template that calls a hole or reads a library-specific
+        # attribute of one cannot apply; keep the 3,000 most frequent of the rest
+        _bad = re.compile(r"__H\d__\(|__H\d__\.[A-Z_]|\*\*?__H")
+        MINED = [x for x in MINED if not _bad.search(x["t"])][:3000]
     MINED_N = {x["t"]: x["n"] for x in MINED}
 
 
@@ -247,7 +253,7 @@ def search(params, ex, budget, max_exprs, k=1):
         if args.sketch:
             if args.sketch == 1:
                 pool = sketches(params, envs)
-            elif args.sketch == 3:
+            elif args.sketch in (3, 4):
                 pool = []                # mined templates run after the plain search (below)
             else:
                 import itertools
@@ -301,7 +307,7 @@ def search(params, ex, budget, max_exprs, k=1):
             levels.append(Ln)
     except (TO, Done):
         pass
-    if args.sketch == 3 and len(matches) < k:
+    if args.sketch in (3, 4) and len(matches) < k:
         # D-008 v2: mined templates get their own extra budget after the plain search, so they cannot displace it
         import itertools
         deadline[0] = time.time() + budget * args.mined_budget

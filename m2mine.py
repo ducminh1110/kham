@@ -66,7 +66,7 @@ class Abstract(ast.NodeTransformer):
         self.params, self.bound, self.holes, self.ok = params, bound, [], True
 
     def visit_Name(self, n):
-        if n.id in self.params:
+        if n.id in self.params or (SUB and n.id not in self.bound and n.id not in BUILTINS and n.id not in MODULES):
             if n.id not in self.holes:
                 self.holes.append(n.id)
             return ast.copy_location(ast.Name(id=f"__H{self.holes.index(n.id)}__", ctx=n.ctx), n)
@@ -96,6 +96,10 @@ class Abstract(ast.NodeTransformer):
         return a
 
 
+# --sub: also mine comprehension / generator sub-expressions anywhere in a function body; any free local name
+# becomes a hole (not only parameters)
+SUB = "--sub" in sys.argv
+OUTF = "assets/sketches_sub.json.gz" if SUB else "assets/sketches.json.gz"
 cnt = collections.Counter(); arity = {}
 n_fun = n_ret = n_contam = 0
 for f in paths:
@@ -116,14 +120,20 @@ for f in paths:
             n_contam += 1
             continue
         params = [a.arg for a in fn.args.posonlyargs + fn.args.args if a.arg not in ("self", "cls")]
+        cands = []
         for r in ast.walk(fn):
-            if not isinstance(r, ast.Return) or r.value is None:
+            if isinstance(r, ast.Return) and r.value is not None:
+                cands.append(r.value)
+            elif SUB and isinstance(r, (ast.ListComp, ast.GeneratorExp, ast.SetComp, ast.DictComp)):
+                cands.append(r)
+            elif SUB and isinstance(r, ast.Call) and any(isinstance(a, (ast.ListComp, ast.GeneratorExp)) for a in r.args):
+                cands.append(r)
+        for rv in cands:
+            if sum(1 for _ in ast.walk(rv)) > 30:
                 continue
-            if sum(1 for _ in ast.walk(r.value)) > 30:
-                continue
-            ab = Abstract(params, bound_names(r.value))
+            ab = Abstract(params, bound_names(rv))
             try:
-                e = ab.visit(ast.parse(ast.unparse(r.value), mode="eval").body)
+                e = ab.visit(ast.parse(ast.unparse(rv), mode="eval").body)
             except (SyntaxError, RecursionError):
                 continue
             if not ab.ok or not (1 <= len(ab.holes) <= 3):
@@ -136,7 +146,7 @@ for f in paths:
 
 lib = [{"t": t, "arity": arity[t], "n": c} for t, c in cnt.most_common() if c >= 2]
 Path("assets").mkdir(exist_ok=True)
-with gzip.open("assets/sketches.json.gz", "wt") as g:
+with gzip.open(OUTF, "wt") as g:
     json.dump(dict(functions=n_fun, dropped_contaminated=n_contam, returns_used=n_ret, templates=len(lib), lib=lib), g)
 print(f"functions {n_fun}, dropped (13-gram overlap) {n_contam}, abstracted returns {n_ret}, templates kept {len(lib)}")
 for x in lib[:25]:
