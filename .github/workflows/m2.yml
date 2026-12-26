@@ -1,8 +1,9 @@
 name: m2
-# KHẢM M2 program search on a GitHub-hosted Linux ARM64 runner (ubuntu-24.04-arm: 4 vCPU, 16 GB; public repo, no
-# minute limit). The search evaluates generated expressions, so it runs in bubblewrap: no network, read-only file
+# KHẢM M2 program search on GitHub-hosted Linux ARM64 runners (ubuntu-24.04-arm: 4 vCPU, 16 GB; public repo, no
+# minute limit). Tasks are split over `shards` parallel jobs, each running 4 worker processes; a final job merges
+# and scores. The search evaluates generated expressions, so it runs in bubblewrap: no network, read-only file
 # system except the output folder and the evalplus cache. Only the dev half is scored unless split=test is chosen
-# (test touches are logged by hand in TEST_LOG.md).
+# (test touches are logged by hand in TEST_LOG.md). All output is streamed live to the Actions log.
 on:
   workflow_dispatch:
     inputs:
@@ -11,20 +12,34 @@ on:
       rank:    {description: "short or prior", default: "prior"}
       prior:   {description: "prior.json or prior_wide.json", default: "prior_wide.json"}
       budget:  {description: "seconds per task", default: "5"}
+      shards:  {description: "parallel jobs (1-8)", default: "4"}
       runner:  {description: "runner label", default: "ubuntu-24.04-arm"}
 permissions:
   contents: read
+env:
+  TAG: m2_${{ inputs.dataset }}_${{ inputs.split }}_${{ inputs.rank }}_${{ github.run_number }}
 jobs:
-  m2:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      idx: ${{ steps.p.outputs.idx }}
+    steps:
+      - id: p
+        run: echo "idx=$(python3 -c 'import json;print(json.dumps(list(range(int("${{ inputs.shards }}")))))')" >> "$GITHUB_OUTPUT"
+  search:
+    needs: plan
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.idx) }}
     env:
       KHAM_M2: ${{ github.workspace }}/out
-      TAG: m2_${{ inputs.dataset }}_${{ inputs.split }}_${{ inputs.rank }}_${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.13"}
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/workflows/m2.yml}
       - name: Install
         run: |
           sudo apt-get install -y -qq bubblewrap > /dev/null
@@ -32,12 +47,9 @@ jobs:
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           pip install numpy numba tokenizers evalplus
       - name: Hardware
-        run: |
-          uname -m; nproc; free -g | sed -n 2p; lscpu | grep -E "Model name|Vendor"; python -V
+        run: uname -m; nproc; free -g | sed -n 2p; lscpu | grep -E "Model name"; python -V
       - name: Unit tests
-        run: |
-          python dedup.py
-          python test_m1lib.py
+        run: python dedup.py && python test_m1lib.py
       - name: Prepare priors and benchmark data (network allowed here, before the sandbox)
         run: |
           mkdir -p "$KHAM_M2" "$HOME/.cache/evalplus"
@@ -47,16 +59,45 @@ jobs:
           printf 'import urllib.request\ntry:\n    urllib.request.urlopen("https://github.com", timeout=5); print("SANDBOX HAS NETWORK"); raise SystemExit(1)\nexcept OSError:\n    print("sandbox: no network (ok)")\n' > /tmp/netcheck.py
           bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind /tmp/netcheck.py /tmp/netcheck.py \
             --unshare-net --unshare-pid --die-with-parent python /tmp/netcheck.py
-      - name: Search and score (sandboxed)
+      - name: Search (sandboxed, 4 workers, streamed)
         run: |
-          SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
           set -o pipefail
-          # stream every line to the Actions log as it happens (and keep a copy)
-          /usr/bin/time -v $SB python -u -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
-            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --tag "$TAG" \
-            2>&1 | tee "$KHAM_M2/$TAG.log"
+          SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
+          $SB python -u -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
+            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} \
+            --workers 4 --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${TAG}_s${{ matrix.shard }}" \
+            2>&1 | tee "$KHAM_M2/${TAG}_s${{ matrix.shard }}.log"
+          rm -f "$KHAM_M2"/prior*.json
+      - uses: actions/upload-artifact@v4
+        with: {name: "shard-${{ matrix.shard }}", path: out/, retention-days: 30}
+  score:
+    needs: search
+    if: always()
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 120
+    env:
+      KHAM_M2: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/workflows/m2.yml}
+      - name: Install
+        run: |
+          sudo apt-get install -y -qq bubblewrap > /dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          pip install numpy evalplus
+      - uses: actions/download-artifact@v4
+        with: {pattern: "shard-*", path: shards}
+      - name: Merge, score (sandboxed, streamed)
+        run: |
+          set -o pipefail
+          mkdir -p "$KHAM_M2" "$HOME/.cache/evalplus"
+          python -c "from evalplus.data import get_human_eval_plus, get_mbpp_plus; get_human_eval_plus(); get_mbpp_plus()"
+          cat shards/*/*.jsonl > "$KHAM_M2/$TAG.jsonl"
+          cat shards/*/*_meta.json; echo
+          wc -l < "$KHAM_M2/$TAG.jsonl"
           python m2pad.py "$KHAM_M2/$TAG.jsonl" ${{ inputs.dataset }}
-          echo "== scoring with EvalPlus (sandboxed)"
+          SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
           $SB env PYTHONUNBUFFERED=1 evalplus.evaluate --dataset ${{ inputs.dataset }} --samples "$KHAM_M2/$TAG.jsonl" 2>&1 | tee "$KHAM_M2/${TAG}_eval.txt" || true
           python m2score.py "$KHAM_M2/${TAG}_eval_results.json" ${{ inputs.split }} | tee "$KHAM_M2/${TAG}_score.json"
       - uses: actions/upload-artifact@v4

@@ -26,6 +26,8 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
+ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
+ap.add_argument("--shard", default="0/1", help="i/n: this job takes every n-th task starting at i")
 ap.add_argument("--prior", default="prior.json", help="file in $KHAM_M2 (default /mnt/data/kham/m2) made by m2prior.py")
 ap.add_argument("--split", default="dev", choices=["dev", "test", "all"],
                 help="sha1(task_id) %% 2: 0 = dev, 1 = test (confirmation only, see TEST_LOG.md)")
@@ -224,18 +226,18 @@ def prior_score(expr, doc):
 
 from evalplus.data import get_human_eval_plus, get_mbpp_plus
 data = get_human_eval_plus() if args.dataset == "humaneval" else get_mbpp_plus()
-out = open(OUT / f"{args.tag}.jsonl", "w")
-st = dict(tasks=0, with_examples=0, found=0, seconds=0.0)
 import hashlib
 def half(tid):
     return "dev" if int(hashlib.sha1(tid.encode()).hexdigest(), 16) % 2 == 0 else "test"
-for tid, t in data.items():
-    if args.split != "all" and half(tid) != args.split:
-        continue
+
+
+def solve(item):
+    """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
+    tid, t = item
     prompt, name = t["prompt"], t["entry_point"]
     ex = parse_examples(prompt, name)
     head = prompt.rstrip("\n")
-    sol = None
+    sol = None; attempted = False
     if args.dataset == "humaneval":
         m = re.search(r"def\s+" + re.escape(name) + r"\s*\((.*?)\)\s*(->[^:]*)?:", prompt, re.S)
         params = [p.split(":")[0].split("=")[0].strip() for p in m.group(1).split(",") if p.strip()] if m else []
@@ -244,7 +246,7 @@ for tid, t in data.items():
         params = [f"a{i}" for i in range(len(ex[0][0]))] if ex else []
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
-        st["with_examples"] += 1
+        attempted = True
         try:
             found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
             expr = None
@@ -253,18 +255,34 @@ for tid, t in data.items():
         except TO:                       # a timer that fired outside the guarded region
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
-        if expr:
-            st["found"] += 1
-            sol = expr
-    st["seconds"] += time.time() - t0
+        sol = expr or None
+    secs = time.time() - t0
     if args.dataset == "humaneval":
-        body = f"\n    return {sol}\n" if sol else "\n    pass\n"
-        solution = head + body
+        solution = head + (f"\n    return {sol}\n" if sol else "\n    pass\n")
     else:
         sig = ", ".join(params) if params else "*args"
         solution = prompt + f"\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
+    return tid, solution, len(ex), attempted, sol, secs
+
+
+items = [(tid, t) for tid, t in data.items() if args.split == "all" or half(tid) == args.split]
+si, sn = (int(x) for x in args.shard.split("/"))
+items = [it for j, it in enumerate(items) if j % sn == si]
+out = open(OUT / f"{args.tag}.jsonl", "w")
+st = dict(tasks=0, with_examples=0, found=0, seconds=0.0, workers=args.workers, shard=args.shard)
+t_wall = time.time()
+if args.workers > 1:
+    import multiprocessing as mp
+    pool = mp.get_context("fork").Pool(args.workers, maxtasksperchild=8)
+    results = pool.imap_unordered(solve, items)
+else:
+    results = map(solve, items)
+for tid, solution, nex, attempted, sol, secs in results:
     out.write(json.dumps({"task_id": tid, "solution": solution}) + "\n"); out.flush()
-    st["tasks"] += 1
-    print(f"{tid}: examples {len(ex)} found {sol!r:.80}", flush=True)
+    st["tasks"] += 1; st["with_examples"] += attempted; st["found"] += bool(sol); st["seconds"] += secs
+    print(f"[{st['tasks']}/{len(items)}] {tid}: examples {nex} found {sol!r:.80}", flush=True)
+if args.workers > 1:
+    pool.close(); pool.join()
+st["wall_seconds"] = round(time.time() - t_wall, 1)
 json.dump(st, open(OUT / f"{args.tag}_meta.json", "w"), indent=1)
 print(json.dumps(st))
