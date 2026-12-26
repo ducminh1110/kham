@@ -200,3 +200,7 @@ passes hidden tests needs: (1) a generator (sampling from KHAM conditioned on th
 (4) far more licensed code data, decontaminated against HumanEval/MBPP at 13-grams.
 First step (measure before improving): build the EvalPlus harness + sandbox, run the plain KHAM sampler, get the
 honest starting pass@1. Prediction: 0–2% HumanEval+.
+
+## 2026-12-26 · M2 process fix
+I scored full HumanEval+ three times without a dev split (TEST_LOG). Split now: sha1(task_id) % 2 == 0 → dev,
+else test. All further development runs use --split dev only.

@@ -23,6 +23,8 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
+ap.add_argument("--split", default="dev", choices=["dev", "test", "all"],
+                help="sha1(task_id) % 2: 0 = dev, 1 = test (confirmation only, see TEST_LOG.md)")
 args = ap.parse_args()
 OUT = Path("/mnt/data/kham/m2")
 
@@ -220,7 +222,12 @@ from evalplus.data import get_human_eval_plus, get_mbpp_plus
 data = get_human_eval_plus() if args.dataset == "humaneval" else get_mbpp_plus()
 out = open(OUT / f"{args.tag}.jsonl", "w")
 st = dict(tasks=0, with_examples=0, found=0, seconds=0.0)
+import hashlib
+def half(tid):
+    return "dev" if int(hashlib.sha1(tid.encode()).hexdigest(), 16) % 2 == 0 else "test"
 for tid, t in data.items():
+    if args.split != "all" and half(tid) != args.split:
+        continue
     prompt, name = t["prompt"], t["entry_point"]
     ex = parse_examples(prompt, name)
     head = prompt.rstrip("\n")
