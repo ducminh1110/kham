@@ -314,3 +314,9 @@ Result: **dev HE+ 5/85 (5.9%)**, **dev MBPP+ 12/183 (6.6%)**: worse than rank-by
 Reading: with few, mostly wrong candidates per task, the biggest group is usually a family of equivalent wrong
 expressions (enumeration produces many rewrites of the same simple wrong idea), so majority favours them.
 Clustering helps when candidates are independent samples (AlphaCode); bottom-up enumeration is not.
+
+## R-0029 · 2026-12-26 · M2: comprehension library mined from licensed code (--sketch 4) · R0
+Config: 3,000 most frequent templates of 11,858 (m2mine --sub), after the plain search with own budget, rank prior;
+runs 51931972130 (HE dev), 51931973768 (MBPP dev).
+Result: **dev HE+ 7/85 (8.2%)** (= R-0027), **dev MBPP+ 18/183 (9.8%)** (base 13.1%), +1 vs R-0027.
+Best honest numbers so far (mined, no hand-written sketches): HE+ 8.2%, MBPP+ 9.8% (dev). Target 25.6 / 47.9.
