@@ -26,6 +26,7 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles, prefer fewer boundary crashes")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
@@ -626,6 +627,24 @@ def tile_fits(code, ex):
     return ok
 
 
+def edge_variants(v):
+    """Generic boundary values of the same type (empty, zero, negative, single item): no task knowledge."""
+    if isinstance(v, bool):
+        return [not v]
+    if isinstance(v, int):
+        return [0, -abs(v) - 1, 1]
+    if isinstance(v, float):
+        return [0.0, -abs(v) - 0.5]
+    if isinstance(v, str):
+        return ["", v[:1]] if v else ["a"]
+    if isinstance(v, (list, tuple)):
+        out = [[], list(v[:1])] if v else [[0]]
+        return [tuple(o) for o in out] if isinstance(v, tuple) else out
+    if isinstance(v, dict):
+        return [{}]
+    return []
+
+
 def tile_robust(code, ex, n_inputs=24):
     """Crash and type-change rates of a tile on mutated inputs (same generic checks as spec_pick)."""
     ns = dict(RGLOBS); old = signal.signal(signal.SIGALRM, _tile_alarm)
@@ -644,12 +663,30 @@ def tile_robust(code, ex, n_inputs=24):
                 crash += 1; outs.append("<err>")
             finally:
                 signal.setitimer(signal.ITIMER_REAL, 0)
+        # boundary inputs: one argument at a time set to an edge value of its type
+        edge_crash = edge_n = 0
+        for xs, _ in ex[:2]:
+            for k, x in enumerate(xs):
+                for e in edge_variants(x):
+                    a = tuple(copy.deepcopy(xs[:k])) + (e,) + tuple(copy.deepcopy(xs[k + 1:]))
+                    edge_n += 1
+                    signal.setitimer(signal.ITIMER_REAL, 0.05)
+                    try:
+                        f(*a)
+                    except BaseException:
+                        edge_crash += 1
+                    finally:
+                        signal.setitimer(signal.ITIMER_REAL, 0)
     except BaseException:
-        return 1.0, 1.0, ""
+        return 1.0, 1.0, "", True, 1.0
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
     import hashlib as _h
-    return crash / n_inputs, tchg / n_inputs, _h.sha1("|".join(outs).encode()).hexdigest()[:16]
+    ok = [o for o in outs if o != "<err>"]
+    # a predicate that answers the same on almost every new input fitted the examples by chance
+    const_bool = bool(ok) and want <= {bool} and max(ok.count(o) for o in set(ok)) >= 0.95 * len(ok)
+    return (crash / n_inputs, tchg / n_inputs, _h.sha1("|".join(outs).encode()).hexdigest()[:16], const_bool,
+            edge_crash / max(edge_n, 1))
 
 
 def tiles_in_child(prompt, params, ex, max_fit=8):
@@ -663,8 +700,8 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
         os.close(r); fits = []
         for i, code in enumerate(cands):
             if tile_fits(code, ex):
-                c, t, sig = tile_robust(code, ex)
-                fits.append([i, c, t, sig])
+                c, t, sig, cb, ec = tile_robust(code, ex)
+                fits.append([i, c, t, sig, cb, ec])
                 os.write(w, (json.dumps(fits[-1]) + "\n").encode())
                 if len(fits) >= max_fit:
                     break
@@ -692,13 +729,21 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
             pass
     if not fits:
         return None
+    if args.tile_checks:
+        fits = [f for f in fits if not f[4]]          # chance-fitting constant predicates are not evidence
+        if not fits:
+            return None
     robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25] or fits
     # agreement across independent sources (different corpora), not across rewrites (research/verification-ranking)
     repo = lambda i: srcs[i].split("/")[0].split(":")[0]
     groups = {}
     for f in robust:
         groups.setdefault(f[3], []).append(f)
-    best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -g[0][0]))
+    if args.tile_checks:
+        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -min(f[5] for f in g), -g[0][0]))
+        best = sorted(best, key=lambda f: (f[5], f[0]))
+    else:
+        best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}), -g[0][0]))
     return cands[best[0][0]]
 
 
