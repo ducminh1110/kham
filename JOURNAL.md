@@ -169,3 +169,9 @@ Pass: H adds ≥ 0.05 nats on test. Prediction: 0.05–0.11. This is test run 1 
 ## 2026-12-26 · Owner direction: compact files
 Recorded in research/compact-files.md (rules, techniques, C0–C4). It fits what M1 already measures: m1eval will
 report model size per block next to bits/byte from now on, so C0 is free once M1 runs. No change to M0.
+
+## 2026-12-26 · dedup fix
+First prep run stalled in the LSH bucket loop on Vietnamese Wikipedia: bot-made species stubs fill buckets with
+thousands of members and the pairwise Python loop is quadratic. Fix: vectorised check against at most 256 earlier
+kept members per bucket. 60k vi wiki docs now take 23 s; 35% are flagged near-duplicate (sampled: template stubs
+"X là một loài thực vật có hoa trong họ ..."), 34% of characters. Removing them is the intended anti-bloat effect.

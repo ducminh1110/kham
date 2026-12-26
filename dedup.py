@@ -1,4 +1,5 @@
 """Training-data dedup (anti-bloat): exact duplicates, then near duplicates by MinHash LSH.
+Per bucket at most MAXREP = 256 earlier kept documents are compared (bounds the cost on template pages).
 
   keep = dedup(texts, threshold=0.8)        # boolean mask, first occurrence wins
 
@@ -60,17 +61,23 @@ def dedup(texts, threshold=0.8, log=None):
     for i in np.nonzero(keep)[0]:
         for b in range(BANDS):
             buckets[(b, sig[i, b * ROWS:(b + 1) * ROWS].tobytes())].append(i)
+    # Each bucket: compare a document with the kept documents met before it in that bucket, vectorised.
+    # Template-made pages (bot articles) can fill a bucket with thousands of members, so only the last
+    # MAXREP kept members are compared; a near duplicate of an older one is usually caught in another band.
+    MAXREP = 256
     for members in buckets.values():
         if len(members) < 2:
             continue
-        for x in range(1, len(members)):
-            j = members[x]
+        reps = []
+        for j in members:
             if not keep[j]:
                 continue
-            for i in members[:x]:
-                if keep[i] and (sig[i] == sig[j]).mean() >= threshold:
+            if reps:
+                R = np.asarray(reps[-MAXREP:])
+                if ((sig[R] == sig[j]).mean(1) >= threshold).any():
                     keep[j] = False
-                    break
+                    continue
+            reps.append(j)
     return keep, dict(docs=n, exact_dups=n_exact, near_dups=int((~keep).sum()) - n_exact)
 
 
