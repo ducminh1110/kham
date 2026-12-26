@@ -10,3 +10,4 @@ From now on that slice is treated as dev-B (a development set), not a test set.
 ## 2026-12-26 · M0 test run 1 of 2
 Script x1t.py (pre-registered in JOURNAL 2026-12-26), seed 4, tag x1t_py_s4. Started after 3 dev seeds
 (mean gain 0.1236 over base+S; 0.090 over the strong exact side). Result: see RESULTS R-0014.
+Result run 1: gain 0.0765 nats on test (pass). No second test run needed for M0.

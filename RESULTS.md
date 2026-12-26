@@ -158,3 +158,14 @@ and whole stream, static ∞-gram): H still adds 0.0978 / 0.0818 (seed 1, mean 0
 (seed 2, mean 0.0899). Without the top-5 files: 0.095 / 0.073. Gain is broad, not a near-duplicate artefact.
 Prediction refuted high (0.09 vs 0.035–0.065).
 Conclusion so far: passes the M0 gate on dev by a wide margin; awaiting seed 3 and the single test confirmation.
+
+## R-0014 · 2026-12-26 · M0 test confirmation (test run 1 of 2) · R0
+Config: x1t.py (pre-registered), key v2, new codebook seed 4, k = 32, τ = 128, EM weights fitted on dev and applied
+unchanged to test. Test split: 285,825 tokens of held-out Python stdlib files, never used before.
+Result: KN5 3.8696 · strong exact side 2.5787 · strong exact + H 2.5022 → **H adds 0.0765 nats** (prediction
+0.05–0.11; pass ≥ 0.05). HDC search 26.2 min on 8 CPU cores; whole run 26.8 min.
+Self-critique: the comparison is against the strong exact side (same or longer context than the HDC key), which is
+stricter than the base+S gate used on dev; weights were not tuned on test; one codebook seed (seeds differed by
+≤ 0.0002 on dev). Weakness: one domain (Python stdlib), 2.1M train tokens; whether HDC helps on natural language is
+open (R-0011 Vietnamese exploratory: +0.0007, i.e. no).
+Conclusion: **M0 passed.** HDC stays, for code, as the fallback/neighbour component over syntactic + scope keys.

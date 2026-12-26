@@ -1,13 +1,7 @@
-# STATE (one page, overwritten each round)
-
-Updated: 2026-12-25 20:45 UTC
-
-- Current milestone: **M0**: is HDC worth keeping? Attempts 2 of 8, both failed under the fair comparison.
-  - Attempt 1 (frozen HDC fallback, v0.2): +0.0034 ± 0.0006 nats (3 seeds). Perfect index bound: ≤ 0.027.
-  - Attempt 2 (HDC writing while reading): +0.020 ± 0.001 over the strongest exact baseline (+0.065 over the
-    pre-registered per-file cache; disclosed deviation, see R-0010).
-- Next: attempt 3 = AST / data-flow keys (D-003 option C), exact-neighbour upper bound first. Else option D + ESCALATION.
-- Best dev results, Python stdlib: KN5 3.4231 → KN5 + exact dynamic caches 2.494 (scored half), 3.031 (other half).
-- Best dev results, Vietnamese chat (dev-B): KN5 3.2121; KN5 + cache 3.1141.
-- Test sets touched: none.
-- Running: X1b Vietnamese exploratory run (seed 1).
+# STATE (2026-12-26)
+- Milestone: **M0 passed** (R-0014, test gain 0.0765 nats). Now: **M1** (vi + en + code language modelling, bits/byte).
+- Best M0 system: strong exact side + HDC key v2 (k = 32, τ = 128).
+- Running: run_chain3.sh → prep_m1.py (dedup + split + BPE 16k + 13-gram decontamination) on /mnt/data/kham/data/m1.
+- Next: m1eval.py on dev (KN4/5/6, KN+∞, KHAM v0.3), transformer baselines at equal time and 60 min, C0 size table.
+- Owner directions logged: proprietary runtime, dedup tooling (done), compact files (research/compact-files.md).
+- GPU: Colab T4 503; Modal needs a payment method. CPU only for now.
