@@ -10,7 +10,7 @@ Tasks without parseable examples get no attempt ('pass').
 The whole search runs inside a bubblewrap sandbox (no network, read-only FS) because it evaluates expressions.
   bwrap ... python kham/m2search.py --dataset humaneval --tag m2_he_search
 """
-import argparse, ast, json, os, re, resource, signal, sys, time
+import argparse, ast, json, os, re, resource, signal, sys, time, textwrap, copy
 # hard memory cap: a runaway expression ('s' * 10**9) raises MemoryError instead of reaching the OOM killer
 try:
     resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
@@ -23,6 +23,7 @@ ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--retr", type=int, default=0, help="if search finds nothing, test the top-N function tiles (D-010)")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
@@ -396,13 +397,63 @@ def cluster_pick(found, params, ex, rk, n_inputs=24):
     return max(best, key=rk)
 
 
+TILES = None
+
+
+def retrieve(prompt, n_args, top):
+    """IDF-weighted word overlap between the task text and each function tile (D-010)."""
+    global TILES
+    if TILES is None:
+        import gzip
+        TILES = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / "funcs.json.gz", "rt"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from m2retr import words
+    q = set(words(prompt)); idf = TILES["idf"]
+    sc = [(sum(idf.get(w, 0) for w in t["k"] if w in q), i) for i, t in enumerate(TILES["tiles"])
+          if t["lo"] <= n_args <= t["hi"]]
+    sc = [x for x in sc if x[0] > 0]
+    sc.sort(reverse=True)
+    return [TILES["tiles"][i]["c"] for _, i in sc[:top]]
+
+
+RGLOBS = None
+
+
+class TileTO(BaseException):      # not an Exception, so `except Exception` inside a tile cannot swallow it
+    pass
+
+
+def _tile_alarm(*_):
+    raise TileTO()
+
+
+def tile_fits(code, ex):
+    global RGLOBS
+    if RGLOBS is None:
+        import itertools, string, operator, heapq, bisect
+        RGLOBS = dict(GLOBS, re=re, itertools=itertools, string=string, operator=operator, heapq=heapq, bisect=bisect)
+    if re.search(r"except\s*:|except\s+BaseException", code):
+        return False
+    ns = dict(RGLOBS); old = signal.signal(signal.SIGALRM, _tile_alarm)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 0.1)
+        exec(compile(code, "<tile>", "exec"), ns)
+        f = ns["_tile"]
+        ok = all(f(*[copy.deepcopy(x) for x in a]) == want for a, want in ex)
+    except BaseException:
+        ok = False
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
+    return ok
+
+
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
     prompt, name = t["prompt"], t["entry_point"]
     ex = parse_examples(prompt, name)
     head = prompt.rstrip("\n")
-    sol = None; attempted = False
+    sol = None; attempted = False; tile = None
     if args.dataset == "humaneval":
         m = re.search(r"def\s+" + re.escape(name) + r"\s*\((.*?)\)\s*(->[^:]*)?:", prompt, re.S)
         params = [p.split(":")[0].split("=")[0].strip() for p in m.group(1).split(",") if p.strip()] if m else []
@@ -425,7 +476,24 @@ def solve(item):
             expr = None
         signal.setitimer(signal.ITIMER_REAL, 0)
         sol = expr or None
+        if not sol and args.retr:
+            t_end = time.time() + 2 * args.budget
+            for code in retrieve(prompt, len(params), args.retr):
+                if time.time() > t_end:
+                    break
+                if tile_fits(code, ex):
+                    tile = code; break
     secs = time.time() - t0
+    if tile:
+        call = f"_tile({', '.join(params)})"
+        if args.dataset == "humaneval":
+            body = textwrap.indent("import math, collections, functools, itertools, re, string, operator, heapq, bisect\n"
+                                   + tile, "    ")
+            solution = head + "\n" + body + f"\n    return {call}\n"
+        else:
+            solution = (prompt + "\nimport math, collections, functools, itertools, re, string, operator, heapq, bisect\n"
+                        + tile + f"\ndef {name}({', '.join(params)}):\n    return {call}\n")
+        return tid, solution, len(ex), attempted, "TILE " + tile.split("\n")[1].strip()[:60], secs
     if args.dataset == "humaneval":
         imp = "\n    import math, collections, functools" if sol else ""
         solution = head + (f"{imp}\n    return {sol}\n" if sol else "\n    pass\n")

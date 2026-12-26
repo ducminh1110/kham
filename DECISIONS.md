@@ -85,3 +85,20 @@ The owner delegated the choice ("tự quyết từ A-Z"). Options from ESCALATIO
   configurations in parallel (≤ 20 runners), each run ≤ 5.5 h with resumable checkpoints.
 M2 status meanwhile: **not reached** (best honest dev HE+ 8.2%, MBPP+ 9.8%); no milestone tag. Prediction for B:
 dev HE+ 8–15% after the first 5.5 h runs. Refuted if it does not beat 8.2 / 9.8 on dev.
+
+## D-010 · 2026-12-26 · Function-tile store (KHẢM-native retrieval) · R0
+m2retr.py: every self-contained top-level function in the licensed corpus is a tile (source, arity, word key,
+provenance); 1,977 tiles, 163 KB, 12 dropped for benchmark overlap. m2search --retr N: when search finds nothing,
+test the top-N tiles by IDF word overlap on the prompt examples (sandboxed). Grows by adding code, no retraining.
+
+## D-011 · 2026-12-26 · Plan from the four research notes (research/*.md)
+| Option | Level | P(success) | Gain if it works | Cost | Refuted by | Choice |
+|---|---|---|---|---|---|---|
+| Spec filters + Occam/AST-bigram ordering (verification-ranking P1 + synthesis P1, independent agreement) | R0 | 0.6 | HE+ +2–4, MBPP+ +4–8 | 0.5 CPU-h | dev ≤ 7 / 18 | **1st** |
+| "Dream" task factory: run licensed functions on generated inputs → self-made tasks (KHẢM's dream phase) | R0 | 0.8 (infra) | enables the next three | 2–5 runner-h | — | **2nd** |
+| Statement-level library (Stitch/Leroy) as sketches | R0 | 0.35 | MBPP+ +5–12 | 3–10 CPU-h | more matches, no more passes | 3rd |
+| Learned verifier on dream tasks (LEVER-style, logistic/NB) | R1 | 0.45 | HE+ +2–5, MBPP+ +4–10 | 20 runner-min | no dev gain over 1st | 4th |
+| OnlineHD intent prototypes per template | R1 | 0.4 | ranking recall +5 | small | recall@20 < +5 | 5th |
+| Count-sketch memory + small reader (memory-lm P3) | R2 | 0.3 | M1 bpb −0.1 | ≤ 20% compute | see note | backlog (M1) |
+| minGRU generator (D-009) | R2 | 0.2 | ? | over cap | round-1 probe | probe only |
+Shared idea in three notes: agreement-based selection needs independent sources, not rewrites (explains R-0028).

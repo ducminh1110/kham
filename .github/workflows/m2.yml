@@ -15,6 +15,7 @@ on:
       shards:  {description: "parallel jobs (1-18; keep all runs together under 20 runners)", default: "8"}
       sketch:  {description: "0 none, 1 hand-written, 2/3 mined (D-008)", default: "1"}
       select:  {description: "rank or cluster", default: "rank"}
+      retr:    {description: "function tiles tested when search finds nothing (D-010), 0 = off", default: "0"}
       runner:  {description: "runner label", default: "ubuntu-24.04-arm"}
 permissions:
   contents: read
@@ -66,7 +67,7 @@ jobs:
           set -o pipefail
           SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
           $SB python -u -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
-            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --sketch ${{ inputs.sketch }} --select ${{ inputs.select }} \
+            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --sketch ${{ inputs.sketch }} --select ${{ inputs.select }} --retr ${{ inputs.retr }} \
             --workers 4 --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${TAG}_s${{ matrix.shard }}" \
             2>&1 | tee "$KHAM_M2/${TAG}_s${{ matrix.shard }}.log"
           rm -f "$KHAM_M2"/prior*.json
