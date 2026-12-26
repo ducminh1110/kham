@@ -474,3 +474,12 @@ Meant to score the slept store, but the push step did not run (the commit had al
 so `git commit && push` stopped), and the runs used commit 5d01543 (R-0048 store). They repeat R-0048: HE+ 10,
 MBPP+ 42 (MBPP base 59 vs 60: one task flips between runs, timing). Rerun on f42442a: R-0050. Fix: check the
 remote head sha of every run before reading its score.
+
+## R-0050 · 2026-12-26 · M2 (D-013): sleep phase, tiles merged by behaviour · R0
+Store: 12,327 → 10,999 tiles (1,328 merged; 3,564 tiles had a behaviour signature on fixed probes; 110 s, sandbox).
+Merged tiles get the union of the group's words; in tile choice a merged tile counts as n_merged agreeing sources.
+Runs 51975433923 (HE), 51975441922 (MBPP), commit f42442a (checked): **HE+ 12/85 (14.1%)**, MBPP+ 40/183 (21.9%).
+vs R-0048 (same settings, unmerged store): HE +2, MBPP −2: equal total (52), with 10.8% fewer tiles and a smaller
+file (1.09 MB vs 1.16 MB). The two parts (merged store, agreement bonus) were changed together, so their effects are
+not separated. Kept (same score, smaller model = MDL preference).
+**Best honest dev so far: HE+ 14.1% (R-0050), MBPP+ 23.0% (R-0042/R-0048).** No single config holds both yet.
