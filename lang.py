@@ -23,6 +23,7 @@ ap.add_argument("--window", type=int, default=4)
 ap.add_argument("--vocab", type=int, default=30000)
 ap.add_argument("--chars", type=int, default=120_000_000)
 ap.add_argument("--ctx", type=int, default=10000, help="context words (most frequent)")
+ap.add_argument("--skills_chars", type=int, default=0)
 ap.add_argument("--eig", type=float, default=0.5, help="SVD eigenvalue weighting power (Levy et al. 2015)")
 ap.add_argument("--phrases", type=int, default=0, help="join the top-N syllable pairs into words (vi)")
 ap.add_argument("--svd", type=int, default=256, help="SVD rank before SimHash (0 = SimHash of raw PPMI)")
@@ -42,7 +43,16 @@ def texts():
         if ce.exists():
             with open(ce, errors="replace") as f:
                 for line in f:
-                    yield line
+                    n += len(line); yield line
+        # skills and prompt-tooling prose (licensed or owner-permitted repos, DATA.md), capped
+        sk = Path("/mnt/data/kham/m2/skills_english_dedup.txt")
+        if sk.exists() and args.skills_chars:
+            m = 0
+            with open(sk, errors="replace") as f:
+                for line in f:
+                    m += len(line); n += len(line); yield line
+                    if m > args.skills_chars:
+                        break
     f = pq.ParquetFile(RAW / f"wiki_{args.lang}_2.parquet")
     for b in f.iter_batches(columns=["text"], batch_size=2000):
         for t in b.column(0).to_pylist():
@@ -141,7 +151,12 @@ def build():
         R = np.random.default_rng(12345).standard_normal((Cn, args.D)).astype(np.float32)
         proj = np.asarray(P @ R)
     bits = np.packbits(proj > 0, axis=1)
-    np.savez_compressed(ASSET, vocab=np.array(vocab), bits=bits, freq=np.array([cnt[w] for w in vocab]))
+    extra = {}
+    if args.svd:
+        # dense meaning vectors too (int8, one scale per word) for sentence meaning = weighted sum of word vectors
+        sc = np.abs(E).max(axis=1, keepdims=True) + 1e-9
+        extra = dict(emb=np.round(E / sc * 127).astype(np.int8), emb_scale=sc.astype(np.float32).ravel())
+    np.savez_compressed(ASSET, vocab=np.array(vocab), bits=bits, freq=np.array([cnt[w] for w in vocab]), **extra)
     print(json.dumps(dict(lang=args.lang, words=V, contexts=Cn, D=args.D, tokens=int(sum(cnt.values())),
                           nonzero=int(P.nnz), seconds=round(time.time() - t0), bytes=ASSET.stat().st_size)))
 

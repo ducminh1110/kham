@@ -60,6 +60,7 @@ def run_child(code, inputs, limit=1.0):
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r)
+        os.setsid()                      # own process group: everything the tile starts is killed with it
         import resource
         resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
         res = []
@@ -88,8 +89,11 @@ def run_child(code, inputs, limit=1.0):
         if not chunk:
             break
         buf += chunk
-    if not ok:
-        os.kill(pid, signal.SIGKILL)
+    # always kill the whole group (a tile may close the pipe early or leave processes behind), then reap
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
     os.close(r); os.waitpid(pid, 0)
     if not ok:
         return None

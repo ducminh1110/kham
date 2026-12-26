@@ -10,10 +10,13 @@ Tasks without parseable examples get no attempt ('pass').
 The whole search runs inside a bubblewrap sandbox (no network, read-only FS) because it evaluates expressions.
   bwrap ... python kham/m2search.py --dataset humaneval --tag m2_he_search
 """
+import os as _os
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    _os.environ.setdefault(_v, "1")   # one BLAS thread: small address space under RLIMIT_AS
 import argparse, ast, json, os, re, resource, signal, sys, time, textwrap, copy
 # hard memory cap: a runaway expression ('s' * 10**9) raises MemoryError instead of reaching the OOM killer
 try:
-    resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+    resource.setrlimit(resource.RLIMIT_AS, (3 << 30, 3 << 30))
 except (ValueError, OSError):            # macOS does not enforce RLIMIT_AS; the runner VM is the bound there
     pass
 from pathlib import Path
@@ -28,6 +31,8 @@ ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
+ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
@@ -631,7 +636,7 @@ def retrieve(prompt, n_args, top):
     global TILES
     if TILES is None:
         import gzip
-        TILES = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / "funcs.json.gz", "rt"))
+        TILES = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / args.funcs, "rt"))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from m2retr import words
     q = set(words(prompt)); idf = TILES["idf"]
@@ -644,6 +649,15 @@ def retrieve(prompt, n_args, top):
                     qw[v] = max(qw.get(v, 0.0), sim)
     sc = [(sum(idf.get(w, 0) * qw[w] for w in t["k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
           if t["lo"] <= n_args <= t["hi"]]
+    if args.sem:
+        # sentence meaning (L1): IDF-weighted sum of word vectors for the whole task text and for each tile's words;
+        # cosine adds to the normalised keyword score, so a tile described with other words can still rank high
+        import numpy as np
+        T, qv = sem_vectors(prompt, words, idf)
+        if qv is not None:
+            kmax = max((x[0] for x in sc), default=0) or 1.0
+            cos = T @ qv
+            sc = [(k / kmax + args.sem * float(cos[i]), i) for k, i in sc]
     sc = [x for x in sc if x[0] > 0]
     sc.sort(reverse=True)
     return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
@@ -652,6 +666,29 @@ def retrieve(prompt, n_args, top):
 
 RGLOBS = None
 LANG = None
+SEM = None
+
+
+def sem_vectors(prompt, words, idf):
+    """(tile matrix, task vector), unit length, from lang_en.npz dense vectors; built once per process."""
+    global SEM
+    import numpy as np
+    if SEM is None:
+        z = np.load(Path(__file__).resolve().parent / "assets" / "lang_en.npz")
+        E = z["emb"].astype(np.float32) * (z["emb_scale"][:, None] / 127.0)
+        vid = {w: i for i, w in enumerate(z["vocab"])}
+        def vec(ws):
+            v = np.zeros(E.shape[1], np.float32)
+            for w in ws:
+                if w in vid:
+                    v += idf.get(w, 1.0) * E[vid[w]]
+            n = np.linalg.norm(v)
+            return v / n if n > 0 else v
+        T = np.stack([vec(set(t["k"])) for t in TILES["tiles"]])
+        SEM = (T, vec)
+    T, vec = SEM
+    q = vec(set(words(prompt)))
+    return T, (q if q.any() else None)
 
 
 def lang_near(w, n):
@@ -770,6 +807,7 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r); fits = []
+        os.setsid()                      # own process group, killed as a whole below
         for i, code in enumerate(cands):
             if tile_fits(code, ex):
                 c, t, sig, cb, ec = tile_robust(code, ex)
@@ -790,8 +828,10 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
         if not chunk:
             break
         buf += chunk
-    if killed:
-        os.kill(pid, signal.SIGKILL)
+    try:
+        os.killpg(pid, signal.SIGKILL)   # also anything a tile started; the child itself is done or overran
+    except (ProcessLookupError, PermissionError):
+        pass
     os.close(r); os.waitpid(pid, 0)
     fits = []
     for line in buf.decode(errors="replace").split("\n"):
