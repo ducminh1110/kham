@@ -181,3 +181,9 @@ First run OOM-killed at KN5 (numpy build, 5.6 GB RSS). KN2 rewritten with numba 
 Second run: KN4 50 s, KN5 81 s, then KN6 pushed available RAM under 700 MB and the guard (memguard.sh) stopped it.
 The owner's other services hold ≈ 9.6 GB, leaving ≈ 5.5 GB. Decision: M1 dev uses KN4/KN5; longer contexts come from
 the ∞-gram. KN6 is noted as limited by this machine's RAM, not by the method.
+
+## 2026-12-26 · Accelerator attempt (owner asked for Colab TPU)
+colab-cli: v5e1 503, v6e1 not entitled, T4 503. Colab web on the owner's Chrome: "no TPU backend available".
+Colab web on winbox (HumanInput): "cannot connect to TPU/GPU due to usage limits". Free quota is used up on both
+accounts; paid options not used (CLOUD_BUDGET 0). knn_gpu.shortlist_jax is ready (matches torch 300/300 on CPU);
+x1d --device jax runs it. colab_retry.sh keeps trying v5e1/T4 every 15 min for 8 h.
