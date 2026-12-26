@@ -26,7 +26,7 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
-ap.add_argument("--sketch", type=int, default=0, help="1: add program sketches (richer iterables, pair loops, math helpers, recurrences, conditionals)")
+ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: sketches mined from licensed code (assets/sketches.json.gz, D-008)")
 ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
 ap.add_argument("--shard", default="0/1", help="i/n: this job takes every n-th task starting at i")
 ap.add_argument("--prior", default="prior.json", help="file in $KHAM_M2 (default /mnt/data/kham/m2) made by m2prior.py")
@@ -182,6 +182,12 @@ def sketches(params, envs):
     return out
 
 
+MINED = []
+if args.sketch == 2:
+    import gzip
+    MINED = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / "sketches.json.gz", "rt"))["lib"]
+
+
 def search(params, ex, budget, max_exprs, k=1):
     """Bottom-up enumeration with observational equivalence; returns the list of matching expressions found
     (shortest first, at most k)."""
@@ -234,7 +240,18 @@ def search(params, ex, budget, max_exprs, k=1):
             if r:
                 return r
         if args.sketch:
-            for e in sketches(params, envs):
+            if args.sketch == 1:
+                pool = sketches(params, envs)
+            else:
+                import itertools
+                pool = []
+                for x in MINED:
+                    for perm in itertools.permutations(params, x["arity"]):
+                        e = x["t"]
+                        for i, p in enumerate(perm):
+                            e = e.replace(f"__H{i}__", p)
+                        pool.append(e)
+            for e in pool:
                 add(e, L0)
             # conditionals: (A if C else B) over small pools of boolean and plain L0 expressions
             bools = [e for e in L0 if all(isinstance(v, bool) for v in (ev(e) or [None]))][:12]

@@ -22,3 +22,8 @@ Python stdlib train split (PSF-2.0); sympy, mpmath, networkx, pandas, scipy, num
 (BSD); nltk, jax (Apache-2.0); setuptools, pip, rich, trimesh, pydantic, markdown_it (MIT). Licences taken from each
 package's metadata. 43,999 documented functions; 84 dropped for a 13-token overlap with any HumanEval+/MBPP+
 reference solution.
+
+## M2 mined sketch library (m2mine.py → assets/sketches.json.gz), 2026-12-26
+Same licensed corpus as the intent prior (stdlib train split + BSD/MIT/Apache packages). 187,901 functions read; 153
+dropped for a 13-token overlap with HumanEval+/MBPP+ reference solutions; 7,800 return expressions abstracted;
+860 templates with ≥ 2 occurrences kept.
