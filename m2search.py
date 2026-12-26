@@ -26,6 +26,7 @@ ap.add_argument("--verifier", default="verifier.json", help="assets file for --s
 ap.add_argument("--tag", required=True)
 ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
 ap.add_argument("--max_exprs", type=int, default=300_000)
+ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles, prefer fewer boundary crashes")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
@@ -46,15 +47,15 @@ ap.add_argument("--split", default="dev", choices=["dev", "test", "all"],
 args = ap.parse_args()
 OUT = Path(os.environ.get("KHAM_M2", "/mnt/data/kham/m2"))
 
-SEP = re.compile(r"\s*(?:➞|==|->|=>|⇒|→|should return|returns|=)\s*")
+SEP = re.compile(r"\s*(?:➞|==>|#\s*=>|==|->|=>|⇒|→|should return|returns|=)\s*")
 
 
 def call_span(s, name):
     """(args_text, end) for the first 'name(' ... ')' with balanced brackets, or None."""
-    i = s.find(name + "(")
-    if i < 0:
+    m = re.search(r"(?<![\w.])" + re.escape(name) + r"\s*\(", s)
+    if not m:
         return None
-    j = i + len(name); depth = 0
+    i = m.start(); j = m.end() - 1; depth = 0
     for k in range(j, len(s)):
         c = s[k]
         if c in "([{":
@@ -88,6 +89,17 @@ def parse_examples(prompt, name):
         if not ok:
             continue
         rest = s[end:]
+        pre = s[:s.find(a_txt) if a_txt else 0]
+        # standard assert idioms: "assert f(x)" -> True, "assert not f(x)" -> False, "(f(x)) == y"
+        if args.assert_forms:
+            head = re.sub(r"\s*" + re.escape(name) + r"\s*\($", "", pre).strip()
+            if l.strip().startswith("assert") and not rest.strip().lstrip(")").strip():
+                if head in ("", "("):
+                    ex.append((tuple(a), True)); continue
+                if head in ("not", "not ("):
+                    ex.append((tuple(a), False)); continue
+            if head == "(" and rest.lstrip().startswith(")"):
+                rest = rest.lstrip()[1:]
         m = SEP.match(rest)
         out_txt = rest[m.end():] if m and m.end() > 0 and rest[m.end():].strip() else None
         if out_txt is None and l.strip().startswith(">>>") and i + 1 < len(lines):
@@ -95,8 +107,67 @@ def parse_examples(prompt, name):
         if not out_txt:
             continue
         ok, o = lit(out_txt)
+        if not ok and args.assert_forms and "=" in out_txt:
+            ok, o = lit(out_txt.rsplit("=", 1)[1])           # "-> 19 - 5 - 6 = 8": the value after the last '='
+        if not ok and args.assert_forms:
+            ok, o = lit(re.split(r"\s+(?:\(|#|because|since)", out_txt)[0])   # trailing remark after the value
         if ok:
             ex.append((tuple(a), o))
+    seen = set(); uniq = []
+    for a, o in ex:
+        k = repr((a, o))
+        if k not in seen:
+            seen.add(k); uniq.append((a, o))
+    return uniq
+
+
+def nl_examples(prompt, params):
+    """Examples written in words (task-text understanding, generic forms):
+    'For p = v[, q = w][,] ... the output/result should be V' and 'Input: p : v ... Output: V' blocks."""
+    ex = []
+    if not params:
+        return ex
+    for l in prompt.split("\n"):
+        m = re.search(r"\bFor\s+(.*?)\s*,?\s+the\s+(?:output|result|answer)\s+(?:should|will)\s+be\s+(.+?)\.?\s*$", l.strip())
+        if not m:
+            continue
+        vals = {}
+        for p in params:
+            mm = re.search(r"(?<![\w])" + re.escape(p) + r"\s*=\s*", m.group(1))
+            if not mm:
+                break
+            rest = m.group(1)[mm.end():]
+            # longest prefix of rest that is a literal
+            got = None
+            for k in range(len(rest), 0, -1):
+                ok, v = lit(rest[:k])
+                if ok:
+                    got = v; break
+            if got is None and not (ok and rest[:1]):
+                break
+            vals[p] = got
+        if len(vals) != len(params):
+            continue
+        ok, o = lit(m.group(2))
+        if ok:
+            ex.append((tuple(vals[p] for p in params), o))
+    # Input / Output blocks
+    blocks = re.split(r"\n\s*(?:Example\s*\d*:?)?\s*\n", prompt)
+    for b in re.finditer(r"Input:\s*(.*?)\n?\s*Output:\s*([^\n]+)", prompt, re.S):
+        inp, out = b.group(1), b.group(2).strip()
+        vals = []
+        if len(params) == 1 and lit(inp.strip())[0] and inp.strip():
+            vals = [lit(inp.strip())[1]]
+        else:
+            for p in params:
+                mm = re.search(r"(?<![\w])" + re.escape(p) + r"\s*[:=]\s*([^\n]+)", inp)
+                ok, v = lit(mm.group(1)) if mm else (False, None)
+                if not ok:
+                    vals = []; break
+                vals.append(v)
+        ok, o = lit(out)
+        if vals and ok:
+            ex.append((tuple(vals), o))
     seen = set(); uniq = []
     for a, o in ex:
         k = repr((a, o))
@@ -765,6 +836,8 @@ def solve(item):
         params = [p for p in params if p and not p.startswith("*")]
     else:
         params = [f"a{i}" for i in range(len(ex[0][0]))] if ex else []
+    if not ex and args.assert_forms and args.dataset == "humaneval":
+        ex = nl_examples(prompt, params)
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
