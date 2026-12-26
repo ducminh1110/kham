@@ -75,6 +75,32 @@ def strip_annotations(fn):
     return fn
 
 
+LIFT = os.environ.get("KHAM_LIFT", "1") == "1"
+PRELOADED = {"math", "collections", "heapq", "bisect", "itertools", "functools", "string", "re", "operator"}
+
+
+def lift_methods(tree):
+    """Methods of solution classes that never use self or cls become plain functions (first argument dropped)."""
+    out = []
+    for c in tree.body:
+        if not isinstance(c, ast.ClassDef):
+            continue
+        for m in c.body:
+            if not isinstance(m, ast.FunctionDef) or m.decorator_list or not m.args.args:
+                continue
+            if m.args.args[0].arg not in ("self", "cls") or m.name.startswith("__"):
+                continue
+            first = m.args.args[0].arg
+            if any(isinstance(n, ast.Name) and n.id == first for n in ast.walk(m)):
+                continue
+            f = ast.FunctionDef(name=m.name, args=ast.arguments(posonlyargs=[], args=m.args.args[1:],
+                                vararg=m.args.vararg, kwonlyargs=m.args.kwonlyargs, kw_defaults=m.args.kw_defaults,
+                                kwarg=m.args.kwarg, defaults=m.args.defaults), body=m.body, decorator_list=[],
+                                returns=None, type_params=[])
+            out.append(ast.fix_missing_locations(ast.copy_location(f, m)))
+    return out
+
+
 def resolve(fn, imports, defs, depth=0):
     """Statements to put at the top of the tile so its free names resolve: stdlib imports of the file and
     self-contained helper functions of the same file (one level). Returns (statements, ok)."""
@@ -92,6 +118,8 @@ def resolve(fn, imports, defs, depth=0):
             pre.extend(hpre); pre.append(h); continue
         if name in ("List", "Optional", "Dict", "Tuple", "Any", "Union", "Iterable", "Sequence"):
             continue
+        if name in PRELOADED:              # solution sites assume these modules are imported
+            pre.append(ast.parse(f"import {name}").body[0]); continue
         return [], False
     seen, out = set(), []
     for p in pre:
@@ -160,7 +188,8 @@ def main():
                     for al in n.names:
                         imports[al.asname or al.name] = f"from {n.module} import {al.name}" + (f" as {al.asname}" if al.asname else "")
             defs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef) and not n.decorator_list}
-            for fn in tree.body:                       # top level only: no methods, no closures
+            lifted = lift_methods(tree) if LIFT else []
+            for fn in list(tree.body) + lifted:        # top level, plus self-free methods of solution classes
                 if not isinstance(fn, ast.FunctionDef) or fn.decorator_list:
                     continue
                 fn = strip_annotations(fn)
@@ -178,7 +207,7 @@ def main():
                     st["not_self_contained"] += 1; continue
                 if pre:
                     st["carried_imports_or_helpers"] += 1
-                seg = ast.get_source_segment(src, fn)
+                seg = ast.get_source_segment(src, fn) if fn not in lifted else ast.unparse(fn)
                 if not seg or len(seg) > 2500:
                     st["too_long"] += 1; continue
                 body = [s for s in fn.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)

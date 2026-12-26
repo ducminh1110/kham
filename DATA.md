@@ -59,3 +59,8 @@ Added: exercism/python (MIT; exercise example solutions), donnemartin/interactiv
 - Wikipedia en/vi: same parquet files as M1 (CC BY-SA 4.0).
 - Evaluation only: SimLex-999 (Hill, Reichart, Korhonen 2014; research resource, cited, not trained on),
   /mnt/data/kham/eval_lang.
+Added (D-012): walkccc/LeetCode (MIT), qiyuangong/leetcode (MIT), geekcomputers/Python (MIT),
+kennyledet/Algorithm-Implementations (MIT). zhiwehu/Python-programming-exercises was cloned and deleted: no licence.
+Methods of solution classes that never use self are lifted into plain functions; LeetCode-style files may use
+math/collections/heapq/bisect/itertools/functools/string/re/operator without importing them (import added).
+Tiles: 12,085 (1.14 MB); 325 dropped for 13-gram overlap with HumanEval+/MBPP+ solutions.

@@ -455,3 +455,7 @@ Coverage: HE dev tasks with examples 69 → 81; MBPP 170 → 176.
 Runs 51970101043 (HE), 51970108546 (MBPP): HE+ 10 (11.8%), MBPP+ 42 (23.0%): unchanged. Found programs rose
 (HE 31 found) but the new tasks are harder (hex_key, sum_squares with rounding, file_name_check) and the matches are
 wrong on hidden inputs. Kept on (coverage is a precondition for later gains); not yet a score gain.
+
+## R-0047 · 2026-12-26 · M2: assert forms + boundary preference only (--tile_checks 2) · R0
+Runs 51970773167 (HE), 51970781932 (MBPP): HE+ 10 (11.8%), MBPP+ 42 (23.0%): unchanged.
+Rule 8: R-0044, R-0045, R-0046, R-0047 did not beat the best (R-0042) → change design layer (D-012).

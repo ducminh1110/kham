@@ -102,3 +102,14 @@ test the top-N tiles by IDF word overlap on the prompt examples (sandboxed). Gro
 | Count-sketch memory + small reader (memory-lm P3) | R2 | 0.3 | M1 bpb −0.1 | ≤ 20% compute | see note | backlog (M1) |
 | minGRU generator (D-009) | R2 | 0.2 | ? | over cap | round-1 probe | probe only |
 Shared idea in three notes: agreement-based selection needs independent sources, not rewrites (explains R-0028).
+
+## D-012 · 2026-12-26 · M2: stop tuning selection, grow the tile store (rule 8, design layer: memory size)
+Evidence: every measured gain since R-0029 came from more licensed task-like tiles (R-0030, R-0032, R-0037, R-0038,
+R-0039) or from understanding the task words (R-0042); four selection/parsing tweaks after that gave nothing.
+| Option | R | P(success) | Gain if yes | Cost (h) | Refuted by | Choice |
+|---|---|---|---|---|---|---|
+| More licensed solution corpora (MIT/Apache exercise and algorithm repos), 13-gram decontaminated | R0 | 0.6 | +2–6 tasks | 1 | no gain with ≥ 2× tiles | **chosen** |
+| Differential testing between tile and expression candidates | R0 | 0.3 | +1–3 | 2 | no gain | backlog |
+| Occam length term in expression ranking | R0 | 0.3 | +1–2 | 0.5 | no gain | backlog |
+This is also KHẢM's core claim (capacity grows by adding pieces, no retraining): the tile count vs score curve is the
+measurement.
