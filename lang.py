@@ -9,7 +9,7 @@ The stored model is one sign bit per dimension: D/8 bytes per word, compared by 
   python lang.py build --lang en            -> assets/lang_en.npz
   python lang.py near --lang en remove largest
 """
-import argparse, collections, hashlib, json, os, re, sys, time
+import argparse, collections, math, hashlib, json, os, re, sys, time
 from pathlib import Path
 import numpy as np
 
@@ -23,6 +23,7 @@ ap.add_argument("--window", type=int, default=4)
 ap.add_argument("--vocab", type=int, default=30000)
 ap.add_argument("--chars", type=int, default=120_000_000)
 ap.add_argument("--ctx", type=int, default=10000, help="context words (most frequent)")
+ap.add_argument("--phrases", type=int, default=0, help="join the top-N syllable pairs into words (vi)")
 ap.add_argument("--svd", type=int, default=256, help="SVD rank before SimHash (0 = SimHash of raw PPMI)")
 args = ap.parse_args()
 ASSET = Path(__file__).resolve().parent / "assets" / f"lang_{args.lang}.npz"
@@ -72,6 +73,27 @@ def build():
     cnt = collections.Counter(); docs = []
     for t in texts():
         ws = WORD.findall(t.lower()); cnt.update(ws); docs.append(ws)
+    if args.phrases:
+        # Vietnamese words are often two syllables (toán học, kế toán): join syllable pairs that occur together far
+        # more often than chance (count >= 30, PMI rank), greedily left to right. Counting only.
+        bi = collections.Counter()
+        for ws in docs:
+            bi.update(zip(ws, ws[1:]))
+        N = sum(cnt.values())
+        sc = sorted(((math.log(c * N / (cnt[a] * cnt[b])) * min(1.0, c / 100), (a, b)) for (a, b), c in bi.items()
+                     if c >= 30), reverse=True)
+        keep = {p for _, p in sc[: args.phrases]}
+        del bi
+        cnt = collections.Counter(); out = []
+        for ws in docs:
+            r = []; i = 0
+            while i < len(ws):
+                if i + 1 < len(ws) and (ws[i], ws[i + 1]) in keep:
+                    r.append(ws[i] + "_" + ws[i + 1]); i += 2
+                else:
+                    r.append(ws[i]); i += 1
+            cnt.update(r); out.append(r)
+        docs = out
     vocab = [w for w, c in cnt.most_common(args.vocab) if c >= 5]
     vid = {w: i for i, w in enumerate(vocab)}
     V = len(vocab); Cn = min(args.ctx, V)

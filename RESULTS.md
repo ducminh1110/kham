@@ -398,3 +398,17 @@ programs fit ordinary inputs but break on EvalPlus' edge inputs.
 Runs 51964114638 (HE dev), 51964121603 (MBPP dev): **HE+ 10/85 (11.8%)**, **MBPP+ 40/183 (21.9%)** (base 15.3% /
 30.1%). +1 on each vs R-0039. One configuration for both datasets (tile-first, spec, sketch 4).
 **Best honest M2: HE+ 11.8%, MBPP+ 21.9% (dev).**
+
+## R-0041 · 2026-12-26 · Language understanding L0: word-meaning tiles (lang.py) · R0
+Method (no gradient): exact co-occurrence counts (window ±4, 1/distance), PPMI with context smoothing 0.75,
+truncated SVD 256 of the PPMI matrix, SimHash to 1,024 sign bits per word (128 bytes/word); Hamming similarity.
+English: 30k words from 15.5M tokens (programming English = docstrings/comments of the licensed code corpora,
+36 MB, then English Wikipedia); build 155 s, 2.5 GB RAM, file 4.1 MB.
+Vietnamese: 40k words from 9.2M tokens of vi Wikipedia with 40k syllable pairs joined into compound words by PMI
+(toán_học, máy_tính, học_sinh); build 175 s, file 5.3 MB.
+Checks: SimLex-999 (English, genuine similarity) Spearman **0.214** on 937 covered pairs (62 OOV). Reference
+points from the literature (not run here): count/SVD models on ~1B tokens ≈ 0.3–0.4. Vietnamese: no licensed
+similarity set found yet; neighbours inspected by hand (mẹ → cha/vợ/chồng, máy_tính → thiết_bị/phần_mềm, buồn →
+vui/lo_lắng; antonyms mix with synonyms, as expected for distributional counts). Junk phrases with function
+syllables (của_vua) remain: filter next.
+Use: query expansion for M2 tile retrieval (R-0042, pending).

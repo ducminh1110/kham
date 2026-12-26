@@ -52,3 +52,10 @@ attribution: 30-seconds-of-python contributors, https://github.com/30-seconds/30
 Parsed only (ast); same 13-token decontamination (94 tiles dropped over all sources).
 Added: exercism/python (MIT; exercise example solutions), donnemartin/interactive-coding-challenges (Apache-2.0;
 .py and notebook code). Tiles: 7,369 (710 KB), 109 dropped for benchmark overlap.
+
+## Language understanding (L0, R-0041)
+- Programming English: docstrings and comments extracted (parse only) from the licensed code corpora already listed
+  here; /mnt/data/kham/m2/code_english.txt (36 MB).
+- Wikipedia en/vi: same parquet files as M1 (CC BY-SA 4.0).
+- Evaluation only: SimLex-999 (Hill, Reichart, Korhonen 2014; research resource, cited, not trained on),
+  /mnt/data/kham/eval_lang.
