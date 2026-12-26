@@ -140,7 +140,8 @@ def gen_tiles(tid, params):
     global GEN
     if GEN is None:
         GEN = {}
-        for line in open(args.gen):
+        import gzip
+        for line in (gzip.open(args.gen, "rt") if args.gen.endswith(".gz") else open(args.gen)):
             r = json.loads(line); GEN[r["task_id"]] = r["completions"]
     out, seen = [], set()
     for c in GEN.get(tid, []):
