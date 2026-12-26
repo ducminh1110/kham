@@ -405,3 +405,35 @@ statistics that a count table keeps for free. The surprise gate stays only for c
 X1b decides whether HDC stays: (a) KN 5-gram vs (b) KN 5-gram + HDC fallback at T2–T4, same tokens.
 If (b) is not at least ~0.05 nats below (a), drop the HDC representation; KHẢM then keeps the counting core,
 the sleep phase (library symbols as new tokens, "BPE on syntax trees") and the verification tools.
+
+## v0.3 (agent, 26/12/2026, after M0 passed) — structure for fast training, compact files, long-term growth
+Evidence: M0 (reports/M0.md), M1 dev (R-0015), owner directions (proprietary runtime, dedup, compact files).
+
+### Layers, in the order a token goes through them
+1. **Exact memory (core, R0).** Kneser-Ney 1–5 + ∞-gram on a suffix array + per-document and stream caches,
+   mixed by EM per bin (match length × back-off). Train = counting: 31.8M tokens in 4.7 min on 8 CPU cores.
+   Adding data = adding counts (no retraining; mergeable across machines: counts add).
+2. **Structured neighbours (HDC, R0), only where structure exists.** Keys bundled from role ⊗ value of a causal
+   parser state (code: tokenizer state, scope names). Passed M0 on code (+0.077 nats on test); no gain on prose.
+   Next domains to try: maths expressions, tables, Vietnamese syllable/tone roles (BACKLOG).
+3. **Learned smoothing (R2, planned, not built).** A small non-transformer model (≤ 50M params, ≤ 20% of train
+   compute) that predicts the mixture weights / a residual distribution from the exact layer's statistics
+   (match lengths, counts, cache hits). This is where generalisation beyond seen contexts must come from; counts
+   alone cannot generalise. Allowed only after R0–R1 options have been tried and measured (protocol 3.2).
+4. **Verification (code, maths).** Generated code runs in a sandbox; tests decide. Not built yet (M2).
+
+### Speed rules
+- Every train step is a count or a hash insert; no step depends on a gradient through the whole model.
+- The expensive part is neighbour search: GPU/TPU matrix product (knn_gpu.py: CUDA, JAX), CPU numba fallback.
+- Runtime in Rust later (proprietary), after M1/M2 decide which components stay.
+
+### Size rules (research/compact-files.md)
+- Never store what can be rebuilt (HDC keys, indexes: seed + version).
+- Count tables succinct (Elias-Fano keys, entropy-coded counts); ∞-gram text as an FM-index; MDL pruning with a
+  measured loss budget (≤ 0.5% bits/byte per domain). Measured today (C0): KN5 tables 1.39 GB raw for 31.8M tokens
+  vs 27.4 MB for the xz-compressed training text, so the count tables are the first target.
+
+### Honest limit
+Counting + neighbours memorise and interpolate; they do not reason. A path towards frontier-level ability needs a
+component that generalises (layer 3) and search with verification (layer 4). The gap to a transformer at equal
+time is measured in M1 and will decide how much weight layer 3 must carry.
