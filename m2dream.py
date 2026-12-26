@@ -135,4 +135,5 @@ def main():
     print(json.dumps(dict(tiles=len(lib), tasks=n_ok)))
 
 
-main()
+if __name__ == "__main__":
+    main()

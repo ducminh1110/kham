@@ -64,3 +64,7 @@ kennyledet/Algorithm-Implementations (MIT). zhiwehu/Python-programming-exercises
 Methods of solution classes that never use self are lifted into plain functions; LeetCode-style files may use
 math/collections/heapq/bisect/itertools/functools/string/re/operator without importing them (import added).
 Tiles: 12,085 (1.14 MB); 325 dropped for 13-gram overlap with HumanEval+/MBPP+ solutions.
+Added: more_itertools (MIT), toolz (BSD-3), boltons (BSD), funcy (BSD), pydash (MIT), inflection (MIT),
+humanize (MIT), python-dateutil (BSD-3), from PyPI. 12,327 tiles.
+Declined (owner asked 2026-12-26 for unlicensed books/tutorials "for testing only"): not used, because the protocol
+requires licensed data and the tile store is published in this public repo verbatim. Licensed tutorials are used instead.

@@ -459,3 +459,12 @@ wrong on hidden inputs. Kept on (coverage is a precondition for later gains); no
 ## R-0047 · 2026-12-26 · M2: assert forms + boundary preference only (--tile_checks 2) · R0
 Runs 51970773167 (HE), 51970781932 (MBPP): HE+ 10 (11.8%), MBPP+ 42 (23.0%): unchanged.
 Rule 8: R-0044, R-0045, R-0046, R-0047 did not beat the best (R-0042) → change design layer (D-012).
+
+## R-0048 · 2026-12-26 · M2 (D-012): tile store 12,085 (+4 MIT solution corpora, lifted methods) · R0
+Runs 51971910884 (HE), 51971921454 (MBPP), tile-first + spec + expand 3 + assert forms:
+HE+ 10 (11.8%; base 14 = 16.5%, +1), MBPP+ 42 (23.0%; base 60 = 32.8%, +4).
+More tiles fit the examples and pass the base tests (+5 base) but none passes the extra tests: the base→plus gap
+grows (MBPP 60 vs 42). Size alone now adds chance fits, not right answers. Next: sleep phase (merge tiles by
+behaviour, R-0049) so agreement between independent sources becomes a stronger signal than one chance fit.
+Utility libraries (more_itertools, toolz, boltons, funcy, pydash, inflection, humanize, dateutil; MIT/BSD) add
+only 242 tiles (most are methods, decorated or variadic): 12,327 tiles.
