@@ -21,3 +21,14 @@ Vietnamese/English (M1, M4)
 
 Infrastructure
 - Rust + SIMD core, mmap tile store (store already mmap on /mnt/data); parallel sleep; quantised count tables.
+
+## Owner direction 2026-12-26: proprietary runtime
+- KHẢM may become a proprietary system with its own runtime, optimised for train/inference speed and cost.
+- Plan: Rust core (SIMD hashing/counting, mmap'd suffix array and count tables, zero-copy load), Python bindings,
+  GPU only where it pays (HDC neighbour search as an fp16 matrix product, any small learned part), CPU elsewhere.
+- Start after M0/M1 decide which components stay, so no effort goes into parts about to be dropped.
+- Licence note (told to the owner): the code can be closed. Count tables and the ∞-gram store contain training
+  text verbatim, so distributing a trained model carries the data licences (Wikipedia CC BY-SA: attribution +
+  share-alike; FineWeb page text: publishers' copyright). Internal use is fine; for a distributed model, train on
+  data with clear rights.
+- Optional interoperability: export the KN core to ARPA format (runs in KenLM).
