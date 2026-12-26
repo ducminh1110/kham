@@ -83,3 +83,6 @@ Not used: x1xhlol/system-prompts-and-models-of-ai-tools, dontriskit/awesome-ai-s
 langgptai/awesome-system-prompts: leaked prompts of commercial products; the rights belong to those companies, not to
 the uploaders, so the uploaders' permission does not cover them (hard rule on commercial-model material).
 Kept: .py/.md/.ipynb/.txt (and .csv for prompts.chat); code → tiles, prose → programming English (L0).
+Rosetta Code (christopher/rosetta-code on Hugging Face, GFDL 1.2, Rosetta Code contributors): 1,139 Python
+solutions in /mnt/data/kham/corpus/rosetta_python (task name kept as attribution in each file). R-0060: 15 usable
+tiles; not in the published store.

@@ -572,3 +572,10 @@ K 4: HE+ 11/85, MBPP+ 43/183 (= R-0056); composed solutions 1 HE (1 passes) and 
 K 8: HE+ 11, MBPP+ 42 (−1); composed 3 HE (1 passes), 10 MBPP (1 passes).
 Prediction (MBPP +0..+4) held at its low end. Composition of the top word-matched tiles mostly yields chance fits on
 1–3 examples; the needed components are not among the retrieved tiles. Not adopted (no gain; slower).
+
+## R-0060 · 2026-12-26 · M2 coverage: Rosetta Code Python solutions (GFDL) as tiles · build only
+1,139 Python solutions (christopher/rosetta-code, GFDL 1.2) written as files with the task name as module docstring
+(KHAM_MODULE_DOC=1 lets that describe functions without docstrings). Build: only 15 new tiles after code dedup with
+the current store; nearly all Rosetta solutions are scripts that print (side effects, no parameters, or not
+self-contained). Not scored (too small to matter). Task-like *licensed* function collections with parameters and
+return values are scarce; the remaining coverage gap is not closed by harvesting.

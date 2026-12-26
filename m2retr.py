@@ -228,6 +228,9 @@ def main():
                 if any(tuple(tt[i:i + 13]) in bad for i in range(len(tt) - 12)):
                     st["benchmark_overlap"] += 1; continue
                 doc = (ast.get_docstring(fn) or "").split("\n\n")[0][:300]
+                if not doc and os.environ.get("KHAM_MODULE_DOC"):
+                    # task collections (e.g. Rosetta Code): the module docstring names the task the file solves
+                    doc = (ast.get_docstring(tree) or "").split("\n")[0][:200]
                 key = sorted(set(words(fn.name) + words(" ".join(x.arg for x in a.args)) + words(doc)))
                 need = len(a.args) - len(a.defaults)
                 tiles.append(dict(c=code, lo=need, hi=len(a.args), k=key,
