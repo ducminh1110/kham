@@ -260,3 +260,8 @@ Result: **dev HE 6/85 (7.1%), HE+ 6/85 (7.1%)**, same as the 4k prior on dev (R-
 per-task time budget. Unit tests pass on aarch64.
 Prediction refuted (no gain). The prior is not the bottleneck: most matches are wrong because 1–3 examples
 under-determine the function, and most tasks have no match at all in the current expression space.
+
+## R-0022 · 2026-12-26 · Infrastructure: parallel search on 4 ARM64 runners × 4 workers
+Same config as R-0021 (HE dev, prior_wide, budget 5 s), split over 4 GitHub ubuntu-24.04-arm jobs, 4 processes each
+(run 51928074532). Search wall time: max 25.5 s per shard vs 305 s single-threaded (≈ 12× faster); whole run incl.
+setup and scoring 3 min 26 s. Score identical: dev HE+ 6/85 (7.1%), as expected (each task keeps its full budget).
