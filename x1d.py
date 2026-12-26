@@ -348,7 +348,7 @@ for qs, h, dm, name in ((qS, hS, dS, "S"), (qF, hF, dF, "F")):
 knn_min = (time.time() - t0) / 60
 
 # recall of the sketch shortlist vs full brute force (distance of the 8th neighbour)
-rq = np.sort(np.random.default_rng(5).choice(qS, args.recall, replace=False))
+rq = np.sort(np.random.default_rng(5).choice(qS, max(args.recall, 1), replace=False))
 full8 = knn_full(rq, keys, valid, 8)
 tmp = np.zeros((len(rq), len(KS) * len(TAUS))); tmpd = np.zeros(len(rq), np.int64)
 knn(rq, keys, sk, valid, stream, KS, TAUS, tmp, tmpd)
