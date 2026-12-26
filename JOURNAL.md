@@ -175,3 +175,9 @@ First prep run stalled in the LSH bucket loop on Vietnamese Wikipedia: bot-made 
 thousands of members and the pairwise Python loop is quadratic. Fix: vectorised check against at most 256 earlier
 kept members per bucket. 60k vi wiki docs now take 23 s; 35% are flagged near-duplicate (sampled: template stubs
 "X là một loài thực vật có hoa trong họ ..."), 34% of characters. Removing them is the intended anti-bloat effect.
+
+## 2026-12-26 · M1 dev eval: memory
+First run OOM-killed at KN5 (numpy build, 5.6 GB RSS). KN2 rewritten with numba hash tables (tests pass, same loss).
+Second run: KN4 50 s, KN5 81 s, then KN6 pushed available RAM under 700 MB and the guard (memguard.sh) stopped it.
+The owner's other services hold ≈ 9.6 GB, leaving ≈ 5.5 GB. Decision: M1 dev uses KN4/KN5; longer contexts come from
+the ∞-gram. KN6 is noted as limited by this machine's RAM, not by the method.
