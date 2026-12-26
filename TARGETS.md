@@ -24,3 +24,13 @@ No external numbers are used: every baseline is trained and measured by us on th
   equal to the KHẢM train time and 60 minutes.
 Known weakness of the rule, stated in advance: KHẢM v0.3 contains the n-gram and ∞-gram as components, so beating them
 mostly measures what the online caches add. The informative number for M1 is the gap to the transformer.
+
+## M2 targets (read 2026-12-26)
+Sources: https://evalplus.github.io/leaderboard.html and its data file https://evalplus.github.io/results.json
+(HumanEval+ v0.1.10, MBPP+ v0.2.0 with 399 tasks per the page notes; greedy pass@1; no date field in the JSON).
+Open models ≈ 1B (HumanEval / HumanEval+ / MBPP / MBPP+):
+- DeepSeek-Coder-1.3B-base: 28.7 / 25.6 / 56.9 / 47.9  ← **primary M2 target (base, completion)**
+- DeepSeek-Coder-1.3B-instruct: 65.9 / 60.4 / 65.3 / 54.8 (stretch)
+- codegemma-2b: 26.8 / 20.7 / 55.6 / 46.6 · CodeGen-2B: 24.4 / 22.6 / 46.3 / 36.0 · StarCoderBase-1B: 14.6 / 12.2 / – / –
+These are self-reported by the leaderboard (cited, not measured by us). Per protocol 5.3 we run the target on our
+own harness when the machine allows (1.3B on CPU: to be measured once the harness exists).

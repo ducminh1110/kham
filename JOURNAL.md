@@ -192,3 +192,11 @@ x1d --device jax runs it. colab_retry.sh keeps trying v5e1/T4 every 15 min for 8
 Same scripts, no change: m1eval.py --split test --orders 4,5; m1_tfeval.py on tf5.pt and tf60.pt with --split test.
 Pass: KHAM v0.3 doc-only below the best n-gram/∞-gram in all four domains. Prediction: gains 0.05–0.6 bits/byte,
 code largest. Transformer gap reported as measured.
+
+## 2026-12-26 · M2 start: where we stand
+The M1 model is a next-token scorer trained on 2.1M tokens of Python stdlib (code part). Writing a function that
+passes hidden tests needs: (1) a generator (sampling from KHAM conditioned on the prompt), (2) a sandbox runner,
+(3) search with verification against the examples written in the prompt's docstring (part of the input, allowed),
+(4) far more licensed code data, decontaminated against HumanEval/MBPP at 13-grams.
+First step (measure before improving): build the EvalPlus harness + sandbox, run the plain KHAM sampler, get the
+honest starting pass@1. Prediction: 0–2% HumanEval+.
