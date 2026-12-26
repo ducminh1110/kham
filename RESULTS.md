@@ -332,3 +332,5 @@ Diagnostic oracle@30 (m2oracle.py, dev only, base inputs): HE dev 8 of 69 tasks 
 program; we pick 7. **Ranking has ~1 task of headroom on HE**: the bottleneck is that correct programs are almost
 never among the matches. By the refutation rule in research/verification-ranking.md, ranking work stops for HE;
 effort moves to reaching more correct programs (dream tasks, statement-level search). MBPP oracle pending.
+MBPP dev oracle@30 (base inputs): **41 of 170** tasks with matches contain a correct program; we pick ~25 (base).
+So MBPP has large ranking headroom (one example per prompt), HE has almost none. Ranking work continues for MBPP.
