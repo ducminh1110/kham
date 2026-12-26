@@ -223,3 +223,10 @@ The minGRU plan (16 runners × 50 min × 6 rounds ≈ 80 runner-hours) would mak
 compute, far over the R2 cap (≤ 20%). That is R3-scale compute, not R2. Correction: round 1 (already running) finishes
 and is measured as a probe; automatic chaining is stopped. The neural part continues only if round 1 shows it adds
 verified solutions on dev, and then sized so KHẢM stays the core (counted in RESULTS with compute shares).
+
+## 2026-12-26 · Pre-registered prediction for R-0051 (48k GitHub tiles + skills tiles, then sleep phase)
+Same settings as R-0050. Prediction: base tests +3 to +8 tasks per dataset, plus tests +0 to +3 (HE+ 12–15/85,
+MBPP+ 40–44/183). Reason: R-0048 showed that more tiles mostly add chance fits; the 400 repos are general software
+(web back ends, tools), less task-like than the algorithm corpora, so few new right answers. Risk: retrieval top-300
+from 4× more tiles can push the right tile out (score could drop). Refuted if plus rises by ≥ 5 on either dataset
+(more than predicted) or falls by ≥ 3.
