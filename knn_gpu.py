@@ -6,7 +6,10 @@ sketch-nearest memory indices per query; x1d's numba code then re-ranks them on 
 """
 import numpy as np
 import numba as nb
-import torch
+try:
+    import torch
+except ImportError:      # TPU runtime without torch: only shortlist_jax is used
+    torch = None
 
 
 def unpack_bits(sk):
@@ -44,6 +47,49 @@ def shortlist(qidx, sk, valid, device="cuda", SL=64, qb=2048, mb=262_144, log=No
         out[a:a + len(q)] = best_i.cpu().numpy()
         if log and (a // qb) % 20 == 0:
             log(a + len(q), len(qidx))
+    return out
+
+
+def shortlist_jax(qidx, sk, valid, SL=64, qb=2048, mb=65536, log=None):
+    """Same contract as shortlist(), on a TPU (or any JAX device). Sketch bits as bf16 {0,1}; the dot product is
+    accumulated in fp32, so distances are exact integers. Memory scanned in fixed chunks of mb (static shapes)."""
+    import jax, jax.numpy as jnp
+    from jax import lax
+    N = int(qidx.max()); Np = ((N + mb - 1) // mb) * mb
+    b = np.zeros((Np, 1024), np.uint8); b[:N] = unpack_bits(sk[:N])
+    inval = np.ones(Np, bool); inval[:N] = ~valid[:N]
+    bits = jnp.asarray(b, dtype=jnp.bfloat16); del b
+    nbv = jnp.sum(bits.astype(jnp.float32), 1)
+    invj = jnp.asarray(inval)
+
+    @jax.jit
+    def step(bits, nbv, invj, A, na, q, m0, best_d, best_i):
+        Bc = lax.dynamic_slice(bits, (m0, 0), (mb, 1024))
+        dot = jnp.dot(A, Bc.T, preferred_element_type=jnp.float32)
+        d = na[:, None] + lax.dynamic_slice(nbv, (m0,), (mb,))[None, :] - 2.0 * dot
+        idx = m0 + jnp.arange(mb)
+        mask = (idx[None, :] >= q[:, None]) | lax.dynamic_slice(invj, (m0,), (mb,))[None, :]
+        d = jnp.where(mask, 4096.0, d)
+        v, i = lax.top_k(-d, SL)
+        cd = jnp.concatenate([best_d, -v], 1); ci = jnp.concatenate([best_i, i + m0], 1)
+        v2, j = lax.top_k(-cd, SL)
+        return -v2, jnp.take_along_axis(ci, j, 1)
+
+    out = np.zeros((len(qidx), SL), np.int64)
+    for a in range(0, len(qidx), qb):
+        qq = qidx[a:a + qb]; n = len(qq)
+        qp = np.zeros(qb, np.int64); qp[:n] = qq                       # padding rows: q = 0 masks everything
+        A = np.zeros((qb, 1024), np.uint8); A[:n] = unpack_bits(sk[qq])
+        Aj = jnp.asarray(A, dtype=jnp.bfloat16); na = jnp.sum(Aj.astype(jnp.float32), 1)
+        qj = jnp.asarray(qp, dtype=jnp.int32)
+        bd = jnp.full((qb, SL), 1e4, jnp.float32); bi = jnp.full((qb, SL), -1, jnp.int32)
+        for m0 in range(0, int(qq.max()), mb):
+            bd, bi = step(bits, nbv, invj, Aj, na, qj, jnp.int32(m0), bd, bi)
+        bdn = np.asarray(bd); bin_ = np.asarray(bi).astype(np.int64)
+        bin_[bdn >= 4096] = -1
+        out[a:a + n] = bin_[:n]
+        if log and (a // qb) % 20 == 0:
+            log(a + n, len(qidx))
     return out
 
 
