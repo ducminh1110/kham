@@ -562,3 +562,13 @@ fits at all. Conclusion: tile choice is near its ceiling (+7 at most); the bottl
 is not a stored tile. Since adding stores of general code did not help (R-0048, R-0052), the needed functions are
 compositions (a tile plus glue: map, filter, sum, sort, a second tile). Next (D-015): tiles as primitives inside the
 enumerative search ("ghép mảnh": composing pieces), the original KHẢM idea.
+
+## R-0059 · 2026-12-26 · M2 (D-015): composing pieces in the search · R0
+First dispatch (b5ef40f) hung on 3 of 4 runs and was cancelled: tile code inside the search called input(), printed
+into inherited descriptors (garbage lines in the samples file) or swallowed the timer. Fix (73845a6): with --compose
+each task runs in its own process group with /dev/null stdio and a hard kill (3 × budget + 30 s); the timer exception
+is now a BaseException. Runs 52006800849/52006811197 (K 4), 52006821324/52006831200 (K 8), commit 73845a6; audits clean.
+K 4: HE+ 11/85, MBPP+ 43/183 (= R-0056); composed solutions 1 HE (1 passes) and 8 MBPP (1 passes).
+K 8: HE+ 11, MBPP+ 42 (−1); composed 3 HE (1 passes), 10 MBPP (1 passes).
+Prediction (MBPP +0..+4) held at its low end. Composition of the top word-matched tiles mostly yields chance fits on
+1–3 examples; the needed components are not among the retrieved tiles. Not adopted (no gain; slower).
