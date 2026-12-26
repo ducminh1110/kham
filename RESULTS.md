@@ -436,3 +436,13 @@ sinh_viên, giáo_viên). No licensed Vietnamese similarity set yet, so no numbe
 Runs 51968912920 (HE dev), 51968921064 (MBPP dev), tile-first + spec + expand 3: HE+ 10 (11.8%), MBPP+ 42 (23.0%).
 No change vs R-0042 (null result). The prior is dominated by the large packages (49k functions); the task corpora add
 too few docstring functions to move it. Kept prior_wide.json as default.
+
+## R-0045 · 2026-12-26 · M2: tile checks (constant-predicate drop + boundary-crash preference) · R0
+Diagnosis first (R-0044 MBPP artifact): 14 dev tasks pass the base tests and fail EvalPlus' extra tests. Causes seen:
+tiles that fit 1–3 examples by chance (bool outputs: anagram tile for "any common element"), crashes on boundary
+inputs ('' , [], negatives), order/semantics differences (list(set(...)), bool vs 0).
+Change (--tile_checks 1): drop tiles whose bool output is ≥95% constant on 24 mutated inputs; among agreeing groups
+prefer fewer crashes on generic boundary values (empty, 0, negative, single item).
+Runs 51969846370 (HE), 51969854093 (MBPP): HE+ 11/85 (12.9%, +1), MBPP+ 39/183 (21.3%, −3). Net −2: not adopted.
+Likely cause: real predicates (divisible by 11, is prime) are also nearly constant on random inputs, so the drop
+removes right tiles. Next: keep only the boundary preference (separate flag) — logged in BACKLOG.
