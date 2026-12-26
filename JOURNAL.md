@@ -211,3 +211,8 @@ get unlimited standard runner minutes). Repo: github.com/ducminh1110/kham (publi
 details before). This changes the earlier "proprietary runtime" direction: the code and records are now visible.
 Workflow .github/workflows/m2.yml (switched to ubuntu-24.04-arm on the owner's request: 4 vCPU, 16 GB): M2 search under bubblewrap (no network, writes only to out/), scored with
 EvalPlus, dev half by default. Priors shipped gzipped in assets/ (built from permissively licensed code, DATA.md).
+
+## 2026-12-26 · MBPP+ scoring OOM on the local machine
+Scoring m2_mbpp_dev_prior locally: one evaluated solution grew to ~2.4 GB, the kernel OOM killer killed it (and a
+user-session dbus-daemon); EvalPlus aborted with BrokenProcessPool, no score. The owner's services (gpu-host) stayed up.
+From now on M2 search + scoring run on the GitHub ARM64 runner (16 GB, isolated from this machine's services).
