@@ -120,3 +120,24 @@ Config: 2.44M train tokens, caps 300k/1.5M/150k tiles, 64×12-bit LSH, θ 2000; 
 Result: KN5 3.2121 → KN5 + HDC at back-off ≤ 2: 3.2114 (gain 0.0007); everywhere 3.2112 (gain 0.0009).
 On back-off positions (6.5% of tokens): 4.4895 → 4.4798. LSH hit rate T2/T3/T4 0.82/0.13/0.015. Wake 20.7 min.
 Conclusion: same picture as code (R-0007): a frozen HDC fallback adds nothing measurable over KN5 on Vietnamese.
+
+## R-0012 · 2026-12-26 · M0 attempt 3 · R0 · HDC keys from causal syntactic state (astfeat.py + x1d.py --key v1)
+Hypothesis: an HDC key bundling causal syntactic state (13 columns: statement kind, bracket stack with opener,
+enclosing blocks, last token classes, binding class of the last name, line position, indentation) with the last
+three tokens predicts better than any exact count model given the same information.
+Prediction (JOURNAL, before results): S adds 0.03–0.12 over base; H adds 0.00–0.03 over base+S.
+Config: train 2.08M + dev 0.32M tokens, D = 8192, 19 votes; neighbours = 1024-bit sketch scan over all memory
+(train + dev already read), top 64 re-ranked on full keys, k = 32, τ = 128 (chosen on the fit half).
+Causality: 3,000 random positions re-tokenized from the prefix, 0 mismatches (after fixing 2 leaks the test found).
+Shortlist vs full brute force: same nearest distance in 98–99% of 300 queries (mean 398.6 vs 398.4 bits).
+Results (nats/token, 2-fold; F→S = fitted on F, scored on S):
+| | base | base+S | base+H | base+S+H | H over base+S |
+|---|---|---|---|---|---|
+| seed 1, F→S / S→F | 2.4903 / 3.0261 | 2.3772 / 2.9327 | 2.3828 / 2.9309 | 2.3391 / 2.8911 | 0.0381 / 0.0416 |
+| seed 2, F→S / S→F | same | same | 2.3825 / 2.9310 | 2.3388 / 2.8910 | 0.0384 / 0.0417 |
+Mean H over base+S: **0.0400 (seed 1), 0.0401 (seed 2)**. S over base 0.103, H over base 0.101, KN5 + H alone 0.66–0.76.
+Cost per seed: keys 6 s, neighbour search 30.5 min (8 cores), total 31.5 min; RAM 3.2 GB.
+Seed 3 was stopped: seeds differ by < 0.001, so a third seed would need +0.07 to lift the mean to 0.05 (protocol
+asks 3 seeds near a gate; the outcome here is not near enough to change). Disclosed deviation.
+Conclusion: **M0 not passed (0.040 < 0.05)**, but the first HDC result with a real effect. Prediction for S held;
+prediction for H refuted on the high side. Best dev loss: 2.494 → 2.339 (scored half), 3.031 → 2.891 (other half).

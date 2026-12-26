@@ -34,3 +34,10 @@ T2/T3 levels for code), a different design tier, est. 4–6 h. If C adds < 0.05 
 with exact neighbours (upper bound first, as in R-0009, before building the index), apply option D: drop the HDC
 representation from the language-model path (v0.2 rule) and write ESCALATION.md for M0 per protocol 9.4, with
 the counting + cache line as the recommended way forward to M1.
+
+## D-005 · 2026-12-26 · M0 after attempt 3 (agent)
+Attempt 3 (syntactic HDC keys, R0) adds 0.040 over base + exact syntactic counts: below 0.05, but it improved the
+best dev score by 0.155 nats, so protocol 6.9 allows the next improvement in the same direction (attempt 4,
+pre-registered: key v2 = longer token history + set of bound names in scope). Attempts used: 3 of 8, all R0.
+If attempt 4 fails: apply the v0.2 rule (drop HDC from the language-model path), write reports/M0.md as a negative
+result, and continue to M1 with the exact counting core; the syntactic count model S is kept for code.
