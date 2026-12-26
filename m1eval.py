@@ -122,6 +122,9 @@ for d in DOMS:
     pall = dyn_cache(st, lo, hi, base_full, False, 4, 22)[pos[d]]
     r["cache_s"] = round(time.time() - t0)
     r["KHAM_v0.3"] = bits(binned_mix(np.stack([p, pinf, pdoc, pall], 1) + EPS, bins, fold), d)
+    # without the whole-stream cache (that one adapts across documents, like dynamic evaluation); this is the
+    # number to compare with a transformer that reads each window on its own
+    r["KHAM_v0.3_doc_only"] = bits(binned_mix(np.stack([p, pinf, pdoc], 1) + EPS, bins, fold), d)
     r["KHAM_v0.3_static_part"] = r["KN+inf"]
     r["best_ngram_infgram"] = min(r[f"KN{kbest}"], r["KN+inf"])
     r["gain_vs_best_ngram"] = round(r["best_ngram_infgram"] - r["KHAM_v0.3"], 4)

@@ -169,3 +169,23 @@ stricter than the base+S gate used on dev; weights were not tuned on test; one c
 ≤ 0.0002 on dev). Weakness: one domain (Python stdlib), 2.1M train tokens; whether HDC helps on natural language is
 open (R-0011 Vietnamese exploratory: +0.0007, i.e. no).
 Conclusion: **M0 passed.** HDC stays, for code, as the fallback/neighbour component over syntactic + scope keys.
+
+## R-0015 · 2026-12-26 · M1 dev, counting core (KHAM v0.3) · R0
+Data: /mnt/data/kham/data/m1 (DATA.md): 31.8M train tokens (BPE 16k), after MinHash dedup (vi_wiki: 71,394 near-dup
+template stubs removed) and 13-gram decontamination against all eval sets (overlap after ≤ 1.2e-5).
+Config: KN4/KN5 (numba hash tables), ∞-gram (suffix array), per-document and whole-stream dynamic caches, EM mixture
+by bins (∞ match length × KN back-off), 2-fold by document. KN6 skipped: this machine's free RAM (≈5.5 GB).
+Train (build) time 284 s on 8 CPU cores; whole eval 6.5 min.
+Result, bits/byte on dev:
+| domain | best n-gram/∞-gram | KHAM v0.3 doc-only | KHAM v0.3 (+ stream cache) |
+|---|---|---|---|
+| vi_wiki | 1.103 | 1.022 | 0.804 |
+| en_wiki | 1.839 | 1.637 | 1.634 |
+| vi_news | 1.342 | 1.249 | 1.231 |
+| code    | 1.779 | 1.225 | 1.184 |
+Size (C0): KN5 tables 1.39 GB in RAM (102.9M entries), KN4 0.73 GB, ∞-gram text + suffix array 0.51 GB;
+training tokens 63.6 MB raw, 27.4 MB xz.
+Self-critique: the whole-stream cache adapts across dev documents (dynamic evaluation); most of the vi_wiki gain
+comes from it (Wikipedia template pages that survive dedup below Jaccard 0.8), so doc-only is the headline number
+for the transformer comparison. Mixture weights are fitted on the other fold of the same domain.
+Conclusion: below the best n-gram/∞-gram in all four domains (first M1 condition met on dev). Transformer gap: pending.
