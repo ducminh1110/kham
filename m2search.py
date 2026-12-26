@@ -26,7 +26,8 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
-ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: sketches mined from licensed code (assets/sketches.json.gz, D-008)")
+ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: mined sketches before the search (R-0025); 3: mined sketches after it, own budget")
+ap.add_argument("--mined_budget", type=float, default=0.5, help="sketch 3: extra budget share for mined templates")
 ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
 ap.add_argument("--shard", default="0/1", help="i/n: this job takes every n-th task starting at i")
 ap.add_argument("--prior", default="prior.json", help="file in $KHAM_M2 (default /mnt/data/kham/m2) made by m2prior.py")
@@ -183,9 +184,11 @@ def sketches(params, envs):
 
 
 MINED = []
-if args.sketch == 2:
+MINED_N = {}
+if args.sketch in (2, 3):
     import gzip
     MINED = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / "sketches.json.gz", "rt"))["lib"]
+    MINED_N = {x["t"]: x["n"] for x in MINED}
 
 
 def search(params, ex, budget, max_exprs, k=1):
@@ -196,7 +199,7 @@ def search(params, ex, budget, max_exprs, k=1):
     envs = [dict(zip(params, a)) for a, _ in ex]
     bank = {}            # outputs-repr tuple -> expression (shortest first)
     levels = []
-    t_end = time.time() + budget
+    deadline = [time.time() + budget]
 
     def ev(expr):
         outs = []
@@ -214,7 +217,7 @@ def search(params, ex, budget, max_exprs, k=1):
         return outs
 
     def add(expr, lvl):
-        if time.time() > t_end or len(bank) > max_exprs:
+        if time.time() > deadline[0] or len(bank) > max_exprs:
             raise TO()
         outs = ev(expr)
         if outs is None:
@@ -242,6 +245,8 @@ def search(params, ex, budget, max_exprs, k=1):
         if args.sketch:
             if args.sketch == 1:
                 pool = sketches(params, envs)
+            elif args.sketch == 2:
+                pool = []
             else:
                 import itertools
                 pool = []
@@ -293,7 +298,20 @@ def search(params, ex, budget, max_exprs, k=1):
                                 return r
             levels.append(Ln)
     except (TO, Done):
-        return matches
+        pass
+    if args.sketch == 3 and len(matches) < k:
+        # D-008 v2: mined templates get their own extra budget after the plain search, so they cannot displace it
+        import itertools
+        deadline[0] = time.time() + budget * args.mined_budget
+        try:
+            for x in MINED:
+                for perm in itertools.permutations(params, x["arity"]):
+                    e = x["t"]
+                    for i, p in enumerate(perm):
+                        e = e.replace(f"__H{i}__", p)
+                    add(e, [])
+        except (TO, Done):
+            pass
     return matches
 
 

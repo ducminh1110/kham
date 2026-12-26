@@ -286,3 +286,12 @@ benchmarks, so part of the gain may come from my familiarity with the benchmarks
 Solved by sketches on dev: HE/96 primes, HE/51 vowels, HE/62 derivative, HE/60 sum 1..n, HE/16, HE/58; MBPP/389
 (recurrence 2,1), MBPP/572, MBPP/226, MBPP/604, MBPP/743, MBPP/777. To remove this bias the sketch library must be
 learned from the licensed corpus, not written by hand (D-008).
+
+## R-0025 · 2026-12-26 · M2: sketches mined from licensed code (D-008) · R0
+Config: m2search --sketch 2 (860 mined templates, all parameter permutations, added to L0 before the depth search),
+rank prior, budget 5 s; runs 51929917539 (HE dev), 51929919444 (MBPP dev).
+Result: **dev HE+ 3/85 (3.5%)**, **dev MBPP+ 10/183 (5.5%)** (base 7.1%). Worse than the plain search (7.1 / 8.2)
+and the hand-written sketches (12.9 / 12.0). Prediction ("≥ plain search") refuted.
+Diagnosis (to be checked): the mined pool is evaluated first and uses much of the 5 s budget, so the depth-1/2
+expressions that solved tasks before are no longer reached; and more spurious matches enter the ranking (HE: same
+number of matches, 22, but 3 right instead of 6).
