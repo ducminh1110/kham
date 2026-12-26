@@ -1,0 +1,63 @@
+name: m2
+# KHẢM M2 program search on a GitHub-hosted Linux ARM64 runner (ubuntu-24.04-arm: 4 vCPU, 16 GB; public repo, no
+# minute limit). The search evaluates generated expressions, so it runs in bubblewrap: no network, read-only file
+# system except the output folder and the evalplus cache. Only the dev half is scored unless split=test is chosen
+# (test touches are logged by hand in TEST_LOG.md).
+on:
+  workflow_dispatch:
+    inputs:
+      dataset: {description: "humaneval or mbpp", default: "humaneval"}
+      split:   {description: "dev / test / all", default: "dev"}
+      rank:    {description: "short or prior", default: "prior"}
+      prior:   {description: "prior.json or prior_wide.json", default: "prior_wide.json"}
+      budget:  {description: "seconds per task", default: "5"}
+      runner:  {description: "runner label", default: "ubuntu-24.04-arm"}
+permissions:
+  contents: read
+jobs:
+  m2:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 300
+    env:
+      KHAM_M2: ${{ github.workspace }}/out
+      TAG: m2_${{ inputs.dataset }}_${{ inputs.split }}_${{ inputs.rank }}_${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install
+        run: |
+          sudo apt-get install -y -qq bubblewrap > /dev/null
+          # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor; bubblewrap needs them
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          pip install -q numpy numba tokenizers evalplus
+      - name: Hardware
+        run: |
+          uname -m; nproc; free -g | sed -n 2p; lscpu | grep -E "Model name|Vendor"; python -V
+      - name: Unit tests
+        run: |
+          python dedup.py
+          python test_m1lib.py
+      - name: Prepare priors and benchmark data (network allowed here, before the sandbox)
+        run: |
+          mkdir -p "$KHAM_M2" "$HOME/.cache/evalplus"
+          gunzip -c assets/prior.json.gz > "$KHAM_M2/prior.json"
+          gunzip -c assets/prior_wide.json.gz > "$KHAM_M2/prior_wide.json"
+          python -c "from evalplus.data import get_human_eval_plus, get_mbpp_plus; get_human_eval_plus(); get_mbpp_plus()"
+          printf 'import urllib.request\ntry:\n    urllib.request.urlopen("https://github.com", timeout=5); print("SANDBOX HAS NETWORK"); raise SystemExit(1)\nexcept OSError:\n    print("sandbox: no network (ok)")\n' > /tmp/netcheck.py
+          bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind /tmp/netcheck.py /tmp/netcheck.py \
+            --unshare-net --unshare-pid --die-with-parent python /tmp/netcheck.py
+      - name: Search and score (sandboxed)
+        run: |
+          SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
+          /usr/bin/time -v $SB python -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
+            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --tag "$TAG" \
+            > "$KHAM_M2/$TAG.log" 2>&1
+          grep -E "Elapsed|Maximum resident" "$KHAM_M2/$TAG.log"; grep '^{' "$KHAM_M2/$TAG.log" | tail -1
+          python m2pad.py "$KHAM_M2/$TAG.jsonl" ${{ inputs.dataset }}
+          $SB evalplus.evaluate --dataset ${{ inputs.dataset }} --samples "$KHAM_M2/$TAG.jsonl" > "$KHAM_M2/${TAG}_eval.txt" 2>&1 || true
+          tail -4 "$KHAM_M2/${TAG}_eval.txt"
+          python m2score.py "$KHAM_M2/${TAG}_eval_results.json" ${{ inputs.split }} | tee "$KHAM_M2/${TAG}_score.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ env.TAG }}", path: out/, retention-days: 30}
