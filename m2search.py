@@ -32,6 +32,8 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
+ap.add_argument("--tile_pick", default="agree", choices=["agree", "text"])
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
@@ -124,6 +126,25 @@ def parse_examples(prompt, name):
         if k not in seen:
             seen.add(k); uniq.append((a, o))
     return uniq
+
+
+def seq_examples(prompt, ex):
+    """Task text that lists a sequence ('the nth X number: 0, 1, 1, 3, 5, 11, ...') gives f(i) = seq[i] for a
+    one-integer function. The index offset (0 or 1) must agree with every given example; else nothing is added."""
+    if not ex or any(len(a) != 1 or type(a[0]) is not int or type(o) is not int for a, o in ex):
+        return []
+    text = "\n".join(l for l in prompt.split("\n") if "assert" not in l and ">>>" not in l)
+    out = []
+    for m in re.finditer(r"(-?\d+(?:\s*,\s*-?\d+){4,})", text):
+        seq = [int(x) for x in re.split(r"\s*,\s*", m.group(1))]
+        for off in (0, 1):
+            if all(0 <= a[0] - off < len(seq) and seq[a[0] - off] == o for a, o in ex):
+                have = {a[0] for a, _ in ex}
+                out += [((i + off,), v) for i, v in enumerate(seq) if i + off not in have]
+                break
+        if out:
+            break
+    return out[:12]
 
 
 def nl_examples(prompt, params):
@@ -851,6 +872,9 @@ def tiles_in_child(prompt, params, ex, max_fit=8):
     groups = {}
     for f in robust:
         groups.setdefault(f[3], []).append(f)
+    if args.tile_pick == "text":
+        # task understanding first: the fitting robust tile whose words match the task best (retrieval order)
+        return cands[min(f[0] for f in robust)]
     if args.tile_checks:
         best = max(groups.values(), key=lambda g: (len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g),
                                                        -min(f[5] for f in g), -g[0][0]))
@@ -882,6 +906,8 @@ def solve(item):
         params = [f"a{i}" for i in range(len(ex[0][0]))] if ex else []
     if not ex and args.assert_forms and args.dataset == "humaneval":
         ex = nl_examples(prompt, params)
+    if args.seq_ex and args.dataset != "dream":
+        ex = ex + seq_examples(prompt, ex)
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []

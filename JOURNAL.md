@@ -235,3 +235,11 @@ from 4× more tiles can push the right tile out (score could drop). Refuted if p
 A jump from 14% to 61% HE+ was treated as a bug first (protocol 6.8). Source audit showed a skills collection that
 ships another system's HumanEval answers. Lesson: broad crawling makes leakage likely; decontaminate by provenance
 (paths, ids, entry-point names), not only by n-gram overlap with canonical solutions, and audit sources of every pass.
+
+## 2026-12-26 · D-014 start: task understanding, pre-registered (R-0053)
+Failure audit of R-0052 MBPP: 20 base-only passes, 18 from tiles: right shape, wrong meaning (Fibonacci tile for
+"jacobsthal" though the text lists the sequence; XOR tile for "appears only once"; all() tile for "any value").
+Two generic changes: (a) seq_ex: a sequence listed in the text becomes extra examples when its index offset agrees
+with the given asserts; (b) tile_pick text: among fitting robust tiles take the best word match to the task instead of
+the most-agreed behaviour. Prediction vs R-0050 (12/40): (a) +0..+2 MBPP, 0 HE; (b) −2..+3 each. Refuted if (b)
+moves either set by ≥ 4.
