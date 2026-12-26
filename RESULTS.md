@@ -225,3 +225,18 @@ Result: **HumanEval pass@1 0.0%, HumanEval+ 0.0%** (164 tasks). No sample passed
 Generation 51 min (≈ 3.7 s per sample).
 Prediction 0–2%: held. Samples echo the docstring; the counting core reproduces text, it does not compose code.
 Conclusion: starting point for M2 is zero. Next: D-006 options A+B.
+
+## R-0019 · 2026-12-26 · M2 option B: example-guided program search, HumanEval+ · R0
+Hypothesis: bottom-up enumeration over a small expression library, verified on the prompt's own examples, solves
+some HumanEval tasks without any training. Prediction (JOURNAL, D-006): 1–5% HE+.
+Config: m2search.py, examples parsed from the prompt (128/164 tasks), 5 s budget per task, ≤ 300k expressions,
+observational equivalence, shortest match first; whole search in bubblewrap (no network, read-only, 2 GB RLIMIT_AS
+after a first run hit the OOM killer: an expression built a multi-GB string). No training data used.
+Result (official EvalPlus, sandboxed): **HumanEval 6.7%, HumanEval+ 6.1%** (11 / 10 of 164). Search 7.2 min total.
+Found expressions matched the examples in 47 tasks; 37 of those were wrong on hidden tests (overfitting to 1–3
+examples: e.g. HumanEval/0 → 'len([...]) % 2 == 0').
+Prediction refuted high (6.1 vs 1–5).
+Self-critique: no contamination path (no data); the library was written by hand from general Python knowledge,
+not from benchmark solutions. Weakness: few examples per task → most matches are wrong.
+Next: rank matching candidates by plausibility (KHAM LM likelihood of the code given the docstring, MDL) instead of
+shortest-first, and widen the library; MBPP+ run in progress.

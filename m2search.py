@@ -1,0 +1,232 @@
+"""M2 option B (D-006): example-guided program search (R0, no learned weights).
+
+For each task: parse input/output examples written in the prompt (doctest lines, 'f(x) ➞ y', 'f(x) == y',
+'assert f(x) == y'); enumerate typed expressions bottom-up over the parameters, constants and a small library
+(len, sum, sorted, min, max, abs, str/int, string methods, arithmetic, comparisons, comprehensions with a filter);
+merge expressions that give the same outputs on the examples (observational equivalence); stop at the first
+expression whose outputs equal every expected output; prefer the shortest (MDL). The answer is 'return EXPR'.
+Tasks without parseable examples get no attempt ('pass').
+
+The whole search runs inside a bubblewrap sandbox (no network, read-only FS) because it evaluates expressions.
+  bwrap ... python kham/m2search.py --dataset humaneval --tag m2_he_search
+"""
+import argparse, ast, json, re, resource, signal, sys, time
+# hard memory cap: a runaway expression ('s' * 10**9) raises MemoryError instead of reaching the OOM killer
+resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+from pathlib import Path
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--dataset", default="humaneval", choices=["humaneval", "mbpp"])
+ap.add_argument("--tag", required=True)
+ap.add_argument("--budget", type=float, default=20.0, help="seconds per task")
+ap.add_argument("--max_exprs", type=int, default=300_000)
+args = ap.parse_args()
+OUT = Path("/mnt/data/kham/m2")
+
+SEP = re.compile(r"\s*(?:➞|==|->|=>|⇒|→|should return|returns|=)\s*")
+
+
+def call_span(s, name):
+    """(args_text, end) for the first 'name(' ... ')' with balanced brackets, or None."""
+    i = s.find(name + "(")
+    if i < 0:
+        return None
+    j = i + len(name); depth = 0
+    for k in range(j, len(s)):
+        c = s[k]
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                return s[j + 1:k], k + 1
+    return None
+
+
+def lit(t):
+    try:
+        return True, ast.literal_eval(t.strip().rstrip(".,;"))
+    except Exception:
+        return False, None
+
+
+def parse_examples(prompt, name):
+    ex = []
+    lines = prompt.split("\n")
+    for i, l in enumerate(lines):
+        s = l.strip().lstrip(">").strip()
+        if s.startswith("assert "):
+            s = s[7:]
+        cs = call_span(s, name)
+        if not cs:
+            continue
+        a_txt, end = cs
+        ok, a = lit("(" + a_txt + ",)") if a_txt.strip() else (True, ())
+        if not ok:
+            continue
+        rest = s[end:]
+        m = SEP.match(rest)
+        out_txt = rest[m.end():] if m and m.end() > 0 and rest[m.end():].strip() else None
+        if out_txt is None and l.strip().startswith(">>>") and i + 1 < len(lines):
+            out_txt = lines[i + 1].strip()
+        if not out_txt:
+            continue
+        ok, o = lit(out_txt)
+        if ok:
+            ex.append((tuple(a), o))
+    seen = set(); uniq = []
+    for a, o in ex:
+        k = repr((a, o))
+        if k not in seen:
+            seen.add(k); uniq.append((a, o))
+    return uniq
+
+
+class TO(Exception):
+    pass
+
+
+def _alarm(*_):
+    raise TO()
+
+
+signal.signal(signal.SIGALRM, _alarm)
+
+UN = [("len({})", None), ("sum({})", None), ("sorted({})", None), ("sorted({}, reverse=True)", None),
+      ("min({})", None), ("max({})", None), ("abs({})", None), ("str({})", None), ("int({})", None),
+      ("list(reversed({}))", None), ("{}[::-1]", None), ("{}.lower()", None), ("{}.upper()", None),
+      ("{}.split()", None), ("' '.join({})", None), ("''.join({})", None), ("set({})", None),
+      ("sorted(set({}))", None), ("len(set({}))", None), ("not {}", None), ("{} % 2 == 0", None),
+      ("{} % 2 == 1", None), ("{}[0]", None), ("{}[-1]", None), ("{}[1:]", None), ("{}[:-1]", None),
+      ("{}.strip()", None), ("{}.swapcase()", None), ("bin({})[2:]", None), ("{} ** 2", None),
+      ("list({})", None), ("float({})", None), ("round({})", None), ("any({})", None), ("all({})", None)]
+BIN = ["({} + {})", "({} - {})", "({} * {})", "({} // {})", "({} % {})", "({} == {})", "({} < {})", "({} > {})",
+       "({} <= {})", "({} >= {})", "({} in {})", "({} and {})", "({} or {})", "{}.count({})", "{}[{}]",
+       "{}[:{}]", "{}[{}:]", "max({}, {})", "min({}, {})", "({} / {})", "{}.split({})", "{}.join({})",
+       "{}.startswith({})", "{}.endswith({})", "({} != {})", "{}.index({})", "{}.find({})", "pow({}, {})"]
+ELEM_UN = ["x", "x * x", "-x", "abs(x)", "x + 1", "x - 1", "x * 2", "str(x)", "int(x)", "len(x)", "x.lower()",
+           "x.upper()", "x[::-1]", "ord(x)", "x % 2"]
+ELEM_PRED = ["x > 0", "x < 0", "x % 2 == 0", "x % 2 == 1", "x != 0", "x.isdigit()", "x.isalpha()", "x.isupper()",
+             "x.islower()", "x in 'aeiouAEIOU'", "len(x) % 2 == 0", "x >= 0", "x"]
+
+
+def search(params, ex, budget, max_exprs):
+    """Bottom-up enumeration with observational equivalence; returns the shortest matching expression or None."""
+    target = tuple(repr(o) for _, o in ex)
+    envs = [dict(zip(params, a)) for a, _ in ex]
+    bank = {}            # outputs-repr tuple -> expression (shortest first)
+    levels = []
+    t_end = time.time() + budget
+
+    def ev(expr):
+        outs = []
+        for env in envs:
+            signal.setitimer(signal.ITIMER_REAL, 0.05)
+            try:
+                v = eval(expr, {"__builtins__": __builtins__}, dict(env))
+            except TO:
+                return None
+            except (Exception, MemoryError):
+                return None
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+            outs.append(v)
+        return outs
+
+    def add(expr, lvl):
+        if time.time() > t_end or len(bank) > max_exprs:
+            raise TO()
+        outs = ev(expr)
+        if outs is None:
+            return None
+        try:
+            key = tuple(repr(o) for o in outs)
+        except Exception:
+            return None
+        if key == target:
+            return expr
+        if key not in bank and len(key[0]) < 2000:
+            bank[key] = expr; lvl.append(expr)
+        return None
+
+    try:
+        L0 = []
+        consts = ["0", "1", "2", "-1", "''", "' '", "[]", "True", "False", "10"]
+        for e in list(params) + consts:
+            r = add(e, L0)
+            if r:
+                return r
+        for p in params:          # comprehensions over each parameter
+            for f in ELEM_UN:
+                r = add(f"[{f} for x in {p}]", L0)
+                if r:
+                    return r
+                for g in ELEM_PRED:
+                    r = add(f"[{f} for x in {p} if {g}]", L0)
+                    if r:
+                        return r
+            for g in ELEM_PRED:
+                for agg in ("sum", "len", "any", "all", "max", "min"):
+                    r = add(f"{agg}([1 for x in {p} if {g}])" if agg == "len" else f"{agg}([x for x in {p} if {g}])", L0)
+                    if r:
+                        return r
+        levels.append(L0)
+        for depth in range(1, 3):
+            Ln = []
+            prev = [e for L in levels for e in L]
+            for e in levels[-1]:
+                for u, _ in UN:
+                    r = add(u.format(e), Ln)
+                    if r:
+                        return r
+            for a in prev:
+                for b in levels[-1]:
+                    for op in BIN:
+                        for x, y in ((a, b), (b, a)):
+                            r = add(op.format(x, y), Ln)
+                            if r:
+                                return r
+            levels.append(Ln)
+    except TO:
+        return None
+    return None
+
+
+from evalplus.data import get_human_eval_plus, get_mbpp_plus
+data = get_human_eval_plus() if args.dataset == "humaneval" else get_mbpp_plus()
+out = open(OUT / f"{args.tag}.jsonl", "w")
+st = dict(tasks=0, with_examples=0, found=0, seconds=0.0)
+for tid, t in data.items():
+    prompt, name = t["prompt"], t["entry_point"]
+    ex = parse_examples(prompt, name)
+    head = prompt.rstrip("\n")
+    sol = None
+    if args.dataset == "humaneval":
+        m = re.search(r"def\s+" + re.escape(name) + r"\s*\((.*?)\)\s*(->[^:]*)?:", prompt, re.S)
+        params = [p.split(":")[0].split("=")[0].strip() for p in m.group(1).split(",") if p.strip()] if m else []
+        params = [p for p in params if p and not p.startswith("*")]
+    else:
+        params = [f"a{i}" for i in range(len(ex[0][0]))] if ex else []
+    t0 = time.time()
+    if ex and params and all(len(a) == len(params) for a, _ in ex):
+        st["with_examples"] += 1
+        try:
+            expr = search(params, ex, args.budget, args.max_exprs)
+        except TO:                       # a timer that fired outside the guarded region
+            expr = None
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        if expr:
+            st["found"] += 1
+            sol = expr
+    st["seconds"] += time.time() - t0
+    if args.dataset == "humaneval":
+        body = f"\n    return {sol}\n" if sol else "\n    pass\n"
+        solution = head + body
+    else:
+        sig = ", ".join(params) if params else "*args"
+        solution = prompt + f"\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
+    out.write(json.dumps({"task_id": tid, "solution": solution}) + "\n"); out.flush()
+    st["tasks"] += 1
+    print(f"{tid}: examples {len(ex)} found {sol!r:.80}", flush=True)
+json.dump(st, open(OUT / f"{args.tag}_meta.json", "w"), indent=1)
+print(json.dumps(st))
