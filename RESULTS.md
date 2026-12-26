@@ -320,3 +320,15 @@ Config: 3,000 most frequent templates of 11,858 (m2mine --sub), after the plain 
 runs 51931972130 (HE dev), 51931973768 (MBPP dev).
 Result: **dev HE+ 7/85 (8.2%)** (= R-0027), **dev MBPP+ 18/183 (9.8%)** (base 13.1%), +1 vs R-0027.
 Best honest numbers so far (mined, no hand-written sketches): HE+ 8.2%, MBPP+ 9.8% (dev). Target 25.6 / 47.9.
+
+## R-0030 · 2026-12-26 · M2: function-tile fallback (D-010) · R0
+Config: as R-0029 (--sketch 4) plus --retr 300 (1,977 tiles). Run 51955804466 (MBPP dev); HE dev locally.
+Result: **MBPP+ dev 19/183 (10.4%)** (base 13.7%), +1 over R-0029. HE dev: no tile matched any task (local run).
+Prediction (+2–5) only partly met. The tile store is small because library code is rarely self-contained.
+
+## R-0031 · 2026-12-26 · M2: specification checks before ranking (D-011 step 1, --select spec) · R0
+Run 51955934748 (HE dev, with tiles): **7/85 (8.2%)**, unchanged.
+Diagnostic oracle@30 (m2oracle.py, dev only, base inputs): HE dev 8 of 69 tasks with matches contain a correct
+program; we pick 7. **Ranking has ~1 task of headroom on HE**: the bottleneck is that correct programs are almost
+never among the matches. By the refutation rule in research/verification-ranking.md, ranking work stops for HE;
+effort moves to reaching more correct programs (dream tasks, statement-level search). MBPP oracle pending.

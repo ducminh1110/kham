@@ -29,6 +29,7 @@ ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec"],
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
+ap.add_argument("--dump", action="store_true", help="also write every match per task (diagnostics: oracle@k)")
 ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: mined sketches before the search (R-0025); 3: mined sketches after it, own budget")
 ap.add_argument("--mined_budget", type=float, default=0.5, help="sketch 3: extra budget share for mined templates")
 ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
@@ -538,7 +539,7 @@ def solve(item):
         params = [f"a{i}" for i in range(len(ex[0][0]))] if ex else []
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
-        attempted = True
+        attempted = True; found = []
         try:
             found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k)
             expr = None
@@ -573,6 +574,9 @@ def solve(item):
     else:
         sig = ", ".join(params) if params else "*args"
         solution = prompt + f"\nimport math, collections, functools\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
+    if args.dump and attempted:
+        with open(OUT / f"{args.tag}_all.jsonl", "a") as g:
+            g.write(json.dumps({"task_id": tid, "params": params, "found": found if found else []}) + "\n")
     return tid, solution, len(ex), attempted, sol, secs
 
 
