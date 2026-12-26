@@ -339,3 +339,10 @@ So MBPP has large ranking headroom (one example per prompt), HE has almost none.
 Runs 51956912145 (HE dev), 51956913916 (MBPP dev); --sketch 4 --retr 300, rank prior.
 Result: HE+ dev 7/85 (8.2%, unchanged); **MBPP+ dev 21/183 (11.5%)** (base 14.8%), +2 over R-0030.
 **Best honest M2 so far: HE+ 8.2%, MBPP+ 11.5% (dev).**
+
+## R-0033 · 2026-12-26 · M2: specification checks on MBPP (D-011 step 1) · R0
+Run 51957030790: as R-0032 (stdlib tiles) plus --select spec.
+Result: **MBPP+ dev 26/183 (14.2%)** (base 34/183, 18.6%): +5 over R-0032. Prediction (+2–6) met.
+With one example per MBPP prompt, generic checks (all parameters used, no copied output literals, no crash /
+type change / constant output on mutated inputs) remove many wrong matches. oracle@30 = 41 leaves more room.
+**Best honest M2: HE+ 8.2%, MBPP+ 14.2% (dev).**
