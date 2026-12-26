@@ -446,3 +446,12 @@ prefer fewer crashes on generic boundary values (empty, 0, negative, single item
 Runs 51969846370 (HE), 51969854093 (MBPP): HE+ 11/85 (12.9%, +1), MBPP+ 39/183 (21.3%, −3). Net −2: not adopted.
 Likely cause: real predicates (divisible by 11, is prime) are also nearly constant on random inputs, so the drop
 removes right tiles. Next: keep only the boundary preference (separate flag) — logged in BACKLOG.
+
+## R-0046 · 2026-12-26 · M2 / task-text understanding: examples written in words (--assert_forms 1) · R0
+Diagnosis: 16/85 HE dev and 13/183 MBPP dev tasks gave no parsed example (forms: "For num = "AB" the output should
+be 1", "f(x) ==> y", "# => 'Yes'", "-> 19 - 5 - 6 = 8", Input:/Output: blocks, "assert f(x)", "assert not f(x)",
+"(f(x)) == y"). Generic parsers for these forms (no task ids, no benchmark-specific rules).
+Coverage: HE dev tasks with examples 69 → 81; MBPP 170 → 176.
+Runs 51970101043 (HE), 51970108546 (MBPP): HE+ 10 (11.8%), MBPP+ 42 (23.0%): unchanged. Found programs rose
+(HE 31 found) but the new tasks are harder (hex_key, sum_squares with rounding, file_name_check) and the matches are
+wrong on hidden inputs. Kept on (coverage is a precondition for later gains); not yet a score gain.
