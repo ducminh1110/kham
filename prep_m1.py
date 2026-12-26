@@ -13,11 +13,13 @@ Contamination (protocol 7.2): every train line containing a 13-gram (tokens) tha
 is removed. Tokenizer: byte-level BPE, 16,384, trained on train only. Text is encoded line by line.
 Outputs in /mnt/data/kham/data/m1/.
 """
-import hashlib, json, urllib.parse
+import hashlib, json, os, sys, urllib.parse
 from pathlib import Path
 import numpy as np
 import pyarrow.parquet as pq
 from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dedup import dedup
 
 R = Path("/mnt/data/kham/raw/m1"); OUT = Path("/mnt/data/kham/data/m1"); OUT.mkdir(parents=True, exist_ok=True)
 SRC_PY = Path("/usr/lib/python3.14")
@@ -61,21 +63,43 @@ def rows(name, cols):
         yield from bt.to_pylist()
 
 
+# ---- collect, then drop exact and near duplicates (dedup.py) before any split, so a near copy of an
+# evaluation document cannot sit in train; first occurrence wins ----
+raw = {d: [] for d in TRAIN_CAP}          # (id, text, forced bucket or None)
+n_vi = 0
 for row in rows("wiki_vi_2.parquet", ["id", "text"]):
-    add("vi_wiki", row["id"], row["text"])
+    raw["vi_wiki"].append((row["id"], row["text"], None)); n_vi += len(row["text"])
+    if n_vi > 1.3 * (TRAIN_CAP["vi_wiki"] + 2 * EVAL_CAP) * 20 / 18:
+        break
+n_en = 0
 for row in rows("wiki_en_2.parquet", ["id", "text"]):
-    add("en_wiki", row["id"], row["text"])
-    if used["en_wiki"]["train"] >= TRAIN_CAP["en_wiki"] and used["en_wiki"]["dev"] >= EVAL_CAP and used["en_wiki"]["test"] >= EVAL_CAP:
+    raw["en_wiki"].append((row["id"], row["text"], None)); n_en += len(row["text"])
+    if n_en > 1.3 * (TRAIN_CAP["en_wiki"] + 2 * EVAL_CAP) * 20 / 18:
         break
 for row in rows("fw2_vie_test.parquet", ["id", "url", "text"]):
     if is_news(row["url"]):
-        add("vi_news", row["id"], row["text"])
+        raw["vi_news"].append((row["id"], row["text"], None))
     else:
-        add("vi_web", row["id"], row["text"], "train")
+        raw["vi_web"].append((row["id"], row["text"], "train"))
 split_py = json.load(open("/mnt/data/kham/data/pystd/split.json"))["files"]
 for b in ("train", "dev", "test"):
     for f in split_py[b]:
-        add("code", f, (SRC_PY / f).read_text(errors="replace"), b)
+        raw["code"].append((f, (SRC_PY / f).read_text(errors="replace"), b))
+dedup_stats = {}
+for d, items in raw.items():
+    if d == "code":     # keep M0's file split: dedup only among train files
+        idx = [i for i, x in enumerate(items) if x[2] == "train"]
+        k, st = dedup([items[i][1] for i in idx])
+        drop = {idx[i] for i in np.nonzero(~k)[0]}
+    else:
+        k, st = dedup([x[1] for x in items], log=lambda i, n: print(f"  dedup {d} {i}/{n}", flush=True))
+        drop = set(np.nonzero(~k)[0].tolist())
+    dedup_stats[d] = st
+    print(d, "dedup", st, flush=True)
+    for i, (doc_id, text, b) in enumerate(items):
+        if i not in drop:
+            add(d, doc_id, text, b)
+del raw
 print({d: {b: (len(v), used[d][b]) for b, v in x.items()} for d, x in docs.items()}, flush=True)
 
 # ---- tokenizer on train only, balanced sample ----
@@ -140,7 +164,7 @@ def with_docs(toks, line_of, line_doc, keep_line=None):
     return out
 
 
-meta = {"eval": {}, "train": {}}
+meta = {"eval": {}, "train": {}, "dedup": dedup_stats}
 eval_h = []
 for d in docs:
     for b in ("dev", "test"):
