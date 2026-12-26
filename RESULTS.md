@@ -393,3 +393,8 @@ first fitting tile is not always the right one. Next: choose among all fitting t
 Runs 51963435001 (HE dev), 51963442192 (MBPP dev): HE+ 9/85 (10.6%; base 14 = 16.5%), **MBPP+ 39/183 (21.3%)**
 (base 29.5%). Small gains. The base-vs-plus gap (HE 14 vs 9, MBPP 54 vs 39) is now the main loss: chosen
 programs fit ordinary inputs but break on EvalPlus' edge inputs.
+
+## R-0040 · 2026-12-26 · M2: tile choice by agreement across independent corpora (≤ 8 fitting tiles) · R0
+Runs 51964114638 (HE dev), 51964121603 (MBPP dev): **HE+ 10/85 (11.8%)**, **MBPP+ 40/183 (21.9%)** (base 15.3% /
+30.1%). +1 on each vs R-0039. One configuration for both datasets (tile-first, spec, sketch 4).
+**Best honest M2: HE+ 11.8%, MBPP+ 21.9% (dev).**
