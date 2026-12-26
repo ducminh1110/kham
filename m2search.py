@@ -33,6 +33,7 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
 ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
 ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
@@ -129,6 +130,31 @@ def parse_examples(prompt, name):
         if k not in seen:
             seen.add(k); uniq.append((a, o))
     return uniq
+
+
+GEN = None
+
+
+def gen_tiles(tid, params):
+    """Generated completions (m2gru.py sample) for this task as tiles `_tile(params)` (docstring-free bodies)."""
+    global GEN
+    if GEN is None:
+        GEN = {}
+        for line in open(args.gen):
+            r = json.loads(line); GEN[r["task_id"]] = r["completions"]
+    out, seen = [], set()
+    for c in GEN.get(tid, []):
+        body = c.rstrip()
+        if not body.strip():
+            continue
+        code = f"def _tile({', '.join(params)}):\n" + body + "\n"
+        try:
+            ast.parse(code)
+        except (SyntaxError, ValueError):
+            continue
+        if code not in seen:
+            seen.add(code); out.append(code)
+    return out
 
 
 def factory(name, code):
@@ -869,12 +895,15 @@ def tile_robust(code, ex, n_inputs=24):
             edge_crash / max(edge_n, 1))
 
 
-def tiles_in_child(prompt, params, ex, max_fit=8):
+def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
     where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
     the examples (in word-score order), the first robust one (crash <= 50%, type change <= 25% on mutated
     inputs) is used; else the first fitting one."""
-    cands, srcs, nmerged = retrieve(prompt, len(params), abs(args.retr))
+    if given is not None:                # D-016: generated candidates; each sample is its own source (vote = count)
+        cands, srcs, nmerged = given, [f"gen{i}" for i in range(len(given))], [1] * len(given)
+    else:
+        cands, srcs, nmerged = retrieve(prompt, len(params), abs(args.retr))
     r, w = os.pipe(); pid = os.fork()
     if pid == 0:
         os.close(r); fits = []
@@ -1014,6 +1043,10 @@ def solve(item):
                 GLOBS.pop(n)
         if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
+        if not sol and not tile and args.gen:
+            gt = gen_tiles(tid, params)
+            if gt:
+                tile = tiles_in_child(prompt, params, ex, max_fit=len(gt), given=gt)
     secs = time.time() - t0
     if tile:
         call = f"_tile({', '.join(params)})"

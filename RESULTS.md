@@ -594,3 +594,13 @@ fitting tile, **42 have a correct one; 42 solved** (tiles + enumeration). With t
 the ceiling was the same 42. Conclusion: neither retrieval nor choice limits M2; the store does not contain the
 needed functions, and larger licensed stores (R-0052, R-0060) do not add them. Tile retrieval + enumeration at R0
 caps near HE+ 12%, MBPP+ 24% on dev, far below M2 (25.6 / 47.9).
+
+## R-0063 · 2026-12-26 · D-016 step 1: generator data and training start · R2
+Data (m2gendata.py): 207,242 Python functions with a docstring from the licensed corpora + CPython stdlib
+(77,095 files; 1,779 benchmark files dropped by m2decon; 277 functions dropped for a 13-token overlap with any
+HumanEval+/MBPP+ prompt or canonical solution; 16,288 duplicates), 139 MB, BPE 8,192 → 41.2M tokens.
+Model (m2gru.py): minGRU LM, no attention, d 512, 8 layers, 30.4M parameters (R2 cap 50M); parallel log-space scan
+for training, exact step form for sampling (max difference 1.5e-5 on a check). Training on one free Colab T4,
+150 min, batch 32 × 512, AdamW 1.5e-3 cosine: step 1000 (8 min) val 4.23 nats/token, ~34k tokens/s.
+Use in M2 (--gen): only when tiles and enumeration find nothing; samples are run in the sandbox on the task
+examples and voted by behaviour like tiles.
