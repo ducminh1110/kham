@@ -511,3 +511,18 @@ near-miss tiles crowd the right ones out of the top 300 and add chance fits. sem
 Conclusion: tile count is not the bottleneck (with R-0048 this is the second "more tiles" try without gain).
 Default store goes back to the R-0050 store; the big clean store is kept on disk (funcs_big_clean.json.gz).
 Next layer: task understanding (D-014).
+
+## R-0053 · 2026-12-26 · M2 (D-014): sequence examples from text, text-first tile choice · R0
+Runs 51987620197/51987629905 (seq_ex), 51987640546/51987652158 (tile_pick text), 51987663785/51987675461 (both),
+commit 2d78633 (checked). Audits: no answer files (flags: stdlib, a bubble sort, a utility notebook).
+| config | HE+ dev | MBPP+ dev |
+|---|---|---|
+| R-0050 reference | 12/85 | 40/183 |
+| seq_ex | 11 | 40 |
+| tile_pick text | 9 | 42 |
+| both | 9 | 42 |
+seq_ex: HE cannot be affected by it (no HE task lists a sequence with int examples), yet HE moved by −1: run-to-run
+noise of the wall-clock budget on shared runners is at least ±1–2 tasks. tile_pick text: −3 HE, +2 MBPP, inside or
+near that noise. Prediction (a) 0..+2 MBPP held trivially; (b) not refuted (no move ≥ 4). Neither adopted.
+Finding: differences of ≤ 2 tasks between single runs are not evidence. Next: make the search deterministic
+(count-based budget instead of wall-clock) so that small effects can be measured.
