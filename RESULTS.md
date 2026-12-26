@@ -272,3 +272,17 @@ only example), run 51927267915. Prediction (D-006): 3–10%.
 Result: **dev MBPP 19/183 (10.4%), MBPP+ 15/183 (8.2%)**. 109 of 170 tasks with an example got a matching
 expression; most fail the hidden tests (one example under-determines the function). Search 9 min, one process.
 Target 47.9% MBPP+ (DeepSeek-Coder-1.3B-base): far.
+
+## R-0024 · 2026-12-26 · M2: sketch search (D-007 option E), HE+ and MBPP+ dev halves · R0
+Hypothesis: a richer program space raises the share of tasks with a correct candidate. Prediction: dev HE+ 7.1 → 9–13%,
+MBPP+ 8.2 → 10–14%.
+Config: m2search --sketch 1 --rank prior --prior prior_wide.json, budget 5 s; 8 ARM64 runners × 4 workers per
+dataset (runs 51928918549 HE, 51928920178 MBPP); search wall ≤ 25 s per shard.
+Result: **dev HE+ 11/85 (12.9%)** (base 12.9%), **dev MBPP+ 22/183 (12.0%)** (base 14.8%). Best so far on dev.
+Prediction held on both.
+Self-critique (rule 7.3): the sketches were written by hand from general Python idioms. Some of them (pairwise
+"close elements", vowel removal, primes below n, Lucas-type recurrence) are classic exercises that also appear in these
+benchmarks, so part of the gain may come from my familiarity with the benchmarks rather than from the method.
+Solved by sketches on dev: HE/96 primes, HE/51 vowels, HE/62 derivative, HE/60 sum 1..n, HE/16, HE/58; MBPP/389
+(recurrence 2,1), MBPP/572, MBPP/226, MBPP/604, MBPP/743, MBPP/777. To remove this bias the sketch library must be
+learned from the licensed corpus, not written by hand (D-008).

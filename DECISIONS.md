@@ -65,3 +65,11 @@ mostly wrong on hidden tests (HE dev 22 found → 6 right; MBPP dev 109 found �
 | F. Extra checks without hidden tests: type/shape agreement with the signature and docstring, plus "metamorphic" sanity (e.g. sorted output stays sorted, length relations stated in the docstring) to reject wrong matches | R0 | low–medium for (2) | fewer wrong picks | 4 | no gain on dev | cheap, complements E |
 | A. Verified retrieval from licensed code (D-006) | R0 | low | — | 8 | — | kept in BACKLOG |
 Chosen: E then F. Parallel runners make each try ≈ 4 min.
+
+## D-008 · 2026-12-26 · Learn the sketch library from licensed code (KHẢM sleep phase), drop hand-written sketches
+R-0024 gained, but the hand-written sketches may carry benchmark familiarity (rule 7.3). The KHẢM way is to mine
+them: parse the 44k documented functions (DATA.md licences, 13-gram decontaminated), take return expressions and
+comprehensions, abstract names/constants into typed holes (anti-unification), keep templates that compress the corpus
+(MDL: count × size saved > template size), rank by frequency. The search then fills holes with parameters and
+small constants. Report hand-written vs mined sketches side by side; only the mined library counts for M2.
+R0. P(success) medium. Cost 4–6 h. Refuted if mined sketches score below the plain search (7.1 / 8.2).
