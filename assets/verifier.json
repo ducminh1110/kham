@@ -1,0 +1,31 @@
+{
+ "w": {
+  "bias": 0.14450020145195328,
+  "comprehension": -0.2386646688182918,
+  "conditional": 0.14925327417700132,
+  "constant": -1.1945268097014774,
+  "copies_output": 0.04373890797321812,
+  "crash": -0.1401095423147768,
+  "distinct_outs": 0.7352801421935942,
+  "family": 1.6416661885769668,
+  "len": -0.341357414782534,
+  "n_consts": -0.3621291212679954,
+  "n_found": -1.1085161678653006,
+  "nodes": -0.6976540157219574,
+  "prior": -0.08383837980816512,
+  "rank_pos": -0.46738488703065423,
+  "type_change": -0.0531426128286877,
+  "unused_frac": -0.6359367800500312,
+  "uses_all": 0.5486629728908989
+ },
+ "source": "dreamrun1",
+ "report": {
+  "train_tasks": 417,
+  "test_tasks": 105,
+  "test_oracle": 79,
+  "test_top1_prior": 62,
+  "test_top1_first": 64,
+  "test_top1_spec": 65,
+  "test_top1_learned": 69
+ }
+}

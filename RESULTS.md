@@ -346,3 +346,20 @@ Result: **MBPP+ dev 26/183 (14.2%)** (base 34/183, 18.6%): +5 over R-0032. Predi
 With one example per MBPP prompt, generic checks (all parameters used, no copied output literals, no crash /
 type change / constant output on mutated inputs) remove many wrong matches. oracle@30 = 41 leaves more room.
 **Best honest M2: HE+ 8.2%, MBPP+ 14.2% (dev).**
+
+## R-0034 · 2026-12-26 · D-009 probe: minGRU generator, one federated round · R2 (over the compute cap, probe only)
+Run 51951326767: 16 ARM runners × 50 min, 10.9M-param minGRU (d 384, 6 blocks), 85M tokens in total.
+Each worker alone: val loss 3.45–3.49 nats/token (vocab 8,192). **Averaged model: 6.37**: averaging independently
+trained copies after 1,365 steps destroyed the model (local SGD with too long a period). Next round cancelled.
+Conclusion: as configured the neural helper is refuted, and it was already over the R2 compute cap. Dropped;
+the method stays KHẢM-native (tiles, dream tasks, verification). Kept in BACKLOG only as a small single-runner
+helper if a later milestone needs it.
+
+## R-0035 · 2026-12-26 · Dream tasks and a ranker learned on them (D-011 steps 2 + 4)
+m2dream.py: 745 tasks from 2,495 tiles (run on generated inputs, deterministic, non-constant; 1 shown example,
+≥ 13 hidden checks). Search on them (budget 2 s, 4 workers, 343 s): 522 tasks with matches, 8,950 matches,
+2,563 correct by hidden checks; 370 tasks have a correct match.
+m2verifier.py: logistic regression on 17 generic features (tiny R2, < 10 s CPU), fitted on 417 dream tasks.
+Held-out 105 dream tasks, top-1 correct: prior 62, first match 64, spec rule 65, **learned 69** (oracle 79).
+Strongest weights: behaviour-family share +1.64, constant output −1.20, many matches −1.11, distinct outputs +0.74.
+Benchmark scoring with --select learned: pending.

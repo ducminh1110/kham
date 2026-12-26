@@ -355,7 +355,9 @@ def half(tid):
 import copy, random
 
 
-def mutate(v, rnd):
+def mutate(v, rnd, depth=0):
+    if depth > 4:
+        return v
     """A nearby input of the same type (no benchmark knowledge: generic perturbations)."""
     if isinstance(v, bool):
         return not v
@@ -372,7 +374,7 @@ def mutate(v, rnd):
         l = list(v)
         if l:
             ops = [l[::-1], l + [copy.deepcopy(l[-1])], l[1:], sorted(l, key=repr), l + l[:1],
-                   [mutate(x, rnd) for x in l]]
+                   [mutate(x, rnd, depth + 1) for x in l]]
         else:
             ops = [[0], [1, 2], ["a"]]
         out = rnd.choice(ops)
