@@ -24,7 +24,7 @@ ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
 ap.add_argument("--split", default="dev", choices=["dev", "test", "all"],
-                help="sha1(task_id) % 2: 0 = dev, 1 = test (confirmation only, see TEST_LOG.md)")
+                help="sha1(task_id) %% 2: 0 = dev, 1 = test (confirmation only, see TEST_LOG.md)")
 args = ap.parse_args()
 OUT = Path("/mnt/data/kham/m2")
 
