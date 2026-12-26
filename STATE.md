@@ -6,3 +6,4 @@
 - Machine limit: ≈ 5.5 GB free RAM (owner's other services); memguard.sh protects them.
 
 ## 2026-12-26 · M2 paused: ESCALATION.md (8 attempts used). Best honest dev: HE+ 8.2%, MBPP+ 9.8%. Waiting for the owner.
+## 2026-12-26 · ESCALATION resolved by the agent (owner delegated): D-009, option B (R2 learned generator + KHẢM verification).

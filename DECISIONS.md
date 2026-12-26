@@ -73,3 +73,15 @@ comprehensions, abstract names/constants into typed holes (anti-unification), ke
 (MDL: count × size saved > template size), rank by frequency. The search then fills holes with parameters and
 small constants. Report hand-written vs mined sketches side by side; only the mined library counts for M2.
 R0. P(success) medium. Cost 4–6 h. Refuted if mined sketches score below the plain search (7.1 / 8.2).
+
+## D-009 · 2026-12-26 · Resolution of ESCALATION (M2), decided by the agent at the owner's instruction
+The owner delegated the choice ("tự quyết từ A-Z"). Options from ESCALATION.md:
+- C (R3) is ruled out by compute, not by permission: no free GPU (Colab quota used up), CLOUD_BUDGET 0.
+- A (more R0 mining) has the lowest expected gain (< 5% chance; R-0021/R-0029 show diminishing returns).
+- D alone stops method work; the measured bottleneck (no understanding of the task text, R-0021) would block M3–M7 too.
+- **B (R2) is chosen**: it is the design's own branch E. A small learned non-transformer generator (minGRU-style linear
+  RNN, ≤ 50M params) trained on licensed code proposes whole function bodies from the prompt; KHẢM's sandboxed
+  verification and mined-sketch search stay as the filter and fallback. Compute: GitHub ARM64 runners (CPU), several
+  configurations in parallel (≤ 20 runners), each run ≤ 5.5 h with resumable checkpoints.
+M2 status meanwhile: **not reached** (best honest dev HE+ 8.2%, MBPP+ 9.8%); no milestone tag. Prediction for B:
+dev HE+ 8–15% after the first 5.5 h runs. Refuted if it does not beat 8.2 / 9.8 on dev.

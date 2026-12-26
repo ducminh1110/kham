@@ -1,4 +1,4 @@
-# ESCALATION · M2 · 2026-12-26
+# ESCALATION · M2 · 2026-12-26 (resolved: D-009, option B)
 
 Protocol 8 ("8 attempts per milestone") → section 9.1. Work on M2 is paused until the owner picks an option.
 
