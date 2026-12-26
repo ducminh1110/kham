@@ -34,3 +34,15 @@ Open models ≈ 1B (HumanEval / HumanEval+ / MBPP / MBPP+):
 - codegemma-2b: 26.8 / 20.7 / 55.6 / 46.6 · CodeGen-2B: 24.4 / 22.6 / 46.3 / 36.0 · StarCoderBase-1B: 14.6 / 12.2 / – / –
 These are self-reported by the leaderboard (cited, not measured by us). Per protocol 5.3 we run the target on our
 own harness when the machine allows (1.3B on CPU: to be measured once the harness exists).
+
+## Milestone ladder (owner's protocol, section 5, verbatim rows)
+| Mốc | Nội dung | Đo bằng | Điều kiện qua |
+| --- | --- | --- | --- |
+| M0 | HDC có giá trị không | X1b: bits/token trên code Python giữ lại | KN5 + HDC < KN5 ít nhất 0,05 nats, 3 seed |
+| M1 | Mô hình ngôn ngữ cơ bản Việt + Anh + code | bits-per-byte trên tập giữ lại: Wikipedia vi, Wikipedia en, tin tức vi, code Python | Thấp hơn n-gram/∞-gram tốt nhất; khoảng cách với transformer nhỏ cùng thời gian train được đo và báo cáo |
+| M2 | Viết hàm đúng | HumanEval+ và MBPP+ (EvalPlus), pass@1 | ≥ model open cỡ ~1B (tra số trong `TARGETS.md`) |
+| M3 | Giải toán | GSM8K, MATH-500. Khuyến khích giải bằng cách sinh chương trình rồi chạy | ≥ model open cỡ ~1B |
+| M4 | Hiểu Việt và Anh | VMLU (tiếng Việt), MMLU-Pro (tiếng Anh), bộ làm theo chỉ dẫn song ngữ tự xây, có người chấm mẫu | ≥ model open cỡ ~1B ở cả hai ngôn ngữ |
+| M5 | Lập trình thi đấu, không nhiễm dữ liệu | LiveCodeBench, chỉ bài ra sau ngày chốt dữ liệu train | ≥ model open cỡ ~7–8B |
+| M6 | Lập trình tác tử | SWE-bench Verified (tập con), Terminal-Bench | ≥ model open cỡ ~7–8B |
+| M7 | **Mục tiêu cuối** | Cùng harness: LiveCodeBench v6, SWE-bench Pro, Terminal-Bench 2.1, GSM8K/MATH-500/AIME, VMLU, MMLU-Pro | **≥ Qwen3.8-27B** trên bộ code và toán; không thua đáng kể ở Việt/Anh; vẫn trong ngân sách train ở mục 4 |
