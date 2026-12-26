@@ -216,3 +216,12 @@ bits/byte on test: best n-gram/∞-gram → KHAM v0.3 doc-only (→ + stream cac
 - code    1.856 → 1.246 (1.204); 3.424 / 2.372
 Prediction (gains 0.05–0.6 bpb, code largest): held (0.076–0.610, code largest). Build 253 s.
 Conclusion: **M1 passed.** Caveat as in R-0016: same CPU, same time; the transformer is compute-starved here.
+
+## R-0018 · 2026-12-26 · M2 baseline: counting sampler on HumanEval+ · R0
+Config: m2gen.py, KN5 over 2.37M stdlib code tokens (M1 BPE 16k) + document cache, token healing, temperature 0.8,
+top-p 0.95, 5 samples per task, sandboxed check against the prompt's doctest examples (found in 70/164 prompts).
+Scored with the official EvalPlus 0.3.1 harness inside bubblewrap (no network).
+Result: **HumanEval pass@1 0.0%, HumanEval+ 0.0%** (164 tasks). No sample passed the prompt's own examples.
+Generation 51 min (≈ 3.7 s per sample).
+Prediction 0–2%: held. Samples echo the docstring; the counting core reproduces text, it does not compose code.
+Conclusion: starting point for M2 is zero. Next: D-006 options A+B.
