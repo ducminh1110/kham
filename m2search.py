@@ -26,6 +26,7 @@ ap.add_argument("--max_exprs", type=int, default=300_000)
 ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
+ap.add_argument("--sketch", type=int, default=0, help="1: add program sketches (richer iterables, pair loops, math helpers, recurrences, conditionals)")
 ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
 ap.add_argument("--shard", default="0/1", help="i/n: this job takes every n-th task starting at i")
 ap.add_argument("--prior", default="prior.json", help="file in $KHAM_M2 (default /mnt/data/kham/m2) made by m2prior.py")
@@ -125,6 +126,62 @@ class Done(Exception):
     pass
 
 
+import math, collections, functools
+GLOBS = {"__builtins__": __builtins__, "math": math, "collections": collections, "functools": functools}
+
+
+def sketches(params, envs):
+    """Program sketches written as expressions (D-007, option E): loops over richer iterables, pair loops, digit and
+    math helpers, order-2 recurrences, membership tests with a second parameter. Generic Python idioms, not
+    benchmark-specific (rule 7.3)."""
+    out = []
+    ints = [p for p in params if all(isinstance(e[p], int) and not isinstance(e[p], bool) for e in envs)]
+    seqs = [p for p in params if all(isinstance(e[p], (list, tuple, str)) for e in envs)]
+    others = lambda p: [q for q in params if q != p]
+    for n in ints:
+        out += [f"sum(int(d) for d in str(abs({n})))", f"int(str({n})[::-1])", f"bin({n}).count('1')",
+                f"math.factorial({n})", f"math.isqrt({n})", f"({n} > 1 and all({n} % d for d in range(2, math.isqrt({n}) + 1)))",
+                f"[d for d in range(1, {n} + 1) if {n} % d == 0]", f"len(str(abs({n})))", f"str(abs({n}))",
+                f"[i for i in range(2, {n}) if all(i % d for d in range(2, math.isqrt(i) + 1))]"]
+        for a0, b0 in ((0, 1), (1, 1), (2, 1), (1, 2)):
+            out.append(f"functools.reduce(lambda s, _: (s[1], s[0] + s[1]), range({n}), ({a0}, {b0}))[0]")
+        for f in ("i", "i * i", "i ** 3", "2 * i - 1", "i * (i + 1) // 2", "2 ** i"):
+            out += [f"sum({f} for i in range(1, {n} + 1))", f"[{f} for i in range({n})]", f"[{f} for i in range(1, {n} + 1)]"]
+        for q in others(n):
+            out += [f"math.gcd({n}, {q})", f"{n} * {q} // math.gcd({n}, {q})", f"math.comb({n}, {q})",
+                    f"list(range({n}, {q} + 1))", f"sum(range({n}, {q} + 1))", f"[i for i in range({n}, {q} + 1) if i % 2 == 0]"]
+    for p in seqs:
+        its = {"pair": f"zip({p}, {p}[1:])", "enum": f"enumerate({p})"}
+        for f in ("b - a", "a - b", "abs(a - b)", "a + b", "a * b", "(a, b)"):
+            out.append(f"[{f} for a, b in {its['pair']}]")
+        for c in ("a <= b", "a < b", "a >= b", "a > b", "a == b", "a != b"):
+            out += [f"all({c} for a, b in {its['pair']})", f"any({c} for a, b in {its['pair']})",
+                    f"sum(1 for a, b in {its['pair']} if {c})"]
+        for f in ("x", "x * i", "i"):
+            for c in ("i % 2 == 0", "i % 2 == 1", "True"):
+                out += [f"[{f} for i, x in {its['enum']} if {c}]", f"sum({f} for i, x in {its['enum']} if {c})"]
+        out += [f"max(set({p}), key={p}.count)", f"[x for x in {p} if {p}.count(x) == 1]", f"[x for x in {p} if {p}.count(x) > 1]",
+                f"sorted(set({p}), key={p}.index)", f"dict(collections.Counter({p}))", f"len({p}) - len(set({p}))",
+                f"[{p}[i:] + {p}[:i] for i in range(len({p}))]", f"[{p}[:i] for i in range(1, len({p}) + 1)]",
+                f"[(a, b) for i, a in enumerate({p}) for b in {p}[i + 1:]]", f"{p} == {p}[::-1]",
+                f"sorted({p}, key=len)", f"sorted({p}, key=lambda x: (len(x), x))", f"max({p}, key=len)", f"min({p}, key=len)",
+                f"sum(1 for c in {p} if c in 'aeiouAEIOU')", f"''.join(c for c in {p} if c not in 'aeiouAEIOU')",
+                f"' '.join(w[::-1] for w in {p}.split())", f"' '.join(reversed({p}.split()))", f"{p}.split(',')",
+                f"[w for w in {p}.split() if len(w) % 2 == 0]", f"''.join(c.upper() if i % 2 == 0 else c.lower() for i, c in enumerate({p}))"]
+        for q in others(p):
+            for c in ("x > {q}", "x < {q}", "x == {q}", "x != {q}", "x % {q} == 0", "{q} in x", "x.startswith({q})"):
+                cc = c.format(q=q)
+                out += [f"[x for x in {p} if {cc}]", f"sum(1 for x in {p} if {cc})", f"any({cc} for x in {p})", f"all({cc} for x in {p})"]
+            out += [f"any(abs(a - b) < {q} for i, a in enumerate({p}) for b in {p}[i + 1:])",
+                    f"any(a + b == {q} for i, a in enumerate({p}) for b in {p}[i + 1:])", f"[x * {q} for x in {p}]",
+                    f"[x + {q} for x in {p}]", f"{p}.count({q})", f"{p}[{q}:] + {p}[:{q}]", f"{p}[-{q}:] + {p}[:-{q}]",
+                    f"sorted({p})[{q} - 1]", f"sorted({p}, reverse=True)[:{q}]", f"sorted({p})[:{q}]",
+                    f"[x for x in {p} if x not in {q}]", f"[x for x in {p} if x in {q}]", f"sorted(set({p}) & set({q}))",
+                    f"[a * b for a, b in zip({p}, {q})]", f"[a + b for a, b in zip({p}, {q})]", f"[a - b for a, b in zip({p}, {q})]",
+                    f"{p}.replace({q}, '')", f"{p}.find({q})"]
+    return out
+
+
 def search(params, ex, budget, max_exprs, k=1):
     """Bottom-up enumeration with observational equivalence; returns the list of matching expressions found
     (shortest first, at most k)."""
@@ -140,7 +197,7 @@ def search(params, ex, budget, max_exprs, k=1):
         for env in envs:
             signal.setitimer(signal.ITIMER_REAL, 0.05)
             try:
-                v = eval(expr, {"__builtins__": __builtins__}, dict(env))
+                v = eval(expr, GLOBS, dict(env))
             except TO:
                 return None
             except (Exception, MemoryError):
@@ -176,6 +233,17 @@ def search(params, ex, budget, max_exprs, k=1):
             r = add(e, L0)
             if r:
                 return r
+        if args.sketch:
+            for e in sketches(params, envs):
+                add(e, L0)
+            # conditionals: (A if C else B) over small pools of boolean and plain L0 expressions
+            bools = [e for e in L0 if all(isinstance(v, bool) for v in (ev(e) or [None]))][:12]
+            plain = L0[:14]
+            for c in bools:
+                for a in plain:
+                    for b in plain:
+                        if a != b:
+                            add(f"({a} if {c} else {b})", L0)
         for p in params:          # comprehensions over each parameter
             for f in ELEM_UN:
                 r = add(f"[{f} for x in {p}]", L0)
@@ -258,10 +326,11 @@ def solve(item):
         sol = expr or None
     secs = time.time() - t0
     if args.dataset == "humaneval":
-        solution = head + (f"\n    return {sol}\n" if sol else "\n    pass\n")
+        imp = "\n    import math, collections, functools" if sol else ""
+        solution = head + (f"{imp}\n    return {sol}\n" if sol else "\n    pass\n")
     else:
         sig = ", ".join(params) if params else "*args"
-        solution = prompt + f"\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
+        solution = prompt + f"\nimport math, collections, functools\ndef {name}({sig}):\n    return {sol if sol else 'None'}\n"
     return tid, solution, len(ex), attempted, sol, secs
 
 

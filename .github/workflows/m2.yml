@@ -12,12 +12,13 @@ on:
       rank:    {description: "short or prior", default: "prior"}
       prior:   {description: "prior.json or prior_wide.json", default: "prior_wide.json"}
       budget:  {description: "seconds per task", default: "5"}
-      shards:  {description: "parallel jobs (1-8)", default: "4"}
+      shards:  {description: "parallel jobs (1-18; keep all runs together under 20 runners)", default: "8"}
+      sketch:  {description: "1 = program sketches (D-007)", default: "1"}
       runner:  {description: "runner label", default: "ubuntu-24.04-arm"}
 permissions:
   contents: read
 env:
-  TAG: m2_${{ inputs.dataset }}_${{ inputs.split }}_${{ inputs.rank }}_${{ github.run_number }}
+  TAG: m2_${{ inputs.dataset }}_${{ inputs.split }}_${{ inputs.rank }}_sk${{ inputs.sketch }}_${{ github.run_number }}
 jobs:
   plan:
     runs-on: ubuntu-24.04-arm
@@ -64,7 +65,7 @@ jobs:
           set -o pipefail
           SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --bind $HOME/.cache/evalplus $HOME/.cache/evalplus --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
           $SB python -u -W ignore m2search.py --dataset ${{ inputs.dataset }} --split ${{ inputs.split }} \
-            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} \
+            --rank ${{ inputs.rank }} --prior ${{ inputs.prior }} --budget ${{ inputs.budget }} --sketch ${{ inputs.sketch }} \
             --workers 4 --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${TAG}_s${{ matrix.shard }}" \
             2>&1 | tee "$KHAM_M2/${TAG}_s${{ matrix.shard }}.log"
           rm -f "$KHAM_M2"/prior*.json
