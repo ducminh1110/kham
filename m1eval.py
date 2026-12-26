@@ -37,7 +37,12 @@ docid = {d: np.cumsum(ev[d] == 0)[pos[d]] for d in DOMS}
 nbytes = {d: tokbytes[ev[d][pos[d]]] for d in DOMS}
 for d in DOMS:   # sanity: bytes of scored tokens == UTF-8 bytes of the documents
     assert int(nbytes[d].sum()) == meta["eval"][f"{d}_{args.split}"]["bytes"], (d, int(nbytes[d].sum()))
-res = dict(args=vars(args), train_tokens=int(len(train)), domains={}, timing={})
+res = dict(args=vars(args), train_tokens=int(len(train)), domains={}, timing={}, size_bytes={})
+# C0 (research/compact-files.md): bytes per block, as held in RAM now; lzma size of the training tokens is the
+# floor-ish reference for a compressed ∞-gram text store
+import lzma
+res["size_bytes"]["train_tokens_uint16"] = int(len(train) * 2)
+res["size_bytes"]["train_tokens_xz"] = len(lzma.compress(train.astype(np.uint16).tobytes(), preset=6))
 
 # ---- KN for several orders ----
 pk = {}; back = {}
@@ -46,6 +51,8 @@ for k in orders:
     t0 = time.time()
     kn = KN2(train, k, V=V)
     res["timing"][f"kn{k}_build_s"] = round(time.time() - t0)
+    res["size_bytes"][f"kn{k}_tables"] = int(sum(a.nbytes for lv in kn.lv for a in lv.values() if hasattr(a, "nbytes")))
+    res["size_bytes"][f"kn{k}_entries"] = int(sum(len(lv["g"]) + len(lv["ctx"]) for lv in kn.lv))
     for d in DOMS:
         p, b = kn.prob(ev[d], pos[d])
         pk[(d, k)] = p; back[(d, k)] = b
@@ -56,6 +63,7 @@ for k in orders:
 t0 = time.time()
 ig = InfGram(train)
 res["timing"]["sa_build_s"] = round(time.time() - t0)
+res["size_bytes"]["infgram_text_plus_sa"] = int(ig.R.nbytes + ig.sa.nbytes)
 inf = {}
 for d in DOMS:
     n, tot, c = ig.query(ev[d], pos[d], max_n=64, scan_cap=200_000)
