@@ -1,0 +1,115 @@
+name: lm
+# D-009 (R2): train KHẢM's small minGRU code generator by federated averaging over GitHub ARM64 runners.
+# One run = one round: `workers` jobs each train the current model on their own data shard for `minutes`,
+# then `merge` averages the weights, reports validation loss and starts the next round (rounds_left - 1).
+# The corpus is rebuilt only in the first round (decontaminated, permissively licensed code; see DATA.md) and later
+# rounds reuse that artifact. All output is streamed to the Actions log.
+on:
+  workflow_dispatch:
+    inputs:
+      rounds_left: {description: "rounds to run including this one", default: "6"}
+      prev_run:    {description: "run id holding lm-ckpt to resume from ('' = new model)", default: ""}
+      data_run:    {description: "run id holding lm-data ('' = build here)", default: ""}
+      workers:     {description: "parallel trainers (keep total runners <= 20)", default: "16"}
+      minutes:     {description: "training minutes per worker per round", default: "50"}
+      d:           {description: "model width", default: "384"}
+      layers:      {description: "blocks", default: "6"}
+      ctx:         {description: "context", default: "256"}
+      batch:       {description: "batch", default: "16"}
+      lr:          {description: "peak learning rate", default: "0.002"}
+permissions:
+  contents: read
+  actions: write
+env:
+  KHAM_LM: ${{ github.workspace }}/lm
+jobs:
+  data:
+    if: inputs.data_run == ''
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install corpus packages and tools
+        run: |
+          pip install numpy tokenizers evalplus sympy pandas scipy networkx nltk mpmath pygments rich joblib pydantic \
+            markdown-it-py more-itertools toolz sortedcontainers attrs click jinja2 werkzeug flask requests urllib3 idna \
+            packaging python-dateutil pytz six
+      - name: Build corpus
+        run: python -u m2lm.py data --vocab 8192
+      - uses: actions/upload-artifact@v4
+        with: {name: lm-data, path: lm/, retention-days: 30}
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs: {idx: "${{ steps.p.outputs.idx }}"}
+    steps:
+      - id: p
+        run: echo "idx=$(python3 -c 'import json;print(json.dumps(list(range(int("${{ inputs.workers }}")))))')" >> "$GITHUB_OUTPUT"
+  train:
+    needs: [data, plan]
+    if: always() && needs.plan.result == 'success' && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: {w: "${{ fromJSON(needs.plan.outputs.idx) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install
+        run: pip install numpy tokenizers torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        with:
+          name: lm-data
+          path: lm
+          run-id: ${{ inputs.data_run != '' && inputs.data_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: inputs.prev_run != ''
+        with: {name: lm-ckpt, path: prev, run-id: "${{ inputs.prev_run }}", github-token: "${{ github.token }}"}
+      - name: Train (streamed)
+        run: |
+          INIT=""; [ -f prev/ckpt.pt ] && INIT="--init prev/ckpt.pt"
+          python -u m2lm.py train $INIT --d ${{ inputs.d }} --layers ${{ inputs.layers }} --ctx ${{ inputs.ctx }} \
+            --batch ${{ inputs.batch }} --lr ${{ inputs.lr }} --minutes ${{ inputs.minutes }} \
+            --shard ${{ matrix.w }}/${{ inputs.workers }} --seed ${{ github.run_number }} --out w${{ matrix.w }}.pt
+      - uses: actions/upload-artifact@v4
+        with: {name: "w${{ matrix.w }}", path: "lm/w${{ matrix.w }}.pt", retention-days: 3}
+  merge:
+    needs: train
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install
+        run: pip install numpy tokenizers torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - uses: actions/download-artifact@v4
+        with:
+          name: lm-data
+          path: lm
+          run-id: ${{ inputs.data_run != '' && inputs.data_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with: {pattern: "w*", path: workers, merge-multiple: true}
+      - name: Average weights, validation loss
+        run: |
+          ls workers
+          python -u m2lm.py merge --ctx ${{ inputs.ctx }} --inputs workers/*.pt --out ckpt.pt
+          cp lm/tok.json lm/meta.json . 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: {name: lm-ckpt, path: "lm/ckpt.pt", retention-days: 30}
+      - name: Next round
+        if: inputs.rounds_left != '1'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          DATA_RUN="${{ inputs.data_run }}"; [ -z "$DATA_RUN" ] && DATA_RUN="${{ github.run_id }}"
+          gh workflow run lm.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}" \
+            -f rounds_left=$(( ${{ inputs.rounds_left }} - 1 )) -f prev_run=${{ github.run_id }} -f data_run=$DATA_RUN \
+            -f workers=${{ inputs.workers }} -f minutes=${{ inputs.minutes }} -f d=${{ inputs.d }} -f layers=${{ inputs.layers }} \
+            -f ctx=${{ inputs.ctx }} -f batch=${{ inputs.batch }} -f lr=${{ inputs.lr }}
+          echo "next round dispatched"

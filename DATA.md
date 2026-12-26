@@ -30,3 +30,10 @@ dropped for a 13-token overlap with HumanEval+/MBPP+ reference solutions; 7,800 
 Comprehension library (m2mine.py --sub → assets/sketches_sub.json.gz): same corpus and decontamination; comprehensions,
 generator calls and returns anywhere in a function, free local names as holes; 87,743 expressions, 11,858 templates
 (≥ 2 occurrences); the search keeps the 3,000 most frequent that do not call a hole.
+
+## M2 learned generator corpus (m2lm.py data, built on the GitHub runner), 2026-12-26
+Functions (source segments) from the Python 3.13 stdlib (PSF-2.0) and these packages, licences from their metadata:
+sympy, pandas, scipy, networkx, numpy, mpmath, pygments, joblib, toolz, idna, click, jinja2, werkzeug, flask,
+python-dateutil (BSD); nltk, requests, sortedcontainers (Apache-2.0); setuptools, pip, rich, pydantic, markdown-it-py,
+more-itertools, attrs, urllib3, pytz, six (MIT); packaging (Apache-2.0 or BSD). Exact duplicates removed; any function
+with a 13-token overlap with a HumanEval+/MBPP+ reference solution dropped (local test build: 112 of 142k).
