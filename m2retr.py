@@ -101,6 +101,30 @@ def resolve(fn, imports, defs, depth=0):
     return out, True
 
 
+def source_of(f):
+    """Python source of a .py file, the ```py blocks of a .md file, or the code cells of a .ipynb notebook.
+    Blocks/cells that do not parse are skipped."""
+    if f.suffix == ".py":
+        return f.read_text(errors="replace")
+    if f.suffix == ".md":
+        blocks = re.findall(r"```(?:py|python)\n(.*?)```", f.read_text(errors="replace"), re.S)
+    else:
+        try:
+            nb = json.loads(f.read_text(errors="replace"))
+        except ValueError:
+            return ""
+        blocks = ["".join(c.get("source", "")) if isinstance(c.get("source"), list) else c.get("source", "")
+                  for c in nb.get("cells", []) if c.get("cell_type") == "code"]
+    good = []
+    for b in blocks:
+        b = "\n".join(l for l in b.split("\n") if not l.lstrip().startswith(("%", "!")))
+        try:
+            ast.parse(b); good.append(b)
+        except (SyntaxError, ValueError, RecursionError):
+            pass
+    return "\n\n".join(good)
+
+
 def main():
     from evalplus.data import get_human_eval_plus, get_mbpp_plus
     bad = set()
@@ -111,15 +135,18 @@ def main():
     roots = [Path(sysconfig.get_paths()["stdlib"])]
     site = Path(sysconfig.get_paths()["purelib"])
     roots += [site / p for p in PKGS if (site / p).exists()]
+    n_base = len(roots)
     # extra licensed corpora (directories), e.g. TheAlgorithms/Python (MIT); see DATA.md
     roots += [Path(p) for p in os.environ.get("KHAM_EXTRA_CORPUS", "").split(":") if p and Path(p).exists()]
     tiles, seen = [], set(); st = collections.Counter()
     for r in roots:
-        for f in sorted(r.rglob("*.py")):
+        extra = r not in roots[:n_base]
+        files = sorted(r.rglob("*.py")) + (sorted(r.rglob("*.md")) + sorted(r.rglob("*.ipynb")) if extra else [])
+        for f in files:
             if r == roots[0] and "site-packages" in str(f):
                 continue
             try:
-                src = f.read_text(errors="replace"); tree = ast.parse(src)
+                src = source_of(f); tree = ast.parse(src)
             except (SyntaxError, ValueError, RecursionError, OSError):
                 continue
             # module-level stdlib imports and top-level functions of this file can be carried into a tile

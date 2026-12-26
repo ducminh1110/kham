@@ -44,3 +44,9 @@ git clone --depth 1 https://github.com/TheAlgorithms/Python (commit 9059f70e, 1,
 KHAM_EXTRA_CORPUS); tiles run only in the sandbox. 13-token overlap with any HumanEval+/MBPP+ reference solution
 → tile dropped (59 dropped over all sources). Tiles now: 4,888 (497 KB), incl. 930 carrying stdlib imports or
 same-file helpers.
+
+## More task-like corpora for tiles, 2026-12-26 (git clone --depth 1 into /mnt/data/kham/corpus)
+keon/algorithms (MIT), OmkarPathak/pygorithm (MIT), norvig/pytudes (MIT; notebook code cells),
+trekhleb/learn-python (MIT), 30-seconds/30-seconds-of-python (CC BY 4.0; ```py blocks of the snippet .md files;
+attribution: 30-seconds-of-python contributors, https://github.com/30-seconds/30-seconds-of-python).
+Parsed only (ast); same 13-token decontamination (94 tiles dropped over all sources).
