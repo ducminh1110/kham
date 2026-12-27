@@ -712,3 +712,8 @@ Most word-triggered properties are wrong too often: "sorted" 0.79 (the word ofte
 0.20, "sum" 0.05–0.65. Kept properties trigger on 19/85 HE and 16/183 MBPP dev tasks but cannot separate the
 confusions seen in R-0072 (e.g. any vs adjacent duplicates). N2 parked until ≥ 3k exercises with asserts exist;
 then re-validate. m2invent.py now stores asserts for every kept exercise.
+
+## R-0078 · 2026-12-27 · agreement cap sweep at max_fit 24 (store di3), dev
+cap 1: HE+ 17, MBPP+ 60 · cap 2: 18 / 59 · cap 3 (R-0075): 19 / 59 · cap 6: 19 / 57.
+All within ±2 tasks: the choice rule is at a plateau on dev; further tuning on benchmark dev risks overfitting.
+Keep cap 3. Next: a non-benchmark validation set for choice, built from self-made exercises with saved asserts.
