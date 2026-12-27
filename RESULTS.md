@@ -847,3 +847,6 @@ Resume ck_s2 → ck_s3: 13 min, +98M tokens of permissively licensed GitHub Pyth
 (part A). Val (last shard tail, new set) 3.55 → 2.94; total tokens seen 197M. 60 samples × 268 dev prompts done in
 the session (~6 min). Junk rate is still high by eye. Prediction before scoring as --gen fallback on di7: HE+ 20–21,
 MBPP+ 61–62 (generator too young to solve new tasks).
+Result (runs 52117249100 HE, 52117250896 MBPP; --gen assets/gen_amd3.jsonl.gz, store di7): HE+ 20/85, MBPP+ 61/183,
+identical to di7 alone — no generated sample both fits the examples and adds a task. As predicted. Session 4 (part B,
+resume ck_s3) started right after; the generator keeps training between scoring runs.
