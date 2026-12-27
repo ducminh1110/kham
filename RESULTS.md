@@ -910,3 +910,9 @@ fitting tile. Kept as an option (off).
 ## R-0103 · 2026-12-27 · self-made validation on store di9
 400 selfval tasks, default flags: **solved 121/400** (di8: 116; di3: 93). The gap-targeted teacher tiles (gap1, from
 selftrain failures only) and new general tiles add 5 on the held-out self-made set.
+
+## R-0104 · 2026-12-27 · E1 (simple): search operators ordered and cut by the top-20 retrieved tiles, depth 3
+`--guide 12 --depth 3`, store di9, selfval 400: **solved 120** (baseline 121), 0 gains, 1 loss (self/112). Fits 242.
+Prediction (≥ +8 on uncovered tasks) failed: reordering a fixed operator list by tile tokens does not reach the
+long programs that are missing (median 66 AST nodes, research/reasoning-2026-12-27.md §1). The full HYSYNTH/Probe
+version is deferred; effort moves to plans (E5), which shorten programs instead of searching deeper.
