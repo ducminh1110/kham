@@ -823,3 +823,6 @@ Two HE dev tasks have a correct fitting tile that is not picked (R-0091); one (H
 meet "sorted" in the tile, the other "maximum" to meet "max". Word retrieval and the hybrid pick compare exact words.
 --stem 1 strips common suffixes and maps a few comparative words (maximum→max, largest→max, ...) on both sides.
 General, not benchmark-specific. Prediction: HE+ 20–22, MBPP+ 59–63 (store di6); adopt if neither drops.
+Result (runs 52101939492 HE, 52101941482 MBPP): HE+ 21/85 (+1), MBPP+ 57/183 (−4, base 72 vs 84). Mixed; by the
+pre-registered rule not adopted. Stemming merges words that the IDF weighting kept apart (e.g. "str" absorbs
+"string"/"strings", lowering IDF mass on specific words), which reshuffles MBPP picks. Self-made check pending.
