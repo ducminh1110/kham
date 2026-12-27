@@ -303,3 +303,8 @@ backoffs. Both stopped; one run restarted (invent5b, snippets from 2420, 4 worke
 Budget so far 0.43 of 5 points for ~3,000 exercises → room for ~30k more. Next store rebuild at +3,000 exercises.
 MI300X: next session waits until teacher exercises reach ~15k (a third of the generator's data), then sample first,
 resume from /mnt/data/kham/m2/gen/amd/ck_s2.pt.
+
+## 2026-12-27 · Teacher seeds widened
+The 3,000-seed pool (snippets.jsonl) was being cycled a second time. New pool snippets2.jsonl: 20,000 other licensed
+functions (funcs.txt, 120–1500 chars, not in the first pool). AMD run → corpus_invent7 (4 workers, ~30 verified/min),
+tokenrouter run → corpus_invent8 (second half of the pool). Next store rebuild at +4k exercises.
