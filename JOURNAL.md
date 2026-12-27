@@ -259,3 +259,10 @@ expressions; deeper levels add mostly chance fits).
 Samples: 64 per task, 66% parse. Prediction: HE+ 11 → 11–13, MBPP+ 43 → 43–46 (the generator is small and
 trained ~2 epochs; most samples are syntactically plausible but semantically wrong). Fail: any drop (the fallback
 only runs when tiles and enumeration found nothing, so a drop would mean a bug).
+
+## 2026-12-27 · R-0065 result and R-0066 pre-registration
+R-0065 (KHAM-R2 v1 samples as fallback): HE+ 11, MBPP+ 43, unchanged. Samples are mostly not valid bodies
+(HumanEval/72: 0/64 parse; the model continues the docstring). The generator is too weak to add solutions.
+R-0066: 919 distilled tiles (D-017, first ~2,300 tasks) merged into the R-0050 store (11,918 tiles). Prediction:
+HE+ 11 → 11–14, MBPP+ 43 → 44–50 (the distilled tasks are generic utility functions; MBPP is closer to them).
+Fail: no change on both; then tile retrieval of distilled tiles must be checked before distilling further.

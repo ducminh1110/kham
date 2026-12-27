@@ -5,7 +5,7 @@ Kept functions are written as .py files (docstring = task description, header = 
 m2retr.py then reads as an extra root (so m2decon and the 13-gram filter apply again).
 Key: TOKENROUTER_API_KEY from ~/.config/kham/tokenrouter.env (never in the repo or logs).
 python m2distill.py TASKS.jsonl OUTDIR --model M --base URL --n 2000 --workers 4"""
-import argparse, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request
+import argparse, ast, concurrent.futures as cf, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
 
 PROMPT = """Write one self-contained Python 3 function.
@@ -63,11 +63,36 @@ def one(a, k, task, out):
     if not sandbox_ok(code):
         return "failed", None
     body = "\n".join(l for l in code.split("\n") if not l.lstrip().startswith("assert ")).rstrip() + "\n"
-    h = hashlib.sha1(body.encode()).hexdigest()[:12]
-    doc = task["desc"].replace('"""', "'")
-    Path(out, f"{task['name']}_{h}.py").write_text(
-        f'"""{doc}"""\n# distilled (D-017) from {a.model}; verified by its own asserts in the sandbox\n\n' + body)
+    try:
+        text = as_tile_file(body, task["name"], task["desc"], a.model)
+    except (SyntaxError, ValueError):
+        return "format", None
+    h = hashlib.sha1(text.encode()).hexdigest()[:12]
+    Path(out, f"{task['name']}_{h}.py").write_text(text)
     return "kept", None
+
+
+def as_tile_file(body, name, desc, model):
+    """Module text the tile builder accepts: imports hoisted out of the function (builder rejects in-function
+    imports), the task description as the function's own docstring, provenance as a comment."""
+    tree = ast.parse(body)
+    fns = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
+    if not fns:
+        raise ValueError("no function")
+    fn = fns[0]; hoisted = []
+    for n in list(fn.body):
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            fn.body.remove(n); hoisted.append(n)
+    if fn.body and isinstance(fn.body[0], ast.Expr) and isinstance(getattr(fn.body[0], "value", None), ast.Constant) \
+            and isinstance(fn.body[0].value.value, str):
+        fn.body.pop(0)
+    fn.body.insert(0, ast.Expr(ast.Constant(desc)))
+    if len(fn.body) == 1:
+        fn.body.append(ast.Pass())
+    top = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))] + hoisted
+    rest = [n for n in tree.body if not isinstance(n, (ast.Import, ast.ImportFrom))]
+    mod = ast.Module(body=top + rest, type_ignores=[])
+    return f"# distilled (D-017) from {model}; verified by its own asserts in the sandbox\n" + ast.unparse(mod) + "\n"
 
 
 def main():
