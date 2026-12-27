@@ -48,6 +48,18 @@ function returns), "code" (complete function definition, standard library only, 
 "tests" (list of 3 assert statements calling the function with concrete inputs).
 Output only the 8 JSON lines, nothing else."""
 
+SNIPPET_PROMPT = """Here is a Python function from a licensed open-source project:
+```python
+{topic}
+```
+Inspired by the kind of data and logic in it (not by its exact purpose), invent 8 different small, self-contained
+Python exercises that a programmer might be asked to write; vary difficulty from easy to medium.
+For each exercise give a JSON object on its own line with keys:
+"name" (snake_case function name), "params" (list of 1-3 parameter names), "description" (one or two sentences, what the
+function returns), "code" (complete function definition, standard library only, no I/O, imports inside the function),
+"tests" (list of 3 assert statements calling the function with concrete inputs).
+Output only the 8 JSON lines, nothing else."""
+
 W = re.compile(r"[a-z]+")
 
 
@@ -69,7 +81,8 @@ def call(a, k, topic, v):
     a2 = argparse.Namespace(**vars(a))
     D.PROMPT_OVERRIDE = None
     body = json.dumps({"model": a.model, "temperature": 0.9, "max_tokens": 3500, "thinking": {"type": "disabled"},
-                       "messages": [{"role": "user", "content": PROMPT.format(topic=topic, v=v)}]}).encode()
+                       "messages": [{"role": "user", "content": (SNIPPET_PROMPT.format(topic=topic[9:]) if topic.startswith("SNIPPET::")
+                                                          else PROMPT.format(topic=topic, v=v))}]}).encode()
     import urllib.request
     for attempt in range(6):
         try:
@@ -104,7 +117,7 @@ def handle(a, k, topic, v, bench):
         if not D.sandbox_ok(code.rstrip() + "\n\n" + "\n".join(t for t in tests if t.strip().startswith("assert")) + "\n"):
             st["failed"] = st.get("failed", 0) + 1; continue
         try:
-            text = D.as_tile_file(code, name, desc, a.model).replace("; verified by", f"; invented ({topic}); verified by")
+            text = D.as_tile_file(code, name, desc, a.model).replace("; verified by", "; invented (" + ("snippet-seeded" if topic.startswith("SNIPPET::") else topic) + "); verified by")
         except Exception:
             st["format"] = st.get("format", 0) + 1; continue
         h = hashlib.sha1(text.encode()).hexdigest()[:12]
@@ -121,11 +134,15 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--model", default="deepseek/deepseek-v4.1-flash-1214-free")
     ap.add_argument("--base", default="https://api.tokenrouter.com/v1")
+    ap.add_argument("--snippets", default="", help="jsonl of licensed functions ({'code': ...}) used as seeds")
     ap.add_argument("--topics", default="", help="file with one topic per line (default: built-in list)")
     a = ap.parse_args(); k = D.key(); Path(a.out).mkdir(parents=True, exist_ok=True)
     global TOPICS
     if a.topics:
         TOPICS = [l.strip() for l in open(a.topics) if l.strip()]
+    if a.snippets:
+        # OSS-Instruct style (survey 2026-12-27): seed each call with one licensed function for diversity
+        TOPICS = ["SNIPPET::" + json.loads(l)["code"] for l in open(a.snippets)]
     bench = bench_index()
     jobs = list(itertools.islice(((t, v) for v in itertools.count(1) for t in TOPICS), a.start, a.start + a.calls))
     tot = {}; t0 = time.time()
