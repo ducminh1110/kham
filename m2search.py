@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
+ap.add_argument("--bool_rank", type=int, default=0, help="yes/no tasks: only tiles with word rank below this")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -968,6 +969,12 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
         return None
     if args.tile_checks == 1:
         fits = [f for f in fits if not f[4]]          # chance-fitting constant predicates are not evidence
+        if not fits:
+            return None
+    if args.bool_rank and ex and all(isinstance(o, bool) for _, o in ex):
+        # chance fits: a yes/no answer on 1-3 examples is matched by many unrelated tiles; on self-made data fits
+        # ranked >= 600 by words are right 6% of the time (R-0085), so only word-relevant tiles may answer
+        fits = [f for f in fits if f[0] < args.bool_rank]
         if not fits:
             return None
     robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25] or fits

@@ -758,3 +758,11 @@ types), so it can validate generic mechanisms but not tune weights.
 ## R-0084 · 2026-12-27 · store di5 (di3 + 5,837 tiles: invent3 + 986 snippet-seeded invent4), dev
 Runs 52082079965 (HE), 52082081615 (MBPP). HE+ 20/85 (base 25), MBPP+ 57/183 (base 79): identical to di4 (R-0081).
 The first ~1k snippet-seeded tiles change nothing; the plateau holds at HE+ 20, MBPP+ 57–59.
+
+## R-0085 · 2026-12-27 · analysis: why MBPP base passes fail plus (R-0084), and a yes/no relevance gate
+22 MBPP dev tasks pass base but fail plus. Reading them: most picks are unrelated in meaning and fit by chance on
+yes/no outputs (e.g. "word contains z" ← palindrome-of-words tile; "month has 31 days" ← power-of-5 tile; "month has
+30 days" ← triangular-number tile; "any value exists" ← stack-permutation tile). Self-made data (1,142 tasks, both sets)
+confirms: for yes/no tasks, fitting tiles at word rank < 50 are right 46%, 50–199 26%, 200–599 20%, ≥ 600 6%; for
+other outputs 58% / 51% / 47% / 27%. Gate added: --bool_rank R drops yes/no fits ranked ≥ R, so the expression
+search gets the task instead of a chance tile. Pre-registered: R 200 or 600 gives MBPP+ ≥ 58 with HE+ ≥ 19.
