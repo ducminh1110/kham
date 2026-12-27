@@ -946,3 +946,8 @@ precision ≥ 0.95: properties trigger on 21 selfval / 51 selftrain tasks with a
 ## R-0108 · 2026-12-27 · store di10 (di9 + 2,727 teacher tiles: invent7, invent8, gap1 continued), dev + selfval
 Runs 52143372559 (HE), 52143374433 (MBPP): **HE+ 21/85, MBPP+ 66/183 (new best; bar 88)**. MBPP gain Mbpp/256
 (solved on di8, lost on di9), no losses. Selfval 400: **122** (di9 121). Provenance unchanged in kind: teacher tiles.
+
+## R-0109 · 2026-12-27 · selftrain on di10
+742 selftrain tasks: **343 solved** (di8: 244). The gap-targeted tiles were seeded by selftrain failures, so most of
+this +99 is expected; the held-out selfval moved only 116 → 122. Gap targeting transfers weakly to unseen tasks.
+gap1 stopped at call 500 (3,525 kept); gap2 started on the 399 tasks still unsolved on di10 (3 variants each).
