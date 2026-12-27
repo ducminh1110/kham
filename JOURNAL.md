@@ -272,3 +272,9 @@ Store: R-0050 + 1,168 docstring-distilled + 4,035 invented-exercise tiles (16,20
 for 13-gram overlap with canonical benchmark solutions). Prediction: HE+ 11 → 12–16, MBPP+ 43 → 46–55.
 Audit must show the new passes come from corpus_invent files whose descriptions are not benchmark paraphrases
 (spot-check every passing invented tile by hand against the task text).
+
+## 2026-12-27 · R-0068 pre-registration (invented exercises, 17k tiles)
+Store funcs_di2: R-0050 + 1,168 docstring + 14,218 invented (135 topics) + 2,793 invented (30 rule-based topics) =
+29,178 tiles; builder dropped 501 teacher functions for 13-gram overlap with canonical solutions.
+Prediction: MBPP+ 55 → 56–66; HE+ 10 → 10–14. Risk: more near-duplicate tiles crowd the 600-candidate window
+(R-0052 showed a bigger store can score lower). Fail = MBPP+ below 55.
