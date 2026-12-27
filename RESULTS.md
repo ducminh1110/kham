@@ -942,3 +942,7 @@ Offline choice test (m2propchoice.py, bubblewrap, 24 mutated example inputs per 
 precision ≥ 0.95: properties trigger on 21 selfval / 51 selftrain tasks with a real choice, **0 picks changed**;
 ≥ 0.90: 85 selftrain tasks, 2 picks changed, net −1. The competing fits already share these coarse properties
 (both outputs are sorted, both are counts); P1 cannot separate them. Parked.
+
+## R-0108 · 2026-12-27 · store di10 (di9 + 2,727 teacher tiles: invent7, invent8, gap1 continued), dev + selfval
+Runs 52143372559 (HE), 52143374433 (MBPP): **HE+ 21/85, MBPP+ 66/183 (new best; bar 88)**. MBPP gain Mbpp/256
+(solved on di8, lost on di9), no losses. Selfval 400: **122** (di9 121). Provenance unchanged in kind: teacher tiles.
