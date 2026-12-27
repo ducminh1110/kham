@@ -1268,7 +1268,7 @@ def text_consts(prompt):
     """Integers written in the description (not in example lines), e.g. "divisible by 11" -> 11."""
     keep = [l for l in prompt.split("\n") if not re.search(r"assert|>>>|==|=>|->|\bExample|\bexample|\binput|\boutput", l)]
     out = []
-    for m in re.finditer(r"(?<![\w.])(\d{1,4})(?![\w.])", " ".join(keep)):
+    for m in re.finditer(r"(?<![\w.])(\d{1,4})(?!\w|\.\d)", " ".join(keep)):
         v = m.group(1)
         if v not in out and v not in ("0", "1", "2", "10"):
             out.append(v)
