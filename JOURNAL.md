@@ -266,3 +266,9 @@ R-0065 (KHAM-R2 v1 samples as fallback): HE+ 11, MBPP+ 43, unchanged. Samples ar
 R-0066: 919 distilled tiles (D-017, first ~2,300 tasks) merged into the R-0050 store (11,918 tiles). Prediction:
 HE+ 11 → 11–14, MBPP+ 43 → 44–50 (the distilled tasks are generic utility functions; MBPP is closer to them).
 Fail: no change on both; then tile retrieval of distilled tiles must be checked before distilling further.
+
+## 2026-12-27 · R-0067 pre-registration (invented exercises, interim)
+Store: R-0050 + 1,168 docstring-distilled + 4,035 invented-exercise tiles (16,202; builder dropped 140 functions
+for 13-gram overlap with canonical benchmark solutions). Prediction: HE+ 11 → 12–16, MBPP+ 43 → 46–55.
+Audit must show the new passes come from corpus_invent files whose descriptions are not benchmark paraphrases
+(spot-check every passing invented tile by hand against the task text).
