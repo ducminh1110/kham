@@ -670,3 +670,7 @@ One rule now gives the best of R-0070 and R-0071 on both datasets. Prediction (H
 New default: retr "-1200 --assert_forms 1 --evals 120000 --tile_pick hybrid --agree_files 1 --agree_cap 3
 --funcs funcs_di3.json.gz". M2 gap: HE+ 3 tasks (22/85), MBPP+ 30 tasks (88/183).
 Main loss now: base → plus (HE 23→19, MBPP 80→58): chosen tiles fit the shown example but fail hidden edge cases.
+
+## R-0073 · 2026-12-27 · tile window 2,400 (default rule of R-0072), dev
+Runs 52060976996 (HE), 52060979306 (MBPP). HE+ 19/85 (base 24), MBPP+ 58/183 (base 80): same as window 1,200.
+The window is saturated; next: oracle over fitting tiles to split the remaining loss into coverage vs choice.
