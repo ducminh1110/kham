@@ -863,3 +863,10 @@ Generator s4 as --gen fallback on di8 (runs 52121136635, 52121138503): HE+ 20, M
 Self-made validation, di8 (exclude_own): **116/400** vs 93 (di3 baseline, R-0086). Caveat: these 400 exercises come
 from the same teacher process as the new tiles, so near-duplicates under other names can inflate this check; it
 supports the direction but is not independent evidence. Session 5 (resume ck_s4, part A again) started.
+
+## R-0096 · 2026-12-27 · oracle on di8 + generator session 5, dev
+Oracle (`--oracle 40`, runs 52124082507/52124084416, checked locally in bwrap on base+plus inputs):
+HE tasks with a passing fitting tile **22** (di6: 22), MBPP **86** (di6: 83). Solved: HE 20, MBPP 65 → choice loses
+2 HE and 21 MBPP tasks. Ceiling with perfect choice is still below the MBPP bar (86 < 88), HE reaches it (22).
+Generator s5 (resume ck_s4 on part A, 12 min, val 2.78 → 2.60 at 360M tokens): as --gen fallback on di8 → HE+ 20,
+MBPP+ 65 (runs 52124779930/52124781741), no change. Session 6 (part B, resume ck_s5) running.
