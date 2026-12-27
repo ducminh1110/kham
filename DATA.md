@@ -86,3 +86,10 @@ Kept: .py/.md/.ipynb/.txt (and .csv for prompts.chat); code → tiles, prose →
 Rosetta Code (christopher/rosetta-code on Hugging Face, GFDL 1.2, Rosetta Code contributors): 1,139 Python
 solutions in /mnt/data/kham/corpus/rosetta_python (task name kept as attribution in each file). R-0060: 15 usable
 tiles; not in the published store.
+
+## Distillation teacher (D-017), 2026-12-27
+- deepseek/deepseek-v4.1-flash-1214 (open weights, MIT licence per its release; MIT places no restriction on using
+  outputs to train other models), reached through an OpenAI-compatible router chosen by the owner. Only task
+  descriptions from licensed docstrings are sent (m2distill_tasks.py: 32,556 tasks; any description with a 13-gram
+  or word-Jaccard ≥ 0.5 match to a HumanEval+/MBPP+ prompt sentence is dropped). Outputs are kept only if their own
+  asserts pass in the sandbox; kept files are re-filtered by m2decon/13-gram when tiles are built.
