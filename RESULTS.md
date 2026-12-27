@@ -875,3 +875,9 @@ MBPP+ 65 (runs 52124779930/52124781741), no change. Session 6 (part B, resume ck
 Hypothesis (from R-0096 misses, e.g. Mbpp/224 where 12 bit_count tiles lose to a parity tile at the cap of 3): a
 higher cap recovers choice losses. Prediction: MBPP +2..+5. Result: cap 4 → HE 19 / MBPP 64; cap 6 → 19 / 62;
 cap 12 → 19 / 60 (cap 3: 20 / 65). Refuted: big teacher clusters are as often wrong as right; cap stays 3.
+
+## R-0098 · 2026-12-27 · generator session 6 (part B, resume ck_s5), dev
+12 min, val 2.60 → 2.57 at 442M tokens (train 2.36: second pass over part B starts to overfit). Parse rate of
+prompt+sample: s3 0.264, s4 0.191, s5 0.304, s6 0.239. As --gen fallback on di8: MBPP+ 65 (run 52128947205),
+HE run 52128945193 (see artifact), unchanged. The pretraining curve is flattening; next session (7) fine-tunes ck_s6 on 44,747
+verified teacher exercises (5.1M tokens, 12% held out as the val tail) mixed with 42M general tokens, lr 2e-4.
