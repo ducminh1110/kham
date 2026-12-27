@@ -278,3 +278,9 @@ Store funcs_di2: R-0050 + 1,168 docstring + 14,218 invented (135 topics) + 2,793
 29,178 tiles; builder dropped 501 teacher functions for 13-gram overlap with canonical solutions.
 Prediction: MBPP+ 55 → 56–66; HE+ 10 → 10–14. Risk: more near-duplicate tiles crowd the 600-candidate window
 (R-0052 showed a bigger store can score lower). Fail = MBPP+ below 55.
+
+## 2026-12-27 · R-0071 recorded; R-0072 pre-registration (agreement across distilled samples)
+R-0071 (tile_pick agree, di3, window 1200): HE+ 19/85 (22.4%), MBPP+ 55/183. vs hybrid (R-0070): HE +1 (HumanEval/25),
+MBPP −3 (129, 131, 605). Found: repo() treats all of corpus_invent as ONE source, so agreement between independently
+generated and separately verified distilled functions is ignored. R-0072: --agree_files 1 (each distilled file its
+own source) with hybrid caps 2 and 3. Prediction: HE 18–21, MBPP 58–62. Fail: both below R-0070.

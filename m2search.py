@@ -33,6 +33,8 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
+ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
 ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
 ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
 ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
@@ -950,14 +952,20 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
             return None
     robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25] or fits
     # agreement across independent sources (different corpora), not across rewrites (research/verification-ranking)
-    repo = lambda i: srcs[i].split("/")[0].split(":")[0]
+    def repo(i):
+        r = srcs[i].split("/")[0].split(":")[0]
+        # D-017: each distilled file is a separate teacher sample (own task, own verification), so it counts as its own
+        # source when --agree_files 1; library corpora still count once per repository
+        if args.agree_files and r.startswith(("corpus_invent", "corpus_distill")):
+            return srcs[i].split(":")[0]
+        return r
     groups = {}
     for f in robust:
         groups.setdefault(f[3], []).append(f)
     if args.tile_pick == "hybrid":
         # behaviour backed by 2+ independent sources wins (robust versions); otherwise the best word match (meaning)
         agree = lambda g: len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g)
-        best = max(groups.values(), key=lambda g: (min(agree(g), 2), -min(f[0] for f in g)))
+        best = max(groups.values(), key=lambda g: (min(agree(g), args.agree_cap), -min(f[0] for f in g)))
         return cands[min(f[0] for f in best)]
     if args.tile_pick == "text":
         # task understanding first: the fitting robust tile whose words match the task best (retrieval order)

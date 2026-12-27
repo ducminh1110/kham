@@ -658,3 +658,7 @@ Teacher API rate-limited (HTTP 429) since ~04:00 UTC; more invention waits for t
 Runs 52056066361 (HE), 52056067888 (MBPP). **HE+ 18/85 = 21.2%** (base 23), MBPP+ 58/183 = 31.7% (base 79).
 vs R-0069 (window 600): HE +2, MBPP −1. Base→plus loss is large (HE 23→18, MBPP 79→58): many chosen tiles fit the
 shown examples but fail hidden edge cases; tile choice among fitting candidates is now the main loss.
+
+## R-0071 · 2026-12-27 · store di3, window 1200, tile_pick agree, dev
+Runs 52058667054 (HE), 52058668531 (MBPP). **HE+ 19/85 = 22.4%** (base 23), MBPP+ 55/183 (30.1%, base 76).
+vs hybrid (R-0070): HE +1, MBPP −3. Not adopted as default (mixed); see R-0072.
