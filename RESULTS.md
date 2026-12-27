@@ -817,3 +817,9 @@ Simple rules on the same samples (all evaluated tasks, not only dev): first-rank
 16 / 43, shortest of top 5 17 / 51 — the current hybrid pick is better than all of them (MDL-by-length alone is wrong
 here: the shortest fitting tile is usually a narrow one). Coverage (teacher exercises) remains the lever for MBPP;
 choice is worth ≤ 2 HE tasks and ≤ 22 MBPP tasks.
+
+## R-0092 · 2026-12-27 · pre-registration: light stemming in word retrieval (--stem 1)
+Two HE dev tasks have a correct fitting tile that is not picked (R-0091); one (HE/70) needs "sorting" in the task to
+meet "sorted" in the tile, the other "maximum" to meet "max". Word retrieval and the hybrid pick compare exact words.
+--stem 1 strips common suffixes and maps a few comparative words (maximum→max, largest→max, ...) on both sides.
+General, not benchmark-specific. Prediction: HE+ 20–22, MBPP+ 59–63 (store di6); adopt if neither drops.

@@ -40,6 +40,7 @@ ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_
 ap.add_argument("--bool_rank", type=int, default=0, help="yes/no tasks: only tiles with word rank below this")
 ap.add_argument("--min_cov", type=float, default=0.0, help="yes/no tasks: minimum task-word coverage of a fitting tile")
 ap.add_argument("--min_cov_other", type=float, default=0.0)
+ap.add_argument("--stem", type=int, default=0, help="light stemming in word retrieval")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -746,6 +747,16 @@ def retrieve(prompt, n_args, top):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from m2retr import words
     q = set(words(prompt)); idf = TILES["idf"]
+    if args.stem:
+        # morphology: "sorting"/"sorted"/"sorts" and "maximum"/"max" meet on one stem, on both sides (task and tile)
+        if "ks" not in TILES:
+            sidf = {}
+            for w, v in idf.items():
+                sidf[stem(w)] = max(sidf.get(stem(w), 0.0), v)
+            for t in TILES["tiles"]:
+                t["ks"] = sorted({stem(w) for w in t["k"]})
+            TILES["sidf"] = sidf
+        q = {stem(w) for w in q}; idf = TILES["sidf"]
     qw = {w: 1.0 for w in q}
     if args.expand:
         # word-meaning tiles (lang.py): add near words of each task word, weighted by similarity
@@ -758,7 +769,7 @@ def retrieve(prompt, n_args, top):
         sc = [(sum(idf.get(w, 0) * qw[w] * (1 + math.log(t.get("kw", {}).get(w, 1))) for w in t["k"] if w in qw), i)
               for i, t in enumerate(TILES["tiles"]) if t["lo"] <= n_args <= t["hi"]]
     else:
-        sc = [(sum(idf.get(w, 0) * qw[w] for w in t["k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
+        sc = [(sum(idf.get(w, 0) * qw[w] for w in t["ks" if args.stem else "k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
               if t["lo"] <= n_args <= t["hi"]]
     if args.sem:
         # sentence meaning (L1): IDF-weighted sum of word vectors for the whole task text and for each tile's words;
@@ -776,13 +787,34 @@ def retrieve(prompt, n_args, top):
     sc.sort(reverse=True)
     # coverage of the task's words by each retrieved tile's own words (IDF mass), for the --min_cov gate
     tot = sum(idf.get(w, 0) for w in q) or 1.0
-    LAST_COV[:] = [sum(idf.get(w, 0) for w in set(TILES["tiles"][i]["k"]) & q) / tot for _, i in sc[:top]]
+    LAST_COV[:] = [sum(idf.get(w, 0) for w in set(TILES["tiles"][i]["ks" if args.stem else "k"]) & q) / tot
+                   for _, i in sc[:top]]
     return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
             [TILES["tiles"][i].get("n_merged", 1) for _, i in sc[:top]])
 
 
 RGLOBS = None
 LAST_COV = []
+SPECIAL = {"maximum": "max", "minimum": "min", "maximal": "max", "minimal": "min", "largest": "max", "smallest": "min",
+           "biggest": "max", "greatest": "max", "lowest": "min", "highest": "max", "multiply": "mul", "multiplication": "mul",
+           "product": "mul", "addition": "add", "subtract": "sub", "subtraction": "sub", "division": "div", "divide": "div"}
+
+
+def stem(w):
+    """Light suffix stripping (no dictionary): enough for sort/sorted/sorting, count/counts/counting, max/maximum."""
+    if w in SPECIAL:
+        return SPECIAL[w]
+    for suf in ("ations", "ation", "ings", "ing", "ies", "ied", "es", "ed", "ly", "s"):
+        if suf == "es" and not w.endswith(("ses", "xes", "zes", "ches", "shes")):
+            continue                                   # values -> value (via "s"), boxes -> box
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            b = w[: -len(suf)]
+            if suf in ("ies", "ied"):
+                b += "y"
+            if len(b) > 3 and b[-1] == b[-2] and b[-1] not in "ls":   # running -> run, sorted stays sort
+                b = b[:-1]
+            return b
+    return w
 CUR_OWN = [None, None]
 LAST_N_EV = [0]
 LAST_FITS = []
