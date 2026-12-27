@@ -119,7 +119,11 @@ def main():
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--model", default="deepseek/deepseek-v4.1-flash-1214-free")
     ap.add_argument("--base", default="https://api.tokenrouter.com/v1")
+    ap.add_argument("--topics", default="", help="file with one topic per line (default: built-in list)")
     a = ap.parse_args(); k = D.key(); Path(a.out).mkdir(parents=True, exist_ok=True)
+    global TOPICS
+    if a.topics:
+        TOPICS = [l.strip() for l in open(a.topics) if l.strip()]
     bench = bench_index()
     jobs = list(itertools.islice(((t, v) for v in itertools.count(1) for t in TOPICS), a.start, a.start + a.calls))
     tot = {}; t0 = time.time()

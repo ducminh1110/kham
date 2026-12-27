@@ -1,0 +1,30 @@
+strings transformed by several rules at once
+counting things in strings that satisfy a rule
+numbers whose digits satisfy a condition
+lists filtered and transformed by index position
+sorting with custom tie-breaking rules
+parsing simple structured text (comma lists, key=value pairs)
+nested parentheses and grouping
+words in a sentence with conditions on their letters
+encoding and decoding by shifting characters
+integer sequences defined by a recurrence
+checking properties of lists (sorted, balanced, symmetric)
+numbers expressed in words or other bases
+pairs and triples in a list satisfying a condition
+closest pairs and nearest values
+operations on intervals and their intersections
+simulating a simple process step by step
+games with simple scoring rules
+truncating, rounding and formatting numbers as text
+manipulating file-name-like strings (extensions, dots, digits)
+products and sums over filtered elements
+character positions and alternating patterns
+dates written as strings and validating them
+counting values by their remainder or parity
+grid paths and minimum paths with small grids
+prefixes, suffixes and their filtering
+string comparison ignoring case or order
+building strings from numbers (sequences joined with spaces)
+fractions and simplification as strings
+special primes and prime-related checks
+largest or smallest value with a condition, or a default when none exists
