@@ -981,3 +981,10 @@ Rerun of R-0112 settings with `--oracle 40` (GitHub reruns 52159436552 / 5215943
 MBPP dev: 135 tasks with ≥ 1 fitting tile, **80 with a fit that passes base+plus**, 2,589 fits dumped, 588 correct.
 Chosen: 67 (incl. expression-search solves). Choice loses ≈ 13; 55 tasks have only wrong fits; 48 have no fit.
 Even perfect choice stays below the bar (88): coverage is still the main gap for MBPP.
+
+## R-0114 · 2026-12-27 · store di12 (di11 + 4,313 tiles: more gap2 and plan files)
+Runs 52165411331 (HE), 52165413534 (MBPP): **HE+ 21, MBPP+ 65** (di11: 22 / 67); losses HumanEval/96 (no answer
+within budget), Mbpp/629 and Mbpp/118 (a new near-miss tile now outranks the right one). Selfval **127/400** (di11 125).
+Prediction (selfval +2..+5, MBPP +0..+3) half met: the held-out self-made set improves while dev drops by 1–2 per
+dataset. Dev default stays di11. Next: sleep phase (behaviour merge, m2sleep.py) over di12 so that duplicates add
+agreement instead of crowding the top-1,200 window.
