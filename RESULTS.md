@@ -787,3 +787,16 @@ Refuted: abstaining on low-coverage fits loses HE tasks that were right by chanc
 MBPP task; the expression search does not pick up the abandoned yes/no tasks. Not adopted.
 Teacher: AMD Token Lab (DeepSeek-V4.1-Flash, MIT weights, D-017) added as a second API; snippet-seeded run invent5
 (snippets 2000+) started, ~40 verified exercises/min vs ~14/min on the free tokenrouter route.
+
+## R-0089 · 2026-12-27 · R2 generator on AMD MI300X (owner's free notebooks, ~29 min sessions), dev
+Card: AMD Instinct MI300X VF, 192 GB, ROCm PyTorch; m2gru.py unchanged except --resume/--half.
+Session 1: minGRU d1024 L12 = 166M params, licensed code only, 11 min, 82M tokens (2 epochs): val 3.30.
+Session 2: same size, licensed code + 10,549 teacher exercises (x3), 13 min, 98M tokens: val 3.11 (val tail includes
+~1% teacher tokens, so slightly optimistic). For scale: the 30M T4 model reached val ~2.3 after 150 min.
+Throughput: ~7.5M tokens/min for 166M params (the T4 did ~0.5M/min for 30M).
+Scored as --gen fallback with store di5 (runs 52091714717/52091716941, 52095028055/52095029812):
+both sessions HE+ 20/85, MBPP+ 57/183 = no change from di5 alone. No generated sample solved a task the tiles miss.
+Conclusion: GPU speed is no longer the limit; an undertrained 166M model on ~45M tokens writes non-working code.
+Next: (a) resume training across several sessions (checkpoint saved: /mnt/data/kham/m2/gen/amd/ck_s2.pt, fp16);
+(b) grow the teacher-exercise share (AMD + tokenrouter runs) since the exercises are task-shaped; (c) sample first
+in a session, train after, so samples never get cut off.
