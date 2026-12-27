@@ -662,3 +662,11 @@ shown examples but fail hidden edge cases; tile choice among fitting candidates 
 ## R-0071 · 2026-12-27 · store di3, window 1200, tile_pick agree, dev
 Runs 52058667054 (HE), 52058668531 (MBPP). **HE+ 19/85 = 22.4%** (base 23), MBPP+ 55/183 (30.1%, base 76).
 vs hybrid (R-0070): HE +1, MBPP −3. Not adopted as default (mixed); see R-0072.
+
+## R-0072 · 2026-12-27 · distilled files as separate sources (--agree_files 1), hybrid cap 2 / 3, store di3, dev
+Runs: cap 2 52059190148 (HE) / 52059191814 (MBPP); cap 3 52059193552 (HE) / 52059194938 (MBPP).
+cap 2: HE+ 18/85, MBPP+ 58/183 (base 81). **cap 3: HE+ 19/85 = 22.4%, MBPP+ 58/183 = 31.7%** (base 23 / 80).
+One rule now gives the best of R-0070 and R-0071 on both datasets. Prediction (HE 18–21, MBPP 58–62): met.
+New default: retr "-1200 --assert_forms 1 --evals 120000 --tile_pick hybrid --agree_files 1 --agree_cap 3
+--funcs funcs_di3.json.gz". M2 gap: HE+ 3 tasks (22/85), MBPP+ 30 tasks (88/183).
+Main loss now: base → plus (HE 23→19, MBPP 80→58): chosen tiles fit the shown example but fail hidden edge cases.
