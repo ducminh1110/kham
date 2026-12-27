@@ -766,3 +766,9 @@ yes/no outputs (e.g. "word contains z" ← palindrome-of-words tile; "month has 
 confirms: for yes/no tasks, fitting tiles at word rank < 50 are right 46%, 50–199 26%, 200–599 20%, ≥ 600 6%; for
 other outputs 58% / 51% / 47% / 27%. Gate added: --bool_rank R drops yes/no fits ranked ≥ R, so the expression
 search gets the task instead of a chance tile. Pre-registered: R 200 or 600 gives MBPP+ ≥ 58 with HE+ ≥ 19.
+
+## R-0086 · 2026-12-27 · yes/no relevance gate (--bool_rank), store di5, dev
+Runs 52084446283/52084448064 (R 200), 52084449630/52084451250 (R 600): HE+ 20, MBPP+ 57 for both = R-0084.
+Pre-registered MBPP+ ≥ 58 missed: the chance picks in R-0085 already rank < 200 by words (they share generic words
+such as "word", "number", "month"), so a rank gate does not remove them. Not adopted. A meaning-coverage gate needs the
+tile descriptions, which the store keeps only as keyword sets (docstrings are stripped from tile code).
