@@ -859,3 +859,7 @@ restates an MBPP task. Teacher coverage is still the lever that moves MBPP; curv
 Self-made check (di8) running. Default store → di8.
 Generator session 4 (MI300X, part B, resume ck_s3): +65M tokens, val 3.04 → 2.78 at 262M tokens total; ck_s4 and
 60 samples × 268 dev prompts saved (assets/gen_amd4.jsonl.gz); scoring as --gen fallback on di8 running.
+Generator s4 as --gen fallback on di8 (runs 52121136635, 52121138503): HE+ 20, MBPP+ 65 — same as di8 alone.
+Self-made validation, di8 (exclude_own): **116/400** vs 93 (di3 baseline, R-0086). Caveat: these 400 exercises come
+from the same teacher process as the new tiles, so near-duplicates under other names can inflate this check; it
+supports the direction but is not independent evidence. Session 5 (resume ck_s4, part A again) started.
