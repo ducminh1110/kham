@@ -638,3 +638,13 @@ Caveat, stated plainly: the teacher has surely seen MBPP-like exercises during i
 exercises overlap the benchmark's *distribution* of operations; this is the expected effect of distillation and is
 not verbatim leakage (13-gram and Jaccard checks passed), but MBPP gains should be read with that in mind.
 Next: finish the invention run (~19k tiles), rebuild, rescore, and check whether HE (less textbook) moves at all.
+
+## R-0068 · 2026-12-27 · D-017 invented exercises, 17k tiles, dev · R0 runtime, distilled pieces
+Store funcs_di2 (29,178 tiles; 501 teacher functions dropped by the 13-gram check). Runs 52052117353 (HE),
+52052118876 (MBPP). Result: **HE+ 17/85 = 20.0%** (base 22 = 25.9%; was 10–11), **MBPP+ 58/183 = 31.7%**
+(base 77 = 42.1%; was 55). Prediction (MBPP 56–66, HE 10–14): MBPP met, HE above the range.
+Audit (reports/R-0068_audit.txt): 13 of 17 HE+ passes and 34 MBPP+ passes come from invented/distilled tiles. Each HE
+pass was read next to its task: tile descriptions are independent, generic wordings (balanced brackets, primes below
+n, rescale to [0,1], zigzag sort, base conversion …); names/signatures differ; no file supplies two passes.
+Same caveat as R-0067 (teacher has seen such exercises; distribution overlap, not verbatim leakage).
+M2 gap now: HE+ needs 22/85 (5 more), MBPP+ needs 88/183 (30 more).
