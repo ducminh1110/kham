@@ -772,3 +772,10 @@ Runs 52084446283/52084448064 (R 200), 52084449630/52084451250 (R 600): HE+ 20, M
 Pre-registered MBPP+ ≥ 58 missed: the chance picks in R-0085 already rank < 200 by words (they share generic words
 such as "word", "number", "month"), so a rank gate does not remove them. Not adopted. A meaning-coverage gate needs the
 tile descriptions, which the store keeps only as keyword sets (docstrings are stripped from tile code).
+
+## R-0087 · 2026-12-27 · analysis + gate: task-word coverage of fitting tiles (self-made data, 4,335 labeled fits)
+Coverage = IDF mass of the task's words found in the tile's own keyword set / IDF mass of the task's words.
+Yes/no tasks: cov < .1 → 11% right, .1–.2 25%, .2–.3 27%, .3–.45 43%, ≥ .45 62%.
+Other outputs: 37%, 44%, 51%, 57%, 63%. Within a task the hybrid rule already ranks by the same overlap, so the
+possible gain is from *abstaining* on low-coverage chance fits (the expression search then gets the task).
+Gate --min_cov (yes/no) / --min_cov_other. Pre-registered: some setting gives MBPP+ ≥ 58 and HE+ ≥ 20; else null.

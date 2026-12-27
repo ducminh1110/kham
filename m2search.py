@@ -38,6 +38,8 @@ ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
 ap.add_argument("--bool_rank", type=int, default=0, help="yes/no tasks: only tiles with word rank below this")
+ap.add_argument("--min_cov", type=float, default=0.0, help="yes/no tasks: minimum task-word coverage of a fitting tile")
+ap.add_argument("--min_cov_other", type=float, default=0.0)
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -772,11 +774,15 @@ def retrieve(prompt, n_args, top):
         # self-made validation (m2selfval.py): hide tiles with the exercise's own function name
         sc = [x for x in sc if not TILES["tiles"][x[1]]["src"].endswith(":" + CUR_OWN[0])]
     sc.sort(reverse=True)
+    # coverage of the task's words by each retrieved tile's own words (IDF mass), for the --min_cov gate
+    tot = sum(idf.get(w, 0) for w in q) or 1.0
+    LAST_COV[:] = [sum(idf.get(w, 0) for w in set(TILES["tiles"][i]["k"]) & q) / tot for _, i in sc[:top]]
     return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
             [TILES["tiles"][i].get("n_merged", 1) for _, i in sc[:top]])
 
 
 RGLOBS = None
+LAST_COV = []
 CUR_OWN = [None, None]
 LAST_N_EV = [0]
 LAST_FITS = []
@@ -975,6 +981,14 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
         # chance fits: a yes/no answer on 1-3 examples is matched by many unrelated tiles; on self-made data fits
         # ranked >= 600 by words are right 6% of the time (R-0085), so only word-relevant tiles may answer
         fits = [f for f in fits if f[0] < args.bool_rank]
+        if not fits:
+            return None
+    if args.min_cov and given is None and LAST_COV:
+        # R-0087: on self-made data, yes/no fits whose words cover < 10% of the task's IDF mass are right 11% of the
+        # time (other outputs 37%); drop them so the expression search gets the task instead
+        isb = ex and all(isinstance(o, bool) for _, o in ex)
+        thr = args.min_cov if isb else args.min_cov_other
+        fits = [f for f in fits if f[0] >= len(LAST_COV) or LAST_COV[f[0]] >= thr]
         if not fits:
             return None
     robust = [f for f in fits if f[1] <= 0.5 and f[2] <= 0.25] or fits
