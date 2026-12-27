@@ -36,6 +36,7 @@ ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/"
 ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how many merged descriptions use them")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
+ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -43,7 +44,7 @@ ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions
 ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
 ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
-ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid"])
+ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid", "learned"])
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
@@ -986,6 +987,16 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
         agree = lambda g: len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g)
         best = max(groups.values(), key=lambda g: (min(agree(g), args.agree_cap), -min(f[0] for f in g)))
         return cands[min(f[0] for f in best)]
+    if args.tile_pick == "learned":
+        # N1 / survey idea 1: listwise choice model trained on self-made exercises only (m2choice.py, assets/choice_w.json)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import m2choice
+        W = json.load(open(Path(__file__).resolve().parent / "assets" / args.choice_w))["w"]
+        rec = {"text": prompt, "fits": [dict(i=f[0], c=f[1], t=f[2], sig=f[3], cb=f[4], ec=f[5], src=srcs[f[0]],
+                                             nm=nmerged[f[0]], code=cands[f[0]]) for f in robust]}
+        gs = m2choice.groups_of(rec)
+        j = max(range(len(gs)), key=lambda j: sum(a * b for a, b in zip(W, gs[j][0])))
+        return cands[gs[j][3]]
     if args.tile_pick == "text":
         # task understanding first: the fitting robust tile whose words match the task best (retrieval order)
         return cands[min(f[0] for f in robust)]

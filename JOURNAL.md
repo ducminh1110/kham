@@ -291,3 +291,8 @@ Prediction: MBPP+ 58 → 60–66, HE+ 19 → 19–21. Fail: both ≤ R-0072.
 ## 2026-12-27 · R-0081 pre-registration: store di4 = di3 + 3,660 tiles from invention run 3 (403 teacher topics)
 Prediction: HE+ 19 → 19–21, MBPP+ 59 → 59–63 (R-0069 showed saturation from more invented tiles on old topics;
 new topics may add a little). Fail: both lower than R-0075.
+
+## 2026-12-27 · R-0083 pre-registration: learned tile choice (m2choice.py, self-made training only)
+Train: 338 self-made tasks with fits (123 where choice matters); 2-fold CV inside train: hybrid 165 → learned 174.
+Predictions: self-made val (400): 93 → 95–100. Benchmark dev: HE+ 20 → 19–21, MBPP+ 57 → 58–63.
+Fail: val ≤ 93 or MBPP+ < 57.

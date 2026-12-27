@@ -128,7 +128,7 @@ def hybrid_pick(gs):
     return max(range(len(gs)), key=lambda j: (min(gs[j][2], 3), -gs[j][3]))
 
 
-def train(f, wf, epochs=300, lr=0.1, l2=1e-3):
+def train(f, wf, epochs=2000, lr=0.1, l2=1e-3):
     import numpy as np
     data = []
     for l in open(f):
