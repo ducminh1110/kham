@@ -45,6 +45,9 @@ ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fit
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
+ap.add_argument("--plans", default="", help="KHAM-KL P2: plans json.gz in assets; when no tile fits, assemble retrieved plans step by step")
+ap.add_argument("--plan_top", type=int, default=8)
+ap.add_argument("--step_top", type=int, default=6)
 ap.add_argument("--repair", type=int, default=0, help="no tile fits: try single AST edits of the top-N word-ranked tiles (R-0101)")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
 ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
@@ -1069,6 +1072,44 @@ def tile_mutants(code, cap=80):
     return list(dict.fromkeys(o for o in out if o != code))
 
 
+PLANS = None
+
+
+def plan_programs(prompt, n_args, cap=400):
+    """KHAM-KL part 2 (research/kham-planning.md): retrieve teacher plans by IDF word overlap of their task
+    descriptions, keep those whose main function takes n_args parameters, and for each plan yield programs that
+    keep the plan's glue and fill every step with either the plan's own helper or one of the top tiles retrieved
+    by the step's one-line description (same arity). Yields (code defining _tile, plan index, n_replaced)."""
+    global PLANS
+    if PLANS is None:
+        import gzip
+        PLANS = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / args.plans, "rt"))
+    from m2retr import words
+    import itertools
+    q = set(words(prompt)); idf = TILES["idf"] if TILES else {}
+    own = CUR_OWN[0] if (args.exclude_own and CUR_OWN[0]) else None
+    sc = sorted(((sum(idf.get(w, 0) for w in set(p["k"]) & q), i) for i, p in enumerate(PLANS["plans"])
+                 if p["n_args"] == n_args and p["name"] != own), reverse=True)
+    for _, pi in [x for x in sc if x[0] > 0][: args.plan_top]:
+        p = PLANS["plans"][pi]
+        opts = []
+        for st in p["steps"]:
+            alts = [(0, st["code"])]
+            cands, _, _ = retrieve(st["doc"] + " " + st["name"].replace("_", " "), len(st["args"]), args.step_top)
+            alts += [(r + 1, c) for r, c in enumerate(cands)]
+            opts.append(alts)
+        combos = sorted(itertools.product(*[range(len(o)) for o in opts]), key=lambda c: (sum(1 for x in c if x), sum(c)))
+        for combo in combos[: cap // max(1, args.plan_top)]:
+            parts = []
+            for st, o, j in zip(p["steps"], opts, combo):
+                code = o[j][1]
+                if j:
+                    code = re.sub(r"\b_tile\(", st["name"] + "(", code)
+                parts.append(code)
+            main = re.sub(r"^def\s+" + re.escape(p["name"]) + r"\(", "def _tile(", p["main"], flags=re.M)
+            yield "\n\n".join(parts + [main]) + "\n", pi, sum(1 for x in combo if x)
+
+
 def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
     where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
@@ -1089,6 +1130,16 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
                 os.write(w, (json.dumps(fits[-1]) + "\n").encode())
                 if len(fits) >= max_fit:
                     break
+        if not fits and args.plans and given is None:
+            n_try = 0
+            for code, pi, nrep in plan_programs(prompt, len(params)):
+                n_try += 1
+                if tile_fits(code, ex):
+                    c, t, sig, cb, ec = tile_robust(code, ex)
+                    os.write(w, (json.dumps([0, c, t, sig, cb, ec, code, "plan%d:%d:%s" % (nrep, pi, PLANS["plans"][pi]["file"])]) + "\n").encode())
+                    fits.append(1)
+                    if len(fits) >= 4:
+                        break
         if not fits and args.repair and given is None:
             for i, code in enumerate(cands[: args.repair]):
                 for m in tile_mutants(code):
@@ -1123,7 +1174,10 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
             f = json.loads(line)
         except ValueError:
             continue
-        if len(f) == 7:                   # repaired tile (only when nothing fitted): replaces its original in place,
+        if len(f) == 8:                   # assembled plan program: appended as a new candidate with its own source
+            cands = list(cands) + [f[6]]; srcs = list(srcs) + [f[7]]; nmerged = list(nmerged) + [1]
+            f = [len(cands) - 1] + f[1:6]
+        elif len(f) == 7:                   # repaired tile (only when nothing fitted): replaces its original in place,
             cands = list(cands); srcs = list(srcs); nmerged = list(nmerged)   # keeping its word rank
             cands[f[0]] = f[6]; srcs[f[0]] = "repair:" + srcs[f[0]]; nmerged[f[0]] = 1
             f = f[:6]

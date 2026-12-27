@@ -906,3 +906,7 @@ Self-made val on di9 running.
 Runs 52133785790 (HE), 52133787745 (MBPP): HE+ 21, MBPP+ 65, zero gains and zero losses. Prediction (+0..2 / +1..4)
 missed at the low end: single generic edits of the top-30 word-ranked tiles never produced a fit on a task with no
 fitting tile. Kept as an option (off).
+
+## R-0103 · 2026-12-27 · self-made validation on store di9
+400 selfval tasks, default flags: **solved 121/400** (di8: 116; di3: 93). The gap-targeted teacher tiles (gap1, from
+selftrain failures only) and new general tiles add 5 on the held-out self-made set.
