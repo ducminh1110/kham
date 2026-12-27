@@ -826,3 +826,8 @@ General, not benchmark-specific. Prediction: HE+ 20–22, MBPP+ 59–63 (store d
 Result (runs 52101939492 HE, 52101941482 MBPP): HE+ 21/85 (+1), MBPP+ 57/183 (−4, base 72 vs 84). Mixed; by the
 pre-registered rule not adopted. Stemming merges words that the IDF weighting kept apart (e.g. "str" absorbs
 "string"/"strings", lowering IDF mass on specific words), which reshuffles MBPP picks. Self-made check pending.
+Blended stemming (stem score × w added to the exact score; runs 52103067761..52103073098):
+w 0.3 → HE+ 21, MBPP+ 60; **w 0.6 → HE+ 22/85 (25.9%, at the M2 bar 25.6%), MBPP+ 60/183**. Full stemming → 21 / 57.
+Self-made validation (store di3, exclude_own): full stemming 86/400 vs baseline 93 (worse). w 0.6 check running.
+Caution: w was chosen among three values on dev, so HE+ 22 is a dev-selected number; M2 needs MBPP+ too (88) and a
+test-half confirmation, so nothing is claimed yet.
