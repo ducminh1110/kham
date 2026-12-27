@@ -999,3 +999,11 @@ stopped. The merge would need task-type probes (edge cases) before it can be tru
 Runs 52171570360 (HE), 52171572574 (MBPP): HE+ 21, MBPP+ 66 — 0 gains, losses HumanEval/96 and Mbpp/629. The
 losses of di12 come from the gap tiles, not the plan files. More teacher tiles of the same kind no longer help dev:
 the store route is saturated at about HE+ 22 / MBPP+ 67. di11 stays default.
+
+## R-0117 · 2026-12-27 · learned choice at scale: 2,965 new self-made tasks (1,042 with fits dumped before a
+memory error, 504 with both right and wrong fits) + selftrain = 630 hard-negative tasks
+Feature-listwise chooser (m2choice.py, choice_w2): selfval 169 tasks with fits — hybrid 89, **learned 91**.
+Matcher fine-tuned on the same 630 tasks (enc3): encoder-only 74, agreement-then-encoder 85. Dev confirmation of
+choice_w2 (runs 52186076393 / 52186078483): **HE+ 20, MBPP+ 65** (hybrid 22 / 67). Pre-registered rule (selfval
+< 91 → drop) was met only at the floor, and dev falls again, as in R-0083: choosers learned on teacher exercises do
+not transfer to benchmark prompts (different example counts and output shapes). Learned choice is dropped.
