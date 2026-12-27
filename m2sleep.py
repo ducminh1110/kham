@@ -80,6 +80,10 @@ def main():
         if len(g) > 1:
             t["k"] = sorted(set().union(*[tiles[i]["k"] for i in g]))
             t["n_merged"] = len(g); merged += len(g) - 1
+            # v1 concept (research/kham-v1-proposal.md): how many member descriptions use each word, and the members
+            kw = collections.Counter(w for i in g for w in set(tiles[i]["k"]))
+            t["kw"] = {w: c for w, c in kw.items() if c > 1}
+            t["members"] = [tiles[i]["src"] for i in g][:50]
         keep.append(t)
     # IDF over the kept tiles' words
     df = collections.Counter(w for t in keep for w in set(t["k"]))

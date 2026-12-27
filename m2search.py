@@ -33,6 +33,7 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how many merged descriptions use them")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -746,8 +747,13 @@ def retrieve(prompt, n_args, top):
             for v, sim in lang_near(w, args.expand):
                 if sim >= args.expand_min and v not in q:
                     qw[v] = max(qw.get(v, 0.0), sim)
-    sc = [(sum(idf.get(w, 0) * qw[w] for w in t["k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
-          if t["lo"] <= n_args <= t["hi"]]
+    if args.profile:
+        # v1 meaning profile: a word used by several independent descriptions of the same behaviour counts more
+        sc = [(sum(idf.get(w, 0) * qw[w] * (1 + math.log(t.get("kw", {}).get(w, 1))) for w in t["k"] if w in qw), i)
+              for i, t in enumerate(TILES["tiles"]) if t["lo"] <= n_args <= t["hi"]]
+    else:
+        sc = [(sum(idf.get(w, 0) * qw[w] for w in t["k"] if w in qw), i) for i, t in enumerate(TILES["tiles"])
+              if t["lo"] <= n_args <= t["hi"]]
     if args.sem:
         # sentence meaning (L1): IDF-weighted sum of word vectors for the whole task text and for each tile's words;
         # cosine adds to the normalised keyword score, so a tile described with other words can still rank high
