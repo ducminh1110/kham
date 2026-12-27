@@ -71,14 +71,14 @@ def call(a, k, topic, v):
     body = json.dumps({"model": a.model, "temperature": 0.9, "max_tokens": 3500, "thinking": {"type": "disabled"},
                        "messages": [{"role": "user", "content": PROMPT.format(topic=topic, v=v)}]}).encode()
     import urllib.request
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             req = urllib.request.Request(a.base.rstrip("/") + "/chat/completions", data=body,
                                          headers={"Authorization": "Bearer " + k, "Content-Type": "application/json"})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.load(r)["choices"][0]["message"]["content"] or ""
         except Exception:
-            time.sleep(5 * 2 ** attempt)
+            time.sleep(15 * 2 ** attempt)              # free tier: back off longer on 429
     return ""
 
 

@@ -1,0 +1,403 @@
+/1 knapsack DP
+Activity selection greedy
+Adjacent difference sequence
+Alternating sign sequence
+Anagram check via counting
+Angle between two 2D vectors
+Arc length of a circle sector
+Area of a circle sector
+Area of a circular segment
+Area of a parallelogram from two vectors
+Area of a rectangle from side lengths
+Area of a regular polygon from side count and side length
+Area of a trapezoid from parallel sides and height
+Area of a triangle from base and height
+Area of a triangle from three 2D points
+Area of an ellipse from semi-axes
+Arithmetic mean of a list of numbers
+Arithmetic progression nth term
+BFS shortest path in unweighted graph
+Battleship shot hit detection
+Binary indexed tree inversion count
+Binary search on sorted list
+Binary tree inorder traversal iterative
+Binary tree level order traversal
+Binomial coefficient via multiplicative formula
+Blackjack hand value calculation
+Bouncing ball with gravity
+Bounding box of a set of 2D points
+Breakout brick collision check
+Building a set from a string of characters
+Capitalize every word after a period
+Capitalize the first letter of each word
+Card hand poker rank check
+Cellular automaton rule 110 step
+Center-align text with padding
+Centroid of a set of 2D points
+Character stat level-up formula
+Characteristic root recurrence check
+Check if a fraction reduces to lowest terms
+Check if a number is Armstrong (narcissistic)
+Check if a number is a Fibonacci number
+Check if a number is a Harshad number
+Check if a number is a perfect number
+Check if a number is a perfect power
+Check if a number is a perfect square
+Check if a number is a power of two
+Check if a number is a triangular number
+Check if a number is abundant or deficient
+Check if a number is perfect
+Check if a number is prime by trial division
+Check if a string contains only digits
+Check if a string has balanced parentheses
+Check if a string is a palindrome
+Check if a string is a pangram
+Check if a string is a valid IPv4 address
+Check if a string is a valid identifier
+Check if an integer is a palindrome
+Check if binary tree is BST
+Check if number is a palindrome
+Check if number is a perfect square
+Check if number is a power of two
+Check if one string is a rotation of another
+Check if three numbers form a Pythagorean triple
+Check if two numbers are amicable
+Check if two strings are anagrams
+Checkers diagonal capture check
+Checking if a tuple is a palindrome
+Checking subset and superset relationships
+Chess knight move validation
+Circumference of a circle from radius
+Clone graph with visited map
+Coin change minimum coins
+Collatz sequence length
+Compress repeated characters with counts
+Compute binomial coefficient n choose k
+Compute double factorial n!!
+Compute factorial iteratively
+Compute integer cube root
+Compute modular exponentiation
+Compute modular inverse via extended Euclid
+Compute n-th Fibonacci number iteratively
+Compute the Collatz sequence length
+Compute the arithmetic mean of a list of integers
+Concatenating tuples conditionally
+Connect Four gravity drop
+Convert Roman numerals to integer
+Convert a number string to words
+Convert a string to title case with small words lowercase
+Convert camelCase to snake_case
+Convert decimal to Roman numerals
+Convert degrees to radians
+Convert integer to Roman numerals
+Convert integer to binary string
+Convert integer to binary string manually
+Convert radians to degrees
+Convert snake_case to camelCase
+Converting a tuple to a list and back
+Conway's Game of Life step
+Count digits in an integer without str
+Count divisors of n
+Count inversions naively
+Count occurrences of a substring
+Count prime factors with multiplicity
+Count sentences in a paragraph
+Count set bits in an integer
+Count trailing zeros in a factorial
+Count trailing zeros in factorial
+Count vowels in a string
+Count words in a sentence
+Counting set membership in a loop
+Counting sort implementation
+Counting tuple occurrences in a list
+Counting unique elements with a set
+Counting word frequencies in a string
+Cross product magnitude of two 3D vectors
+Cumulative sum of sequence
+DFS iterative with explicit stack
+Deck shuffle and single card draw
+Deduplicating a list preserving order
+Default dict for accumulating counts
+Delete node from BST
+Detect bipartite graph via coloring
+Detect cycle in directed graph
+Detect cycle in linked list
+Detect if a string is a valid palindrome ignoring case and punctuation
+Diagonal count of a convex polygon
+Diameter of binary tree
+Dice roll distribution simulator
+Difference array range updates
+Digital root of a number
+Digital root of an integer
+Dijkstra with heapq
+Distance between two 2D points
+Distance from a point to a line in 2D
+Dot product of two 3D vectors
+Dungeon room generation on a grid
+Edit distance DP
+Egyptian fraction greedy decomposition
+Elevator request queue simulation
+Euler's totient function
+Evaluate postfix expression
+Expand a run-length encoded string
+Extended Euclidean algorithm returning coefficients
+Exterior angle of a regular polygon
+Extract all email addresses from text
+Extract numbers from a string
+Factorial with iterative loop
+Fenwick tree prefix sums
+Fibonacci number by fast doubling
+Fibonacci number by iteration
+Fibonacci sequence via iteration
+Filtering a list with set membership
+Find all positions of a substring
+Find middle of linked list
+Find the first non-repeating character
+Find the highest power of two not exceeding n
+Find the largest digit in an integer
+Find the longest word in a sentence
+Find the most frequent character
+Find the n-th triangular number
+Finding common elements across three sets
+Finding keys with maximum value
+Finding min and max in a tuple
+Finding the index of an element in a tuple
+Fishing minigame timing window
+Flattening a nested dictionary
+Flocking boid neighbor alignment
+Flood fill on grid
+Frozenset as a dictionary key
+Gas station circular greedy
+Generate Pythagorean triples up to limit
+Geometric progression nth term
+Greatest common divisor via Euclid's algorithm
+Greatest common divisor via Euclidean algorithm
+Grid unique paths DP
+Group anagrams via hashmap
+Grouping items by a key into a dict of lists
+Hamming distance between two integers
+Heapify an array
+House robber DP
+Huffman coding tree build
+Hypotenuse of a right triangle from legs
+Implement min-heap push and pop
+Infix to postfix conversion
+Insert into binary search tree
+Integer nth root via binary search
+Integer square root via Newton's method
+Interior angle sum of a polygon
+Interleaving two sequences
+Interval merge on sorted pairs
+Inverting a dictionary (swap keys and values)
+Join a list of words with commas and "and"
+Josephus problem recursion
+Jump game greedy reachability
+KMP pattern search
+Kadane maximum subarray sum
+Kruskal minimum spanning tree
+Kth largest element via heap
+LRU cache with OrderedDict
+Least common multiple from gcd
+Least common multiple of two integers
+Length of a 3D vector
+Longest common subsequence DP
+Longest consecutive run
+Longest increasing subsequence length
+Longest increasing subsequence patience
+Longest palindromic substring expand
+Longest substring without repeats
+Lottery number draw without replacement
+Lowest common ancestor in BST
+Lucas numbers computation
+Majority element Boyer-Moore
+Mask all but the last four digits of a number string
+Matrix spiral traversal
+Maximum depth of binary tree
+Median of a list of numbers
+Median of two sorted arrays
+Meeting rooms overlap check
+Memoized Fibonacci with cache
+Merge sort implementation
+Merge two sorted lists
+Merge two sorted sequences
+Merging two dictionaries with conflict resolution
+Merging two tuples into one
+Midpoint of a line segment
+Min stack with O(1) minimum
+Minesweeper neighbor count
+Modular exponentiation by squaring
+Modular multiplicative inverse via extended Euclid
+Monte Carlo estimate of pi
+Moving average sequence
+N-queens backtracking count
+Named tuple for a point
+Nested dictionary lookup with defaults
+Next greater element via monotonic stack
+Number of connected components
+Pairwise product sequence
+Parse a Roman numeral into an int
+Parse a comma-separated list with trimming
+Parse a command-line flag string
+Parse a cookie header into pairs
+Parse a dotted version constraint ">=1.2.3"
+Parse a duration like "2h30m" into seconds
+Parse a float with fallback value
+Parse a key=value config line
+Parse a list of integers with defaults
+Parse a log line into timestamp and message
+Parse a nested JSON path like "a.b[0].c"
+Parse a phone number into digits only
+Parse a port range "8000-8010"
+Parse a query string into a dict
+Parse a range spec "1-5,8,10-12"
+Parse a semver string into components
+Parse a time string "HH:MM" into minutes
+Parse an ISO 8601 date string
+Parse an arithmetic expression into tokens
+Parse an environment variable expansion
+Particle explosion position update
+Pascal triangle row generation
+Pascal's triangle row generation
+Path sum root to leaf
+Pell numbers sequence
+Perimeter of a regular polygon
+Perimeter of a triangle from three sides
+Periodic sequence detection
+Permutations via backtracking
+Platformer jump physics step
+Point-in-circle test
+Pong ball bounce off paddles
+Power set recursive generation
+Predator-prey population update
+Prefix products of sequence
+Prefix sum range query
+Primality test by trial division
+Prime factorization of an integer
+Product of array except self
+Queue at a single checkout counter
+Queue implemented with two stacks
+Quickselect kth smallest
+Quicksort with Lomuto partition
+Rabin-Karp rolling hash
+Random encounter probability check
+Random maze generation with DFS
+Random treasure chest loot table
+Random walk on a 1D line
+Recamán sequence generation
+Recurrence with memoization
+Remove all whitespace from a string
+Remove duplicate characters preserving order
+Removing elements from a set safely
+Removing keys with None values
+Replace multiple spaces with a single space
+Replace tabs with spaces
+Returning multiple values as a tuple
+Reverse a linked list iteratively
+Reverse each word in a sentence
+Reverse the digits of an integer
+Reverse words in a sentence
+Rock-paper-scissors round resolver
+Roman numeral to integer
+Rotate matrix 90 degrees
+Rotating a tuple by k positions
+Run-length encoding
+Running maximum of sequence
+SIR epidemic spread step
+Second-order linear recurrence
+Segment tree point update and query
+Sequence binary search
+Sequence chunking into groups
+Sequence convergence check
+Sequence deduplication preserving order
+Sequence mode and frequency
+Sequence partition by predicate
+Sequence reversal in place
+Sequence rotation by k
+Sequence variance computation
+Serialize and deserialize binary tree
+Set difference for finding missing items
+Set intersection of two lists
+Set symmetric difference of two sets
+Set union of multiple lists
+Sieve of Eratosthenes up to n
+Simple coin flip streaks counter
+Simple inventory item stacking
+Simple pathfinding cost on a grid
+Slicing a tuple to get a subrange
+Sliding window max subarray length
+Sliding window maximum
+Sliding window sum
+Slope of a line through two points
+Slot machine spin payout
+Snake game movement step
+Sorting a dictionary by value
+Sorting a list of tuples by second element
+Sparse table RMQ
+Split a string on multiple delimiters
+Stack-based balanced parentheses check
+String compression run-length
+Strip punctuation from a string
+Subset generation via bitmask
+Sudoku row and column validator
+Suffix sums of sequence
+Sum of cubes up to n
+Sum of digits of an integer
+Sum of divisors of n
+Sum of proper divisors of n
+Sum of squares up to n
+Summing tuple elements
+Surface area of a cone
+Surface area of a cube
+Surface area of a cylinder
+Surface area of a rectangular prism
+Surface area of a sphere
+Symmetric binary tree check
+Tic-tac-toe win detection
+Topological sort via Kahn's algorithm
+Tower of Hanoi move count
+Traffic light state machine cycle
+Trapping rain water two-pointer
+Tribonacci sequence generator
+Trie insert and search
+Truncate a string with an ellipsis
+Tuple as a dictionary key
+Tuple unpacking in a swap
+Turn-based combat damage roll
+Two-pointer pair sum check
+Two-sum count in sequence
+Two-sum with hashmap
+Union-find with path compression
+Unzipping a list of tuples
+Valid palindrome two-pointer
+Validate a CSV row field count
+Validate a JSON string is well-formed
+Validate a MAC address format
+Validate a URL scheme and host
+Validate a UUID v4 string
+Validate a balanced-bracket string
+Validate a base64 string
+Validate a boolean string ("yes"/"no"/"1"/"0")
+Validate a checksum for a hex payload
+Validate a credit card number via Luhn
+Validate a filename without path traversal
+Validate a hex color code
+Validate a palindrome ignoring case
+Validate a password strength rule set
+Validate a positive integer string
+Validate a slug string format
+Validate a subnet mask
+Validate an IPv4 address string
+Validate an XML tag name
+Validate an email address format
+Variance of a list of numbers
+Volume of a cone from radius and height
+Volume of a cylinder from radius and height
+Volume of a frustum of a cone
+Volume of a rectangular prism
+Volume of a sphere from radius
+Word break using trie or DP
+Word ladder BFS
+Wrap text at a fixed width
+Z-algorithm prefix computation
+Zigzag sequence reordering
+Zipping two lists into tuples
