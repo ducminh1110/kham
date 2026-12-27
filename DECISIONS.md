@@ -137,3 +137,12 @@ Python with docstrings, sampling many candidates that KHẢM filters by the task
 KHẢM layer stays the judge and the memory), compute ≤ 20% of the project, on free Colab GPU or runners.
 Decision: (c). The earlier minGRU attempt failed from weight averaging across runners, not from the idea; train on one
 GPU session instead. Success test: any gain over HE+ 11 / MBPP+ 43 on dev with sources audited.
+
+## D-017 · 2026-12-27 · Owner allows distillation; scope
+Owner (chat, 2026-12-27): "ĐƯỢC chưng cất ấy" (distillation is allowed). Applied as: distillation from
+open-weight models whose licence permits using their outputs to train other models (e.g. Qwen2.5-Coder 1.5B/7B,
+Apache-2.0), recorded per model in DATA.md. Still excluded: Claude, GPT, Gemini and other commercial APIs (their
+terms forbid using outputs to build competing models; Claude does not generate training data for this either).
+Benchmark rules unchanged: no HumanEval/MBPP-derived prompts; every distilled function is decontaminated (m2decon,
+13-gram) and executed in the sandbox before it becomes a tile. Plan: open model writes self-contained functions +
+asserts for task descriptions taken from licensed docstrings; only functions that pass their asserts become tiles.
