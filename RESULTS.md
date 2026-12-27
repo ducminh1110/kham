@@ -956,3 +956,12 @@ gap1 stopped at call 500 (3,525 kept); gap2 started on the 399 tasks still unsol
 enc1 + MLP-only fine-tune on 126 selftrain tasks with both right and wrong fits (embeddings frozen, 30 epochs):
 train loss → 0 (memorised), selfval choice encoder-only 78 (enc1 82), agreement-then-encoder 86, hybrid 89.
 Refuted: too few hard-negative tasks to learn the fine distinctions; more labeled choice data would be needed.
+
+## R-0111 · 2026-12-27 · E5 with 1,136 teacher plans (plans_2), store di10, selfval
+**123/400** (di10 122): the same single gain as R-0105 (self/258, PLANFIT replaced=0: recall of a related plan).
+The plan route fired on only 2 of ~160 tasks with no fitting tile; the one fit with replaced steps (self/16, 1–2
+steps swapped) matched the 3 examples but failed hidden tests (chance fit). Prediction (≥ +10 on uncovered tasks)
+failed. Reading: a teacher plan is the skeleton of one specific task; unseen tasks rarely share both the skeleton and
+the arity, and swapping steps by description words mostly produces example-fitting accidents. Plan generation keeps
+running only because its helpers are verified step-level tiles with one-line descriptions (to be tested as store
+additions), not for the plan route.
