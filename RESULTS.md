@@ -754,3 +754,7 @@ teacher exercises and loses on benchmark tasks. Weights show why: a large positi
 (+2.3) suits the self-made set (many boolean exercises whose 3 asserts are all True/False) and is wrong on benchmarks.
 Not adopted; hybrid stays. Lesson: self-made data shifts away from benchmark prompts in shape (example count, output
 types), so it can validate generic mechanisms but not tune weights.
+
+## R-0084 · 2026-12-27 · store di5 (di3 + 5,837 tiles: invent3 + 986 snippet-seeded invent4), dev
+Runs 52082079965 (HE), 52082081615 (MBPP). HE+ 20/85 (base 25), MBPP+ 57/183 (base 79): identical to di4 (R-0081).
+The first ~1k snippet-seeded tiles change nothing; the plateau holds at HE+ 20, MBPP+ 57–59.
