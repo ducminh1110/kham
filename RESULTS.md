@@ -831,3 +831,7 @@ w 0.3 → HE+ 21, MBPP+ 60; **w 0.6 → HE+ 22/85 (25.9%, at the M2 bar 25.6%), 
 Self-made validation (store di3, exclude_own): full stemming 86/400 vs baseline 93 (worse). w 0.6 check running.
 Caution: w was chosen among three values on dev, so HE+ 22 is a dev-selected number; M2 needs MBPP+ too (88) and a
 test-half confirmation, so nothing is claimed yet.
+Self-made validation, w 0.6: 85/400 vs baseline 93 (and 86 for full stemming). On data never used for selection,
+stemming hurts by 7–8 tasks, so the HE+ 22 at w 0.6 is treated as dev selection noise, not a method gain.
+Decision: --stem not adopted; default stays as R-0090 (HE+ 20, MBPP+ 61). The HE/70-style miss needs meaning-level
+matching, not suffix stripping.
