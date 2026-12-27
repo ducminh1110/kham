@@ -988,3 +988,9 @@ within budget), Mbpp/629 and Mbpp/118 (a new near-miss tile now outranks the rig
 Prediction (selfval +2..+5, MBPP +0..+3) half met: the held-out self-made set improves while dev drops by 1–2 per
 dataset. Dev default stays di11. Next: sleep phase (behaviour merge, m2sleep.py) over di12 so that duplicates add
 agreement instead of crowding the top-1,200 window.
+
+## R-0115 · 2026-12-27 · sleep merge over di12 (m2sleep.py): 63,796 → 50,330 tiles (13,466 merged)
+Runs 52170286433 (HE), 52170288308 (MBPP): **HE+ 19, MBPP+ 51** (di11 22 / 67; 4 HE and 17 MBPP losses). Merging by
+behaviour on generic probes (only 25,334 tiles ran on ≥ 3 probes) keeps the shortest code and pools words; it removes
+the distinct variants that handled the benchmark's edge cases and shifts word ranks. Refuted for dev; selfval run
+stopped. The merge would need task-type probes (edge cases) before it can be trusted. di11 stays the default.
