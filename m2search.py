@@ -34,6 +34,7 @@ ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'asser
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
 ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how many merged descriptions use them")
+ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -764,12 +765,16 @@ def retrieve(prompt, n_args, top):
             cos = T @ qv
             sc = [(k / kmax + args.sem * float(cos[i]), i) for k, i in sc]
     sc = [x for x in sc if x[0] > 0]
+    if args.exclude_own and CUR_OWN[0]:
+        # self-made validation (m2selfval.py): hide tiles with the exercise's own function name
+        sc = [x for x in sc if not TILES["tiles"][x[1]]["src"].endswith(":" + CUR_OWN[0])]
     sc.sort(reverse=True)
     return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
             [TILES["tiles"][i].get("n_merged", 1) for _, i in sc[:top]])
 
 
 RGLOBS = None
+CUR_OWN = [None]
 LAST_N_EV = [0]
 LAST_FITS = []
 LANG = None
@@ -991,6 +996,7 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
+    CUR_OWN[0] = t.get("own")
     prompt, name = t["prompt"], t["entry_point"]
     if args.dataset == "dream":
         ex = [(tuple(a), o) for a, o in t["examples"][: args.n_ex]]
@@ -1013,7 +1019,7 @@ def solve(item):
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
-        if args.retr < 0 and args.dataset != "dream":
+        if args.retr < 0 and (args.dataset != "dream" or args.exclude_own):
             tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or args.max_fit)
             if args.oracle and LAST_FITS:
                 # analysis only (dev half): every fitting tile as a separate sample, to see if the right one was there
