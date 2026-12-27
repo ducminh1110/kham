@@ -98,3 +98,8 @@ tiles; not in the published store.
 DeepSeek-V4.1-Flash served by AMD Token Lab (owner's account). Weights MIT; same teacher as D-017. Output kept only if
 it passes its own asserts in the sandbox and the benchmark decontamination. Corpus: /mnt/data/kham/corpus_invent5.
 Gemma and Meta models on the same service are not used (their terms restrict training other models on outputs).
+
+## codeparrot/github-code-clean (D-019, 2026-12-27)
+Hugging Face dataset, card licence Apache-2.0. Used: Python files whose per-file licence field is MIT, Apache-2.0,
+BSD-2/3, ISC, Unlicense or CC0. Benchmark-overlap files dropped (13-token windows vs HumanEval+/MBPP+). Token ids only,
+kept on /mnt/data/kham/pretrain/ids; not redistributed.

@@ -159,3 +159,13 @@ Decisions:
 4. **Generator**: a description-conditioned non-transformer generator (minGRU ≤ 50M) trained on the distilled
    (description, code) pairs, sampled and filtered by KHẢM's sandbox. Runs only when a free GPU is available
    (CLOUD_BUDGET 0); prior is low (R-0065; survey: no evidence for ≤ 50M generators), so it follows 1–3.
+
+## D-019 · 2026-12-27 · R2 generator pretraining on licensed GitHub Python
+Why: the MI300X generator (R-0089) produced junk after ~45M tokens; nearly all of that was the same 207k functions
+seen 2–4 times. A code generator needs hundreds of millions of distinct tokens before it writes valid programs.
+What: codeparrot/github-code-clean (dataset card Apache-2.0), Python files only, per-file licence MIT / Apache-2.0 /
+BSD / ISC / Unlicense / CC0 only (GPL family dropped). Decontamination: any file sharing a 13-token window with a
+HumanEval+ or MBPP+ prompt or canonical solution, or naming the benchmarks, is dropped (shard 1: 103 of 5,271).
+Scale: 48 shards ≈ 450M tokens (~22 s per shard on this CPU) → about two MI300X sessions per pass.
+Plan: pretrain (resume from ck_s2.pt) on these tokens, then a short finetune on teacher exercises, then sample.
+Data stays on /mnt/data (not pushed to GitHub).
