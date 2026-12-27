@@ -187,3 +187,8 @@ Unchanged: no transformer core, no other parties' weights, no benchmark data in 
 sandboxed execution, pre-registered predictions, test half touched ≤ 2 times.
 Use: a learned non-transformer GUIDE model (reads the task, scores tiles / templates / plan steps for the verified
 search of research/kham-planning.md), trained on teacher plans + self-play, instead of a free-text generator.
+
+## D-022 · 2026-12-27 · Transformers may be studied, not used
+Owner (chat): "ko đc dùng transformer nhưng có thể nghiên cứu transformer". KHẢM's core stays transformer-free and
+uses no transformer weights; reading and analysing transformer work (attention, multi-step reasoning, training
+methods of large labs) to carry ideas over into non-transformer form is allowed and encouraged.
