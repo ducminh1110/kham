@@ -322,3 +322,9 @@ examples, try single-site AST edits (operator swaps, int ±1, 0↔-1 index, min/
 toggle, `not` on return) of the top-30 word-ranked tiles; a mutant that fits all examples (and is robust) is used.
 Prediction: +0..+2 HE, +1..+4 MBPP on dev; risk: chance fits on 1–3 examples (watch losses: should be 0 because
 repair only runs when nothing fitted). Reports will count "solved by repair" separately.
+
+## 2026-12-27 night · Plans as a tile source
+R-0112: plan helpers (verified step-level functions with one-line docstrings) gave the HE gain that met the dev bar;
+the plan route itself (R-0111) did not. Scaling plan generation: corpus_plan1 (AMD, seeds 0–5999) and corpus_plan2
+(tokenrouter, seeds 6000–11999). Next store di12 when ~2k more plans and the rest of gap2 are in; prediction for di12:
+selfval +2..+5, MBPP+ +0..+3, HE+ ±1.
