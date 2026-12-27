@@ -743,3 +743,14 @@ K 8: HE+ 20 (base 26), MBPP+ 57 (base 79) · K 16: HE+ 19 (base 25), MBPP+ 58 (b
 No gain again: composition only runs when no tile fits, and composing word-retrieved pieces gives chance fits on
 1–3 examples (base +1, plus ±1). Agrees with "Library Learning Doesn't" (survey). Not adopted.
 Free Colab T4: HTTP 503 again, so the description-conditioned generator (D-018.4) waits for a GPU.
+
+## R-0083 · 2026-12-27 · learned tile choice (m2choice.py), trained on self-made exercises only
+Train: 742 self-made tasks (338 with fits, 123 where choice matters), listwise softmax over behaviour groups,
+14 generic features; 2-fold CV inside train: hybrid 165 → learned 174.
+Held-out self-made set (400 tasks, 169 with fits): oracle 107, hybrid 89, **learned 92** (+3; prediction 95–100 missed).
+Benchmark dev (runs 52079536696 / 52079538680, store di4): **HE+ 18 (−2), MBPP+ 55 (−2)** vs hybrid (R-0081 20 / 57).
+**Refuted** (pre-registered fail: MBPP+ < 57). Same pattern as R-0035: a ranker trained on teacher exercises gains on
+teacher exercises and loses on benchmark tasks. Weights show why: a large positive weight on "constant-predicate fit"
+(+2.3) suits the self-made set (many boolean exercises whose 3 asserts are all True/False) and is wrong on benchmarks.
+Not adopted; hybrid stays. Lesson: self-made data shifts away from benchmark prompts in shape (example count, output
+types), so it can validate generic mechanisms but not tune weights.
