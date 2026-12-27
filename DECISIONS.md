@@ -146,3 +146,16 @@ terms forbid using outputs to build competing models; Claude does not generate t
 Benchmark rules unchanged: no HumanEval/MBPP-derived prompts; every distilled function is decontaminated (m2decon,
 13-gram) and executed in the sandbox before it becomes a tile. Plan: open model writes self-contained functions +
 asserts for task descriptions taken from licensed docstrings; only functions that pass their asserts become tiles.
+
+## D-018 · 2026-12-27 · Owner: "làm luôn phần ghép mảnh và bộ sinh code … tối ưu khả năng hiểu … crawl thêm"
+Evidence: uniform topic invention has saturated (R-0069, R-0081); choice loses ~4% (R-0080); coverage is the main gap.
+Decisions:
+1. Stop topic invention (run 3 stopped at call 800); start **snippet-seeded invention** (OSS-Instruct, survey idea 4):
+   each teacher call is seeded with one licensed function from the 207k-function corpus (3,000 seeds) for diversity.
+   Output corpus_invent4, asserts saved (_tests.jsonl). Same decontamination and sandbox gate.
+2. **Composition** re-tested on store di4 (K 8, K 16): it failed on the old store (R-0059) because the needed pieces
+   were not retrieved; the distilled store has many small generic pieces, so the prior is higher than then.
+3. **Learned choice** (m2choice.py) trained on self-made exercises only (R-0079/R-0080); target ≤ 17/400 recoverable.
+4. **Generator**: a description-conditioned non-transformer generator (minGRU ≤ 50M) trained on the distilled
+   (description, code) pairs, sampled and filtered by KHẢM's sandbox. Runs only when a free GPU is available
+   (CLOUD_BUDGET 0); prior is low (R-0065; survey: no evidence for ≤ 50M generators), so it follows 1–3.
