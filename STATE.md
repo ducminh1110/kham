@@ -40,3 +40,12 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
   off. Library-docstring tasks: 919 tiles, net 0 (R-0066). Now running m2invent.py: invented exercise-style tasks over
   135 topics, decontaminated, each kept only if its own 3 asserts pass in the sandbox (~2.7 tiles/s).
 - Dev best: HE+ 11/85, MBPP+ 43–44/183. Next: build tiles from corpus_invent, merge, score, audit.
+
+## Update 2026-12-27 evening (R-0099…R-0108, D-020, D-021)
+- Best dev: **HE+ 21/85 (bar 22), MBPP+ 66/183 (bar 88)**, store di10 (54,082 tiles). Selfval 122/400.
+- Gains come only from verified teacher tiles, mostly gap-targeted (exercises seeded by selftrain failures).
+- D-020: minGRU generator paused (s3–s7 added nothing). D-021: owner relaxed training time, GPU, learned representations.
+- Refuted today: single-edit repair (R-0102), simple guided search (R-0104), learned description↔code matcher for
+  choice (R-0106), property-checked choice (R-0107).
+- Running: teacher plans (m2plans.py → corpus_plan1, KHAM-KL P2, research/kham-planning.md), gap1 teacher batch,
+  invent8; selftrain on di10 to seed the next gap batch. Re-test plans at ≥ 1.5k plans with PLANFIT logging.
