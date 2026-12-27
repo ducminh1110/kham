@@ -922,7 +922,12 @@ def tile_fits(code, ex):
     except BaseException:
         ok = False
     finally:
-        signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
+        while True:                      # the alarm can fire inside this cleanup; retry until the timer is off
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old)
+                break
+            except TileTO:
+                continue
     return ok
 
 
@@ -1131,15 +1136,17 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
                 if len(fits) >= max_fit:
                     break
         if not fits and args.plans and given is None:
-            n_try = 0
+          try:
             for code, pi, nrep in plan_programs(prompt, len(params)):
-                n_try += 1
                 if tile_fits(code, ex):
                     c, t, sig, cb, ec = tile_robust(code, ex)
+                    print("PLANFIT", CUR_OWN[1], nrep, PLANS["plans"][pi]["file"], file=sys.stderr, flush=True)
                     os.write(w, (json.dumps([0, c, t, sig, cb, ec, code, "plan%d:%d:%s" % (nrep, pi, PLANS["plans"][pi]["file"])]) + "\n").encode())
                     fits.append(1)
                     if len(fits) >= 4:
                         break
+          except BaseException:
+            pass
         if not fits and args.repair and given is None:
             for i, code in enumerate(cands[: args.repair]):
                 for m in tile_mutants(code):

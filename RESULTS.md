@@ -916,3 +916,10 @@ selftrain failures only) and new general tiles add 5 on the held-out self-made s
 Prediction (≥ +8 on uncovered tasks) failed: reordering a fixed operator list by tile tokens does not reach the
 long programs that are missing (median 66 AST nodes, research/reasoning-2026-12-27.md §1). The full HYSYNTH/Probe
 version is deferred; effort moves to plans (E5), which shorten programs instead of searching deeper.
+
+## R-0105 · 2026-12-27 · E5 first look: plan assembly with 183 teacher plans (plans_1), store di9, selfval
+`--plans plans_1.json.gz --plan_top 8 --step_top 6` (route used only when no tile fits): **solved 122** (base 121),
+1 gain (self/258, query-string parsing), 0 losses. The gain came from a related exercise's plan with its own
+helpers, i.e. recall of a rewrite, not new assembly. Plans are still being generated (target ~4.5k); next check at
+≥ 2k plans with PLANFIT logging (replaced steps per fit) so that synthesis (replaced ≥ 1) is counted apart from recall.
+Also fixed: an alarm firing inside tile_fits' cleanup could escape the forked child (plan programs are slower).
