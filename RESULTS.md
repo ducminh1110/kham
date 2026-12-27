@@ -835,3 +835,9 @@ Self-made validation, w 0.6: 85/400 vs baseline 93 (and 86 for full stemming). O
 stemming hurts by 7–8 tasks, so the HE+ 22 at w 0.6 is treated as dev selection noise, not a method gain.
 Decision: --stem not adopted; default stays as R-0090 (HE+ 20, MBPP+ 61). The HE/70-style miss needs meaning-level
 matching, not suffix stripping.
+
+## R-0093 · 2026-12-27 · store di7 (di6 + 2,889 teacher tiles: AMD 2,416, tokenrouter 430, invent6 43), dev
+Runs 52106882659 (HE), 52106884285 (MBPP). HE+ 20/85 (base 25), MBPP+ 61/183 (base 85, +1 base). Same plus score as
+di6. Curve so far (MBPP+): di4 57, di5 57, di6 61, di7 61 — gains come in steps, not per tile; ~25k more exercises
+at this rate would be needed even if the step rate held, which the oracle (R-0091: 83 with perfect choice) says it
+may not. Store di7 kept as default (no loss, more coverage).
