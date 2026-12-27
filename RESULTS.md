@@ -923,3 +923,14 @@ version is deferred; effort moves to plans (E5), which shorten programs instead 
 helpers, i.e. recall of a rewrite, not new assembly. Plans are still being generated (target ~4.5k); next check at
 ≥ 2k plans with PLANFIT logging (replaced steps per fit) so that synthesis (replaced ≥ 1) is counted apart from recall.
 Also fixed: an alarm firing inside tile_fits' cleanup could escape the forked child (plan programs are slower).
+
+## R-0106 · 2026-12-27 · D-021 learned description↔code matcher (m2enc.py) for tile choice
+Dual encoder, no transformer: hashed word/bigram bag (description) and code-token / identifier-part / AST-node bag
+(code) → EmbeddingBag(2^18×256) + residual MLP, in-batch InfoNCE, 8 epochs on CPU (minutes). Trained on 25,914
+verified teacher (description, code) pairs, selfval sources excluded, docstrings removed and function names replaced
+by `_tile` as in the store. Held-out pairs: top-1 of 1,000 = 53.5%, top-10 = 85.1% (it does learn the relation).
+Choice among fitting tiles (m2choice labeled dumps): selfval 169 tasks with fits — oracle 107, hybrid 89,
+encoder only 82, agreement then encoder 84; selftrain 338 — oracle 198, hybrid 165, encoder 147, mixed 164.
+Prediction (≥ +3 over hybrid) failed. Distinguishing fits that all match the examples needs finer meaning than a
+bag-level matcher gives (e.g. "any duplicate" vs "adjacent duplicate" share almost all tokens). Kept for retrieval
+experiments (finding candidates the IDF word match misses).
