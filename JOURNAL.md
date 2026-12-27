@@ -308,3 +308,10 @@ resume from /mnt/data/kham/m2/gen/amd/ck_s2.pt.
 The 3,000-seed pool (snippets.jsonl) was being cycled a second time. New pool snippets2.jsonl: 20,000 other licensed
 functions (funcs.txt, 120–1500 chars, not in the first pool). AMD run → corpus_invent7 (4 workers, ~30 verified/min),
 tokenrouter run → corpus_invent8 (second half of the pool). Next store rebuild at +4k exercises.
+
+## 2026-12-27 · Gap-targeted teacher (active curriculum, no benchmark data)
+KHẢM (di8) solves 244/742 of the self-made TRAIN exercises (selftrain.jsonl; selfval untouched). The 498 failures'
+reference functions become teacher seeds (gap_snippets.jsonl), 3 calls each (1,494 calls) → corpus_gap1, AMD key.
+The general AMD run (corpus_invent7) is paused at call 375 (restart with --start 375). Prediction: gap tiles raise the
+self-made VAL score more per tile than general tiles did (di7→di8: +23 on val from 3,981 tiles); effect on
+HumanEval+/MBPP+ dev: 0..+3. Validation stays on selfval (different exercises) and dev.
