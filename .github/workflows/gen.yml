@@ -1,0 +1,61 @@
+name: gen
+# D-016: sample candidate solutions from the KHAM-R2 generator (minGRU, no attention) on CPU runners.
+# Only text is produced here; candidates are executed later, inside the sandbox of the m2 workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      release: {description: "release tag with ckpt.pt, tok.json, prompts_dev.jsonl", default: "gen-r2-v1"}
+      shards:  {description: "parallel jobs", default: "16"}
+      n:       {description: "samples per task", default: "64"}
+      temp:    {description: "temperature", default: "0.8"}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      idx: ${{ steps.p.outputs.idx }}
+    steps:
+      - id: p
+        run: echo "idx=$(python3 -c 'import json;print(json.dumps(list(range(int("${{ inputs.shards }}")))))')" >> "$GITHUB_OUTPUT"
+  sample:
+    needs: plan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.idx) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Install
+        run: pip install -q torch numpy tokenizers
+      - name: Fetch generator
+        run: |
+          for f in ckpt.pt tok.json prompts_dev.jsonl; do
+            curl -sSL -o $f "https://github.com/${{ github.repository }}/releases/download/${{ inputs.release }}/$f"
+          done
+          ls -la
+          python - <<'PY'
+          lines = open("prompts_dev.jsonl").read().splitlines()
+          s, n = ${{ matrix.shard }}, ${{ inputs.shards }}
+          open("prompts_shard.jsonl", "w").write("\n".join(lines[s::n]) + "\n")
+          print(len(lines[s::n]), "tasks")
+          PY
+      - name: Sample
+        run: |
+          python -u m2gru.py sample --ckpt ckpt.pt --tok tok.json --prompts prompts_shard.jsonl \
+            --n ${{ inputs.n }} --temp ${{ inputs.temp }} --max_new 200 --out samples_${{ matrix.shard }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with: {name: "samples_${{ matrix.shard }}", path: "samples_${{ matrix.shard }}.jsonl"}
+  merge:
+    needs: sample
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "samples_*", merge-multiple: true}
+      - run: cat samples_*.jsonl | gzip > gen_samples.jsonl.gz; zcat gen_samples.jsonl.gz | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: gen_samples, path: gen_samples.jsonl.gz}
