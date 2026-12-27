@@ -881,3 +881,8 @@ cap 12 → 19 / 60 (cap 3: 20 / 65). Refuted: big teacher clusters are as often 
 prompt+sample: s3 0.264, s4 0.191, s5 0.304, s6 0.239. As --gen fallback on di8: MBPP+ 65 (run 52128947205),
 HE run 52128945193 (see artifact), unchanged. The pretraining curve is flattening; next session (7) fine-tunes ck_s6 on 44,747
 verified teacher exercises (5.1M tokens, 12% held out as the val tail) mixed with 42M general tokens, lr 2e-4.
+
+## R-0099 · 2026-12-27 · generator session 7: fine-tune on 44,747 verified teacher exercises, dev
+Resume ck_s6, ft7 mix (42M general + teacher ×4, 12% of teacher held out as val), lr 2e-4, 9 min: held-out teacher
+val 2.13 → 1.96; parse rate 0.286 (s6 0.239). As --gen fallback on di8: HE+ 20, MBPP+ 65 (runs 52132058845,
+52132060917): no change. Samples read by hand are still not working code.

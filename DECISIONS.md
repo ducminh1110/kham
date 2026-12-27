@@ -169,3 +169,11 @@ HumanEval+ or MBPP+ prompt or canonical solution, or naming the benchmarks, is d
 Scale: 48 shards ≈ 450M tokens (~22 s per shard on this CPU) → about two MI300X sessions per pass.
 Plan: pretrain (resume from ck_s2.pt) on these tokens, then a short finetune on teacher exercises, then sample.
 Data stays on /mnt/data (not pushed to GitHub).
+
+## D-020 · 2026-12-27 · Pause the R2 minGRU generator
+Evidence: five MI300X sessions (s3–s7, 166M params, 508M tokens incl. a teacher fine-tune) moved validation loss
+3.30 → 2.57 (general) / 1.96 (teacher), parse rate 19–30%, and added **zero** solved dev tasks (R-0094..R-0099). All
+score gains since di6 came from teacher tiles (MBPP+ 61 → 65). The pre-stated stop rule (owner chat, s7 decides)
+applies. Paused, not deleted: ck_s7 is kept on /mnt/data. Resume only with a clear new reason (e.g. much more licensed
+data, or a sample-and-verify setup that shows ≥1 extra solved self-made task first). Effort moves to gap-targeted
+teacher tiles (corpus_gap1) and choice.
