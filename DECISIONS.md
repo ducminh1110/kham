@@ -177,3 +177,13 @@ score gains since di6 came from teacher tiles (MBPP+ 61 → 65). The pre-stated 
 applies. Paused, not deleted: ck_s7 is kept on /mnt/data. Resume only with a clear new reason (e.g. much more licensed
 data, or a sample-and-verify setup that shows ≥1 extra solved self-made task first). Effort moves to gap-targeted
 teacher tiles (corpus_gap1) and choice.
+
+## D-021 · 2026-12-27 · Owner relaxes three constraints
+Owner (chat, 2026-12-27): "nới lỏng cho nha: Chấp nhận training dài hơn. Cho phép sử dụng GPU khi cần. Có thể học
+biểu diễn, quan hệ và chiến lược suy luận từ dữ liệu."
+Now allowed: longer training runs; GPU whenever useful (MI300X sessions, Colab); learned representations,
+relations and search/reasoning policies (neural or counting), trained from data.
+Unchanged: no transformer core, no other parties' weights, no benchmark data in training or tables, licensed data,
+sandboxed execution, pre-registered predictions, test half touched ≤ 2 times.
+Use: a learned non-transformer GUIDE model (reads the task, scores tiles / templates / plan steps for the verified
+search of research/kham-planning.md), trained on teacher plans + self-play, instead of a free-text generator.
