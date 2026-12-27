@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - name: Install
-        run: pip install -q torch numpy tokenizers
+        run: pip install -q torch numpy "tokenizers==0.23.3"
       - name: Fetch generator
         run: |
           for f in ckpt.pt tok.json prompts_dev.jsonl; do
