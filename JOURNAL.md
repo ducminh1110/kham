@@ -284,3 +284,6 @@ R-0071 (tile_pick agree, di3, window 1200): HE+ 19/85 (22.4%), MBPP+ 55/183. vs 
 MBPP −3 (129, 131, 605). Found: repo() treats all of corpus_invent as ONE source, so agreement between independently
 generated and separately verified distilled functions is ignored. R-0072: --agree_files 1 (each distilled file its
 own source) with hybrid caps 2 and 3. Prediction: HE 18–21, MBPP 58–62. Fail: both below R-0070.
+
+## 2026-12-27 · R-0075 pre-registration: --max_fit 24 / 48 (agreement over more fitting tiles)
+Prediction: MBPP+ 58 → 60–66, HE+ 19 → 19–21. Fail: both ≤ R-0072.

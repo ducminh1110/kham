@@ -674,3 +674,11 @@ Main loss now: base → plus (HE 23→19, MBPP 80→58): chosen tiles fit the sh
 ## R-0073 · 2026-12-27 · tile window 2,400 (default rule of R-0072), dev
 Runs 52060976996 (HE), 52060979306 (MBPP). HE+ 19/85 (base 24), MBPP+ 58/183 (base 80): same as window 1,200.
 The window is saturated; next: oracle over fitting tiles to split the remaining loss into coverage vs choice.
+
+## R-0074 · 2026-12-27 · oracle over fitting tiles, current default (store di3), dev
+Runs 52062047266 (HE), 52062049142 (MBPP), --oracle 40; samples checked locally in bubblewrap with m2oracle_eval.py.
+HE: 37 tasks have fitting tiles, **21 have at least one tile that passes base+plus** (solved: 19).
+MBPP: 127 tasks have fitting tiles, **72 have a passing one** (solved: 58).
+So ~14 MBPP tasks are lost to the choice among fitting tiles, and many tasks hit the 40-fit cap with 0 passing.
+Found: in normal runs the child stops after 8 fitting tiles (max_fit = 8), so agreement only sees the first 8 by
+word rank; with ~30k tiles and many independent teacher samples this hides most of the agreement. Next: --max_fit.

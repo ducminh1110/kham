@@ -33,6 +33,7 @@ ap.add_argument("--evals", type=int, default=0, help="deterministic budget: max 
 ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'assert f(x)', 'assert not f(x)', '(f(x)) == y'")
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
+ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
 ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
@@ -1007,7 +1008,7 @@ def solve(item):
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
         if args.retr < 0 and args.dataset != "dream":
-            tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or 8)
+            tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or args.max_fit)
             if args.oracle and LAST_FITS:
                 # analysis only (dev half): every fitting tile as a separate sample, to see if the right one was there
                 with open(OUT / f"{args.tag}_oracle.jsonl", "a") as g:
