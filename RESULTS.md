@@ -850,3 +850,12 @@ MBPP+ 61–62 (generator too young to solve new tasks).
 Result (runs 52117249100 HE, 52117250896 MBPP; --gen assets/gen_amd3.jsonl.gz, store di7): HE+ 20/85, MBPP+ 61/183,
 identical to di7 alone — no generated sample both fits the examples and adds a task. As predicted. Session 4 (part B,
 resume ck_s3) started right after; the generator keeps training between scoring runs.
+
+## R-0095 · 2026-12-27 · store di8 (di7 + 3,981 teacher tiles: AMD 3,038, tokenrouter 943), dev
+Runs 52119381229 (HE), 52119383731 (MBPP). **HE+ 20/85, MBPP+ 65/183 (35.5%, new best, +4 vs di7, 0 lost)**.
+Gains Mbpp/87, 63, 562, 563, each from a new AMD teacher tile written for a different everyday task
+(merge_precedence, max_channel_spread over RGB pixels, max_key_width, extract_quoted_values); checked by hand — none
+restates an MBPP task. Teacher coverage is still the lever that moves MBPP; curve MBPP+ di6 61 → di7 61 → di8 65.
+Self-made check (di8) running. Default store → di8.
+Generator session 4 (MI300X, part B, resume ck_s3): +65M tokens, val 3.04 → 2.78 at 262M tokens total; ck_s4 and
+60 samples × 268 dev prompts saved (assets/gen_amd4.jsonl.gz); scoring as --gen fallback on di8 running.
