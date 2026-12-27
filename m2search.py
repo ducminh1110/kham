@@ -35,6 +35,7 @@ ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-pre
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
 ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how many merged descriptions use them")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -774,7 +775,7 @@ def retrieve(prompt, n_args, top):
 
 
 RGLOBS = None
-CUR_OWN = [None]
+CUR_OWN = [None, None]
 LAST_N_EV = [0]
 LAST_FITS = []
 LANG = None
@@ -956,6 +957,12 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
             pass
     global LAST_FITS
     LAST_FITS = [cands[f[0]] for f in fits]
+    if args.dump_fits and fits:
+        # choice-model data: every fitting tile with its rank, robustness, behaviour key and source
+        with open(OUT / f"{args.tag}_fits.jsonl", "a") as g:
+            g.write(json.dumps({"task_id": CUR_OWN[1], "params": params, "fits": [
+                dict(i=f[0], c=f[1], t=f[2], sig=f[3], cb=f[4], ec=f[5], src=srcs[f[0]], nm=nmerged[f[0]],
+                     code=cands[f[0]]) for f in fits]}) + "\n")
     if not fits:
         return None
     if args.tile_checks == 1:
@@ -996,7 +1003,7 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
-    CUR_OWN[0] = t.get("own")
+    CUR_OWN[0] = t.get("own"); CUR_OWN[1] = tid
     prompt, name = t["prompt"], t["entry_point"]
     if args.dataset == "dream":
         ex = [(tuple(a), o) for a, o in t["examples"][: args.n_ex]]

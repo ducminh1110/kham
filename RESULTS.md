@@ -725,3 +725,8 @@ Default flags (cap 3, max_fit 24, budget 10, local, 4 workers, bubblewrap): fits
 (23.3%). The fit→hidden gap (208 → 93) mirrors the benchmarks' base→plus loss, so this set measures the same
 weakness with 400 tasks and no benchmark data. Choice rules are tuned here from now on; benchmark dev is used to
 confirm.
+
+## R-0080 · 2026-12-27 · self-made set: oracle over fitting tiles (--oracle 40)
+Tasks with a fitting tile: 169/400; with a *correct* fitting tile: **107**; default rule solves 93 (90 from tiles +
+3 from expression search). Choice loses 17 tasks (4%); coverage is the larger gap (231 tasks have no correct
+fitting tile). A learned choice model can recover at most ~17/400 here (and ~13 MBPP / 2 HE on benchmark dev).
