@@ -33,3 +33,10 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
 - D-016: next layer is an R2 generator (small non-transformer, from scratch, licensed Python with docstrings,
   one GPU session, ≤ 20% compute) whose samples KHẢM filters and ranks. Data: decontaminated functions from the
   harvested corpora (m2decon.py).
+
+## Update 2026-12-27 early morning (R-0063…R-0066, D-016, D-017)
+- D-016 KHAM-R2 generator (minGRU 30.4M, no attention) trained 2 h on Colab T4: samples add nothing (R-0065); parked.
+- D-017 (owner allowed distillation): teacher deepseek-v4.1-flash (MIT, open weights) via the owner's router, thinking
+  off. Library-docstring tasks: 919 tiles, net 0 (R-0066). Now running m2invent.py: invented exercise-style tasks over
+  135 topics, decontaminated, each kept only if its own 3 asserts pass in the sandbox (~2.7 tiles/s).
+- Dev best: HE+ 11/85, MBPP+ 43–44/183. Next: build tiles from corpus_invent, merge, score, audit.
