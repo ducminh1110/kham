@@ -653,3 +653,8 @@ M2 gap now: HE+ needs 22/85 (5 more), MBPP+ needs 88/183 (30 more).
 Runs 52055017483 (HE), 52055019244 (MBPP). HE+ 16/85 (18.8%, base 21), MBPP+ 59/183 (32.2%, base 78).
 vs R-0068 (17,961 new tiles): HE −1, MBPP +1: within tile-crowding noise; no clear gain from the last 1.4k tiles.
 Teacher API rate-limited (HTTP 429) since ~04:00 UTC; more invention waits for the quota.
+
+## R-0070 · 2026-12-27 · store di3, tile window 1,200 (was 600), dev
+Runs 52056066361 (HE), 52056067888 (MBPP). **HE+ 18/85 = 21.2%** (base 23), MBPP+ 58/183 = 31.7% (base 79).
+vs R-0069 (window 600): HE +2, MBPP −1. Base→plus loss is large (HE 23→18, MBPP 79→58): many chosen tiles fit the
+shown examples but fail hidden edge cases; tile choice among fitting candidates is now the main loss.
