@@ -730,3 +730,9 @@ confirm.
 Tasks with a fitting tile: 169/400; with a *correct* fitting tile: **107**; default rule solves 93 (90 from tiles +
 3 from expression search). Choice loses 17 tasks (4%); coverage is the larger gap (231 tasks have no correct
 fitting tile). A learned choice model can recover at most ~17/400 here (and ~13 MBPP / 2 HE on benchmark dev).
+
+## R-0081 · 2026-12-27 · store di4 (di3 + 3,660 invent3 tiles), dev, default flags of R-0075
+Runs 52073596482 (HE), 52073598316 (MBPP). **HE+ 20/85 (23.5%, base 25)**, MBPP+ 57/183 (31.1%, base 79).
+Prediction: HE met (19–21), MBPP missed (59–63). Net −1 task: more invented tiles on new topics no longer move the
+total; adding tiles helps one dataset and crowds the other. Saturation of uniform invention confirmed (R-0069).
+Next: targeted coverage (failure-driven, V2/LLM2LLM, on self-made tasks) and the learned choice model.
