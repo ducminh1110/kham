@@ -841,3 +841,9 @@ Runs 52106882659 (HE), 52106884285 (MBPP). HE+ 20/85 (base 25), MBPP+ 61/183 (ba
 di6. Curve so far (MBPP+): di4 57, di5 57, di6 61, di7 61 — gains come in steps, not per tile; ~25k more exercises
 at this rate would be needed even if the step rate held, which the oracle (R-0091: 83 with perfect choice) says it
 may not. Store di7 kept as default (no loss, more coverage).
+
+## R-0094 · 2026-12-27 · R2 generator session 3 (MI300X, D-019 pretraining data)
+Resume ck_s2 → ck_s3: 13 min, +98M tokens of permissively licensed GitHub Python + licensed functions + teacher x3
+(part A). Val (last shard tail, new set) 3.55 → 2.94; total tokens seen 197M. 60 samples × 268 dev prompts done in
+the session (~6 min). Junk rate is still high by eye. Prediction before scoring as --gen fallback on di7: HE+ 20–21,
+MBPP+ 61–62 (generator too young to solve new tasks).
