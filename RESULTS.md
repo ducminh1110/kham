@@ -611,3 +611,17 @@ Teacher deepseek-v4.1-flash-1214 (MIT) via an OpenAI-compatible router, thinking
 pass in the sandbox), 55 failed their asserts, 9 bad format; ~2.5 s per call. First trial lost to a sandbox bug
 (temp dir under /tmp, hidden by the sandbox tmpfs → every run "failed"); fixed and checked (pass / fail / no network).
 Full run started: remaining 32,356 tasks, 16 workers, ~1.2 tasks/s (≈ 7.5 h), output /mnt/data/kham/corpus_distill.
+
+## R-0065 · 2026-12-27 · D-016 KHAM-R2 v1 samples as last fallback, dev · R2
+Generator: minGRU 30.4M, Colab T4 run ended by Colab at step ~15,500 (123 min, val 2.25 nats/token); checkpoint at
+step 15,000 used. Sampling on 16 GitHub ARM runners (Colab T4 refused, HTTP 503): 64 samples × 268 dev tasks,
+66% parse as Python. Score: HE+ 11/85, MBPP+ 43/183 (unchanged vs R-0056). Prediction (11–13 / 43–46) met at its
+low end only. Samples rarely form valid bodies (e.g. HumanEval/72 0/64 parse). Conclusion: a 30M model trained
+for 2 GPU-hours does not add solutions; parked (not deleted) until more compute.
+
+## R-0066 · 2026-12-27 · D-017 store + 919 distilled tiles, dev · R0 runtime, distilled pieces
+Store: R-0050 tiles + 919 tiles distilled from deepseek-v4.1-flash (first ~2,300 docstring tasks; imports hoisted so
+the builder accepts them; 923 of ~1,660 verified files became tiles). Score: HE+ 11/85 (base 17, was 16),
+MBPP+ 43/183 (base 59, was 57). Audit: 4 MBPP+ passes now come from distilled tiles, but other tasks moved, net 0.
+Prediction (HE 11–14, MBPP 44–50) not met for MBPP. Reading: tasks taken from library docstrings are too far from
+exercise-style problems; next: distil invented exercise-style tasks (decontaminated), not library docstrings.
