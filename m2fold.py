@@ -52,8 +52,14 @@ def fold_search(params, ex, budget, G, consts=("0", "1", "2")):
     t_end = time.time() + budget
     try:
         return _run(params, ex, t_end, G, consts)
+    except _TO:
+        return []
     finally:
-        signal.signal(signal.SIGALRM, old)
+        while True:                      # a pending alarm may fire during cleanup; retry until it is off
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old); break
+            except _TO:
+                continue
 
 
 def _run(params, ex, t_end, G, consts):

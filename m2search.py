@@ -1364,8 +1364,9 @@ def solve(item):
             try:
                 from m2fold import fold_search
                 fl = fold_search(params, ex, args.fold, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
-            except Exception:
+            except BaseException:
                 fl = []
+            signal.setitimer(signal.ITIMER_REAL, 0)
             if fl:
                 tile = fl[0]
                 print("FOLDFIT", tid, file=sys.stderr)
