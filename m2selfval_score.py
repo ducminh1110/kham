@@ -30,10 +30,10 @@ print(json.dumps(out))
 '''
 tasks = {json.loads(l)["task_id"]: json.loads(l) for l in open(sys.argv[1])}
 jobs = []
-for l in open(sys.argv[2]):
+for n, l in enumerate(open(sys.argv[2])):
     r = json.loads(l); s = r.get("solution", ""); i = s.find("\nimport math")
     if r["task_id"] in tasks and i >= 0 and "def _f(" in s:
-        jobs.append(dict(id=r["task_id"], code=s[i:], hidden=tasks[r["task_id"]]["hidden"]))
+        jobs.append(dict(id=f"{r['task_id']}#{n}", code=s[i:], hidden=tasks[r["task_id"]]["hidden"]))
 os.makedirs("/mnt/data/kham/sbx", exist_ok=True); res = {}
 for c in range(0, len(jobs), 100):
     with tempfile.TemporaryDirectory(dir="/mnt/data/kham/sbx") as d:
@@ -46,4 +46,10 @@ for c in range(0, len(jobs), 100):
             res.update(json.loads(r.stdout.strip().splitlines()[-1]))
         except Exception as e:
             print("chunk failed", c, str(e)[:80])
-print(json.dumps({"tasks": len(tasks), "with_solution": len(jobs), "solved": sum(res.values())}))
+per = {}
+for k, v in res.items():
+    t = k.split("#")[0]; per[t] = per.get(t, False) or v
+if len(sys.argv) > 3:
+    json.dump(per, open(sys.argv[3], "w"))
+print(json.dumps({"tasks": len(tasks), "with_solution": len({j["id"].split("#")[0] for j in jobs}),
+                  "solved": sum(per.values()), "samples": len(jobs), "passing_samples": sum(res.values())}))

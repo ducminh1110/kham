@@ -717,3 +717,11 @@ then re-validate. m2invent.py now stores asserts for every kept exercise.
 cap 1: HE+ 17, MBPP+ 60 · cap 2: 18 / 59 · cap 3 (R-0075): 19 / 59 · cap 6: 19 / 57.
 All within ±2 tasks: the choice rule is at a plateau on dev; further tuning on benchmark dev risks overfitting.
 Keep cap 3. Next: a non-benchmark validation set for choice, built from self-made exercises with saved asserts.
+
+## R-0079 · 2026-12-27 · self-made validation set for tile choice (m2selfval.py), default rule (R-0075)
+400 teacher exercises from corpus_invent3 (not in store di3; tiles with the same function name hidden), 3 shown
+examples (the asserts' calls), 5–20 hidden pairs each (generic mutations answered by the verified solution).
+Default flags (cap 3, max_fit 24, budget 10, local, 4 workers, bubblewrap): fits found 208/400, **solved 93/400**
+(23.3%). The fit→hidden gap (208 → 93) mirrors the benchmarks' base→plus loss, so this set measures the same
+weakness with 400 tasks and no benchmark data. Choice rules are tuned here from now on; benchmark dev is used to
+confirm.
