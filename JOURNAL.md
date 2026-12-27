@@ -340,3 +340,9 @@ MBPP dev has 55 tasks with only wrong fits; many are yes/no with one example ("d
 --text_consts 1 adds integers written in the description to the search constants; --const_first 1 lets a yes/no task
 with ≤ 2 examples take an expression that uses such a constant before tiles. Generic (rule 7.3: any number in any
 description). Prediction: MBPP+ +1..+4, HE+ ±0, selfval ±1.
+
+## 2026-12-27 night · Pre-registered R-0119: KHẢM-S1 loop synthesis (owner: "make it think up solutions")
+m2fold.py builds accumulator loops (init / for x in seq / optional if / acc = step / post) from small expressions,
+pruned by behaviour, simplest first, checked on the examples — no store lookup. Toy checks: counts vowels, factorial,
+sum of elements > k, reverse found in < 5 s. Used only when tiles and expressions fail (--fold 8). Reported apart:
+FOLDFIT tasks are solved by synthesis, not retrieval. Prediction: selfval +2..+6, MBPP+ +1..+3, HE+ ±1.

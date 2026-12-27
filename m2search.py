@@ -45,6 +45,7 @@ ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fit
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
+ap.add_argument("--fold", type=float, default=0, help="KHAM-S1: seconds for accumulator-loop synthesis (m2fold.py) when tiles and expressions fail")
 ap.add_argument("--text_consts", type=int, default=0, help="R-0118: integers named in the task description become search constants")
 ap.add_argument("--const_first", type=int, default=0, help="R-0118: yes/no tasks with <= 2 examples: an expression using a text constant beats tiles")
 ap.add_argument("--plans", default="", help="KHAM-KL P2: plans json.gz in assets; when no tile fits, assemble retrieved plans step by step")
@@ -1359,6 +1360,15 @@ def solve(item):
                 GLOBS.pop(n)
         if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
+        if not sol and not tile and args.fold and ex:
+            try:
+                from m2fold import fold_search
+                fl = fold_search(params, ex, args.fold, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
+            except Exception:
+                fl = []
+            if fl:
+                tile = fl[0]
+                print("FOLDFIT", tid, file=sys.stderr)
         if not sol and not tile and args.gen:
             gt = gen_tiles(tid, params)
             if gt:
