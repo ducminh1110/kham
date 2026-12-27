@@ -736,3 +736,10 @@ Runs 52073596482 (HE), 52073598316 (MBPP). **HE+ 20/85 (23.5%, base 25)**, MBPP+
 Prediction: HE met (19–21), MBPP missed (59–63). Net −1 task: more invented tiles on new topics no longer move the
 total; adding tiles helps one dataset and crowds the other. Saturation of uniform invention confirmed (R-0069).
 Next: targeted coverage (failure-driven, V2/LLM2LLM, on self-made tasks) and the learned choice model.
+
+## R-0082 · 2026-12-27 · composition retest on store di4 (D-018), dev
+Runs 52076360870/52076362773 (--compose 8), 52076364575/52076366395 (--compose 16).
+K 8: HE+ 20 (base 26), MBPP+ 57 (base 79) · K 16: HE+ 19 (base 25), MBPP+ 58 (base 80) · no compose (R-0081): 20 / 57.
+No gain again: composition only runs when no tile fits, and composing word-retrieved pieces gives chance fits on
+1–3 examples (base +1, plus ±1). Agrees with "Library Learning Doesn't" (survey). Not adopted.
+Free Colab T4: HTTP 503 again, so the description-conditioned generator (D-018.4) waits for a GPU.
