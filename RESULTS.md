@@ -965,3 +965,13 @@ failed. Reading: a teacher plan is the skeleton of one specific task; unseen tas
 the arity, and swapping steps by description words mostly produces example-fitting accidents. Plan generation keeps
 running only because its helpers are verified step-level tiles with one-line descriptions (to be tested as store
 additions), not for the plan route.
+
+## R-0112 · 2026-12-27 · store di11 (di10 + 1,089 gap2 tiles + 4,312 plan tiles: helpers and rewritten mains)
+Runs 52156645944 (HE), 52156647934 (MBPP): **HE+ 22/85 (25.9%, reaches the dev bar 25.6%), MBPP+ 67/183 (36.6%;
+bar 88)**. HE gain HumanEval/7 from `corpus_plan1/plan_filter_titles…:filter_by_substring`, a one-line helper the
+teacher wrote when decomposing an accent-insensitive title filter (seed corpus_invent5/filter_titles); token
+similarity to the canonical solution 0.11; the helper's generic name equals the HE entry point (noted, not removed:
+no benchmark text was shown to the teacher; the task is trivial). MBPP gains Mbpp/629 (even numbers), Mbpp/118
+(split on spaces), loss Mbpp/297. Selfval: **125/400** (di10 122). Reading: plan decomposition pays off as a source
+of verified step-level tiles with one-line descriptions, not as a plan route (R-0111).
+M2 status: HE dev bar met, MBPP dev 67/88; the test half is not touched until both dev bars are met.
