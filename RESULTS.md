@@ -688,3 +688,18 @@ Runs: mf24 52063284343 (HE) / 52063286075 (MBPP); mf48 52063287822 (HE) / 520632
 Both: HE+ 19/85 (22.4%), **MBPP+ 59/183 (32.2%)** (base 82 / 83). Prediction (MBPP 60–66) missed: +1 only.
 Adopted max_fit 24 (same score as 48, cheaper). Next: V1 of research/kham-v1-proposal.md (concepts via the sleep
 merge on the distilled store, keeping all member words and sources).
+
+## R-0076 · 2026-12-27 · V1 (research/kham-v1-proposal.md): concept store di3s (sleep merge of di3) ± meaning profile, dev
+Store: 30,324 tiles → 25,314 concepts (1,568 merged groups). Default flags of R-0075 + --funcs funcs_di3s.json.gz.
+Runs 52064852987 / 52064854668 (--profile 0), 52064856048 / 52064857555 (--profile 1).
+| | HE+ dev | MBPP+ dev |
+|---|---|---|
+| R-0075 (no merge) | 19 | 59 |
+| merge, profile 0 | 15 | 48 |
+| merge, profile 1 | 15 | 46 |
+**V1 refuted as built**: merging the distilled store loses 4 HE and 11 MBPP tasks; the profile adds nothing.
+Likely cause (not yet checked): the merge keeps the shortest member's code and its union word set; for distilled
+files, the shortest member is often a less general version, and the union of words dilutes the IDF ranking that
+puts the right concept in the window. R-0050 (merge on library tiles) was neutral, so the harm is specific to
+teacher samples. Decision: keep the unmerged store as default; concepts kept only as an index over members (no code
+replacement) if revisited. Next: choice experiments from the surveys (N2 property checks, I2 grounded lexicon).
