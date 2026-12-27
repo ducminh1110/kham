@@ -870,3 +870,8 @@ HE tasks with a passing fitting tile **22** (di6: 22), MBPP **86** (di6: 83). So
 2 HE and 21 MBPP tasks. Ceiling with perfect choice is still below the MBPP bar (86 < 88), HE reaches it (22).
 Generator s5 (resume ck_s4 on part A, 12 min, val 2.78 → 2.60 at 360M tokens): as --gen fallback on di8 → HE+ 20,
 MBPP+ 65 (runs 52124779930/52124781741), no change. Session 6 (part B, resume ck_s5) running.
+
+## R-0097 · 2026-12-27 · agreement cap 4 / 6 / 12 (store di8), dev
+Hypothesis (from R-0096 misses, e.g. Mbpp/224 where 12 bit_count tiles lose to a parity tile at the cap of 3): a
+higher cap recovers choice losses. Prediction: MBPP +2..+5. Result: cap 4 → HE 19 / MBPP 64; cap 6 → 19 / 62;
+cap 12 → 19 / 60 (cap 3: 20 / 65). Refuted: big teacher clusters are as often wrong as right; cap stays 3.
