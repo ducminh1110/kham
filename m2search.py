@@ -40,7 +40,7 @@ ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_
 ap.add_argument("--bool_rank", type=int, default=0, help="yes/no tasks: only tiles with word rank below this")
 ap.add_argument("--min_cov", type=float, default=0.0, help="yes/no tasks: minimum task-word coverage of a fitting tile")
 ap.add_argument("--min_cov_other", type=float, default=0.0)
-ap.add_argument("--stem", type=int, default=0, help="light stemming in word retrieval")
+ap.add_argument("--stem", type=float, default=0, help="light stemming in word retrieval")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
@@ -756,7 +756,11 @@ def retrieve(prompt, n_args, top):
             for t in TILES["tiles"]:
                 t["ks"] = sorted({stem(w) for w in t["k"]})
             TILES["sidf"] = sidf
-        q = {stem(w) for w in q}; idf = TILES["sidf"]
+        if args.stem < 1:
+            qs = {stem(w) for w in q}; sidf = TILES["sidf"]
+            STEMSC[:] = [sum(sidf.get(w, 0) for w in t["ks"] if w in qs) for t in TILES["tiles"]]
+        else:
+            q = {stem(w) for w in q}; idf = TILES["sidf"]
     qw = {w: 1.0 for w in q}
     if args.expand:
         # word-meaning tiles (lang.py): add near words of each task word, weighted by similarity
@@ -780,6 +784,9 @@ def retrieve(prompt, n_args, top):
             kmax = max((x[0] for x in sc), default=0) or 1.0
             cos = T @ qv
             sc = [(k / kmax + args.sem * float(cos[i]), i) for k, i in sc]
+    if args.stem and args.stem < 1:
+        # blend: exact-word score dominates, stem matches add a fraction (R-0092: full stemming reshuffled MBPP)
+        sc = [(k + args.stem * STEMSC[i], i) for k, i in sc]
     sc = [x for x in sc if x[0] > 0]
     if args.exclude_own and CUR_OWN[0]:
         # self-made validation (m2selfval.py): hide tiles with the exercise's own function name
@@ -795,6 +802,7 @@ def retrieve(prompt, n_args, top):
 
 RGLOBS = None
 LAST_COV = []
+STEMSC = []
 SPECIAL = {"maximum": "max", "minimum": "min", "maximal": "max", "minimal": "min", "largest": "max", "smallest": "min",
            "biggest": "max", "greatest": "max", "lowest": "min", "highest": "max", "multiply": "mul", "multiplication": "mul",
            "product": "mul", "addition": "add", "subtract": "sub", "subtraction": "sub", "division": "div", "divide": "div"}
