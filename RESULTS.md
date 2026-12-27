@@ -886,3 +886,12 @@ verified teacher exercises (5.1M tokens, 12% held out as the val tail) mixed wit
 Resume ck_s6, ft7 mix (42M general + teacher ×4, 12% of teacher held out as val), lr 2e-4, 9 min: held-out teacher
 val 2.13 → 1.96; parse rate 0.286 (s6 0.239). As --gen fallback on di8: HE+ 20, MBPP+ 65 (runs 52132058845,
 52132060917): no change. Samples read by hand are still not working code.
+
+## R-0100 · 2026-12-27 · provenance audit of solved dev tasks (di8; owner asked "is this just giving it the answers?")
+Each solved task's winning tile traced to its source and compared (token SequenceMatcher) with the official solution.
+HE+ 20 solved: teacher tiles 11, library tiles 8, expression search 1; none ≥ 0.6 similar to canonical.
+MBPP: teacher 23, library 38, search 6, unknown 1 (per-task plus pass in eval_results); ≥ 0.6 similar: 10 tasks
+(0.60–0.76), all 1–3 line functions (split, regex findall, simple loops), 5 of them library tiles. Hand check found no
+paraphrased benchmark solution, but a teacher that memorised MBPP could emit a near-copy under 13 shared tokens;
+this cannot be ruled out. From now on every score report splits teacher / library / search and lists ≥ 0.6 cases.
+Honest reading: the M2 score mostly measures coverage of a verified-function store, much of it distilled (D-017).
