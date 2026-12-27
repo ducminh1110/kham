@@ -648,3 +648,8 @@ pass was read next to its task: tile descriptions are independent, generic wordi
 n, rescale to [0,1], zigzag sort, base conversion …); names/signatures differ; no file supplies two passes.
 Same caveat as R-0067 (teacher has seen such exercises; distribution overlap, not verbatim leakage).
 M2 gap now: HE+ needs 22/85 (5 more), MBPP+ needs 88/183 (30 more).
+
+## R-0069 · 2026-12-27 · store di3 (all 19,325 distilled/invented tiles), dev
+Runs 52055017483 (HE), 52055019244 (MBPP). HE+ 16/85 (18.8%, base 21), MBPP+ 59/183 (32.2%, base 78).
+vs R-0068 (17,961 new tiles): HE −1, MBPP +1: within tile-crowding noise; no clear gain from the last 1.4k tiles.
+Teacher API rate-limited (HTTP 429) since ~04:00 UTC; more invention waits for the quota.
