@@ -1305,7 +1305,7 @@ def solve(item):
         pre = None
         if args.const_first and TEXT_CONSTS and len(ex) <= 2 and all(isinstance(o, bool) for _, o in ex):
             try:
-                pre = [e for e in search(params, ex, args.budget / 2, args.max_exprs, k=4)
+                pre = [e for e in search(params, ex, args.budget / 2, args.max_exprs, k=400)
                        if any(re.search(r"(?<![\w.])" + c + r"(?![\w.])", e) for c in TEXT_CONSTS)]
             except Exception:
                 pre = None
