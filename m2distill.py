@@ -25,7 +25,7 @@ def key():
 
 
 def ask(a, k, task):
-    body = json.dumps({"model": a.model, "temperature": 0.2, "max_tokens": 900,
+    body = json.dumps({"model": a.model, "temperature": 0.2, "max_tokens": 900, "thinking": {"type": "disabled"},
                        "messages": [{"role": "user", "content": PROMPT.format(name=task["name"], params=", ".join(task["params"]), desc=task["desc"])}]}).encode()
     for attempt in range(4):
         try:
@@ -40,7 +40,8 @@ def ask(a, k, task):
 
 
 def sandbox_ok(code):
-    with tempfile.TemporaryDirectory() as d:
+    os.makedirs("/mnt/data/kham/sbx", exist_ok=True)
+    with tempfile.TemporaryDirectory(dir="/mnt/data/kham/sbx") as d:   # not under /tmp: the sandbox mounts a fresh tmpfs there
         Path(d, "t.py").write_text(code)
         cmd = ["bwrap", "--ro-bind", "/", "/", "--bind", d, d, "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
                "--unshare-net", "--unshare-pid", "--die-with-parent", "prlimit", "--as=536870912", "--",
