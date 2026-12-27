@@ -49,23 +49,28 @@ def shard(args):
         return i, "skip"
     raw = Path(out) / f"raw_{i:05d}.parquet"
     urllib.request.urlretrieve(URL.format(i), raw)
-    t = pq.read_table(raw, columns=["code", "language", "license"])
-    raw.unlink()
+    # stream in record batches: the whole table as Python strings took ~4 GB (OOM next to other services)
     from tokenizers import Tokenizer
     tok = Tokenizer.from_file(os.environ["KHAM_TOK"]); sep = tok.token_to_id("\x00")
-    keep = [c for c, l, li in zip(t.column("code").to_pylist(), t.column("language").to_pylist(),
-                                  t.column("license").to_pylist()) if l == "Python" and li in KEEP]
-    st = dict(files=len(keep), leak=0)
-    ids = []
-    good = []
-    for c in keep:
-        c2 = clean(c)
-        if c2 is None:
-            st["leak"] += 1
-            continue
-        good.append(c2)
-    for enc in tok.encode_batch(good):
-        ids += enc.ids + [sep]
+    st = dict(files=0, leak=0)
+    parts = []
+    for rb in pq.ParquetFile(raw).iter_batches(batch_size=2000, columns=["code", "language", "license"]):
+        d = rb.to_pydict()
+        good = []
+        for c, l, li in zip(d["code"], d["language"], d["license"]):
+            if l != "Python" or li not in KEEP:
+                continue
+            st["files"] += 1
+            c2 = clean(c)
+            if c2 is None:
+                st["leak"] += 1
+            else:
+                good.append(c2)
+        for enc in tok.encode_batch(good):
+            parts.append(np.array(enc.ids + [sep], dtype=np.uint16))
+        del d, good
+    raw.unlink()
+    ids = np.concatenate(parts) if parts else np.zeros(0, np.uint16)
     np.save(dst, np.array(ids, dtype=np.uint16))
     st["tokens"] = len(ids)
     return i, st
