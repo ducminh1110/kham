@@ -780,3 +780,10 @@ Other outputs: 37%, 44%, 51%, 57%, 63%. Within a task the hybrid rule already ra
 possible gain is from *abstaining* on low-coverage chance fits (the expression search then gets the task).
 Gate --min_cov (yes/no) / --min_cov_other. Pre-registered: some setting gives MBPP+ ≥ 58 and HE+ ≥ 20; else null.
 Self-made validation with --bool_rank 200 (funcs_di3, exclude_own): 93/400 solved = baseline (R-0079). Null there too.
+
+## R-0088 · 2026-12-27 · coverage gate (--min_cov / --min_cov_other), store di5, dev
+Runs 52086094631..52086104510. HE+/MBPP+: 0.1/0 → 19/57; 0.2/0 → 18/57; 0.1/0.1 → 16/58. Baseline 20/57.
+Refuted: abstaining on low-coverage fits loses HE tasks that were right by chance-looking words and gains at most one
+MBPP task; the expression search does not pick up the abandoned yes/no tasks. Not adopted.
+Teacher: AMD Token Lab (DeepSeek-V4.1-Flash, MIT weights, D-017) added as a second API; snippet-seeded run invent5
+(snippets 2000+) started, ~40 verified exercises/min vs ~14/min on the free tokenrouter route.

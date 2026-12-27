@@ -93,3 +93,8 @@ tiles; not in the published store.
   descriptions from licensed docstrings are sent (m2distill_tasks.py: 32,556 tasks; any description with a 13-gram
   or word-Jaccard ≥ 0.5 match to a HumanEval+/MBPP+ prompt sentence is dropped). Outputs are kept only if their own
   asserts pass in the sandbox; kept files are re-filtered by m2decon/13-gram when tiles are built.
+
+## 2026-12-27 · AMD Token Lab teacher
+DeepSeek-V4.1-Flash served by AMD Token Lab (owner's account). Weights MIT; same teacher as D-017. Output kept only if
+it passes its own asserts in the sandbox and the benchmark decontamination. Corpus: /mnt/data/kham/corpus_invent5.
+Gemma and Meta models on the same service are not used (their terms restrict training other models on outputs).
