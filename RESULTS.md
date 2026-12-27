@@ -994,3 +994,8 @@ Runs 52170286433 (HE), 52170288308 (MBPP): **HE+ 19, MBPP+ 51** (di11 22 / 67; 4
 behaviour on generic probes (only 25,334 tiles ran on ≥ 3 probes) keeps the shortest code and pools words; it removes
 the distinct variants that handled the benchmark's edge cases and shifts word ranks. Refuted for dev; selfval run
 stopped. The merge would need task-type probes (edge cases) before it can be trusted. di11 stays the default.
+
+## R-0116 · 2026-12-27 · di12g: di11 + 2,176 more gap2 tiles only (no new plan files)
+Runs 52171570360 (HE), 52171572574 (MBPP): HE+ 21, MBPP+ 66 — 0 gains, losses HumanEval/96 and Mbpp/629. The
+losses of di12 come from the gap tiles, not the plan files. More teacher tiles of the same kind no longer help dev:
+the store route is saturated at about HE+ 22 / MBPP+ 67. di11 stays default.
