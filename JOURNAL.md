@@ -296,3 +296,10 @@ new topics may add a little). Fail: both lower than R-0075.
 Train: 338 self-made tasks with fits (123 where choice matters); 2-fold CV inside train: hybrid 165 → learned 174.
 Predictions: self-made val (400): 93 → 95–100. Benchmark dev: HE+ 20 → 19–21, MBPP+ 57 → 58–63.
 Fail: val ≤ 93 or MBPP+ < 57.
+
+## 2026-12-27 · AMD Token Lab limit: at most 4 concurrent requests per key
+invent5 (10 workers) + invent6 (15 workers) stalled on HTTP 429 ("at most 4 concurrent requests per key") with long
+backoffs. Both stopped; one run restarted (invent5b, snippets from 2420, 4 workers): ~21 verified exercises/min.
+Budget so far 0.43 of 5 points for ~3,000 exercises → room for ~30k more. Next store rebuild at +3,000 exercises.
+MI300X: next session waits until teacher exercises reach ~15k (a third of the generator's data), then sample first,
+resume from /mnt/data/kham/m2/gen/amd/ck_s2.pt.
