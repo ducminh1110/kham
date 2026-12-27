@@ -254,3 +254,8 @@ bigger search space (−2). Refuted if either moves by ≥ 5.
 With choice near its ceiling and coverage not closable by harvesting, test whether the enumerative half is
 budget-bound: 3× evaluations (360k, wall cap 60 s). Prediction: +0..+3 tasks per set (enumeration finds short
 expressions; deeper levels add mostly chance fits).
+
+## 2026-12-27 · Pre-registered prediction for R-0065 (KHAM-R2 v1 samples as last fallback, dev)
+Samples: 64 per task, 66% parse. Prediction: HE+ 11 → 11–13, MBPP+ 43 → 43–46 (the generator is small and
+trained ~2 epochs; most samples are syntactically plausible but semantically wrong). Fail: any drop (the fallback
+only runs when tiles and enumeration found nothing, so a drop would mean a bug).
