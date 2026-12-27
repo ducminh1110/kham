@@ -328,3 +328,9 @@ R-0112: plan helpers (verified step-level functions with one-line docstrings) ga
 the plan route itself (R-0111) did not. Scaling plan generation: corpus_plan1 (AMD, seeds 0–5999) and corpus_plan2
 (tokenrouter, seeds 6000–11999). Next store di12 when ~2k more plans and the rest of gap2 are in; prediction for di12:
 selfval +2..+5, MBPP+ +0..+3, HE+ ±1.
+
+## 2026-12-27 late · Pre-registered: choice learned at scale (R-0117)
+Store route saturated (R-0116). The verified choice gap on MBPP dev is ≈ 13 tasks (R-0113). R-0110 failed with 126
+hard-negative tasks. Plan: ~5,000 self-made tasks from teacher exercises (selfval sources excluded) → fit dumps on
+di11 → sandbox labels → retrain the matcher (m2enc.py) with hard negatives at scale → evaluate choice on sv_labeled.
+Prediction: hybrid 89 → 92..96 on selfval tasks with fits; if < 91, drop learned choice for good.
