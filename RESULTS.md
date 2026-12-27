@@ -800,3 +800,11 @@ Conclusion: GPU speed is no longer the limit; an undertrained 166M model on ~45M
 Next: (a) resume training across several sessions (checkpoint saved: /mnt/data/kham/m2/gen/amd/ck_s2.pt, fp16);
 (b) grow the teacher-exercise share (AMD + tokenrouter runs) since the exercises are task-shaped; (c) sample first
 in a session, train after, so samples never get cut off.
+
+## R-0090 · 2026-12-27 · store di6 (di5 + 4,377 teacher tiles: invent3 109, invent4 1,985, invent5/AMD 2,283), dev
+Runs 52096448631 (HE), 52096450305 (MBPP). HE+ 20/85 (base 25), **MBPP+ 61/183 (33.3%, new best; base 84)**.
+MBPP changes vs di5: +5 (602 first repeated char, 587 list→tuple, 310 string→tuple, 256 count primes < n, 238 count
+substrings via a parenthesis-balance tile that happens to equal n(n+1)/2 on paren-free strings), −1 (394, a module
+__all__ tile now outranks). Provenance checked: the gaining tiles are generic teacher exercises with their own names
+and parameters, none is an MBPP task restated. Teacher exercises do move MBPP once they reach a few thousand.
+M2 gap: HE+ needs 22 (2 more), MBPP+ needs 88 (27 more). Default store → di6.
