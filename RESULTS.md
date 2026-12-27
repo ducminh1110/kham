@@ -808,3 +808,12 @@ substrings via a parenthesis-balance tile that happens to equal n(n+1)/2 on pare
 __all__ tile now outranks). Provenance checked: the gaining tiles are generic teacher exercises with their own names
 and parameters, none is an MBPP task restated. Teacher exercises do move MBPP once they reach a few thousand.
 M2 gap: HE+ needs 22 (2 more), MBPP+ needs 88 (27 more). Default store → di6.
+
+## R-0091 · 2026-12-27 · oracle over fitting tiles, store di6 (runs 52099575317 HE, 52099577007 MBPP; --oracle 40)
+Checked locally in bubblewrap (m2oracle_eval.py, now also writes per-sample labels).
+HE dev: 22 tasks have a fitting tile that passes base+plus; we solve 20. MBPP dev: 83 have one; we solve 61.
+So with perfect choice HE+ would reach exactly the M2 bar (22) and MBPP+ would still miss it (83 < 88).
+Simple rules on the same samples (all evaluated tasks, not only dev): first-ranked HE 20 / MBPP 60, shortest code
+16 / 43, shortest of top 5 17 / 51 — the current hybrid pick is better than all of them (MDL-by-length alone is wrong
+here: the shortest fitting tile is usually a narrow one). Coverage (teacher exercises) remains the lever for MBPP;
+choice is worth ≤ 2 HE tasks and ≤ 22 MBPP tasks.

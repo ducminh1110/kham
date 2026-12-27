@@ -62,5 +62,6 @@ if __name__ == "__main__":
     for s, ok in zip(samples, res):
         per[s["task_id"]][0] += 1; per[s["task_id"]][1] += ok
     json.dump(per, open(sys.argv[1] + ".oracle.json", "w"))
+    json.dump([int(x) for x in res], open(sys.argv[1] + ".labels.json", "w"))   # per-sample pass, same order
     print(json.dumps({"tasks_with_fits": len(per), "tasks_with_a_passing_fit": sum(1 for v in per.values() if v[1]),
                       "samples": len(samples), "passing_samples": sum(res)}))
