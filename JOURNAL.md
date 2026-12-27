@@ -287,3 +287,7 @@ own source) with hybrid caps 2 and 3. Prediction: HE 18–21, MBPP 58–62. Fail
 
 ## 2026-12-27 · R-0075 pre-registration: --max_fit 24 / 48 (agreement over more fitting tiles)
 Prediction: MBPP+ 58 → 60–66, HE+ 19 → 19–21. Fail: both ≤ R-0072.
+
+## 2026-12-27 · R-0081 pre-registration: store di4 = di3 + 3,660 tiles from invention run 3 (403 teacher topics)
+Prediction: HE+ 19 → 19–21, MBPP+ 59 → 59–63 (R-0069 showed saturation from more invented tiles on old topics;
+new topics may add a little). Fail: both lower than R-0075.
