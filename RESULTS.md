@@ -934,3 +934,11 @@ encoder only 82, agreement then encoder 84; selftrain 338 — oracle 198, hybrid
 Prediction (≥ +3 over hybrid) failed. Distinguishing fits that all match the examples needs finer meaning than a
 bag-level matcher gives (e.g. "any duplicate" vs "adjacent duplicate" share almost all tokens). Kept for retrieval
 experiments (finding candidates the IDF word match misses).
+
+## R-0107 · 2026-12-27 · P1 property-checked choice (54 properties re-validated on 24,535 saved asserts)
+m2props validate on all corpora: 54 of 162 teacher properties now pass (precision ≥ 0.9, ≥ 15 triggers; was 5 on 358
+exercises, R-0077), e.g. "unique" → no duplicates 0.99, "sorted" → non-decreasing 0.93, "count" → non-negative int.
+Offline choice test (m2propchoice.py, bubblewrap, 24 mutated example inputs per group, never hidden pairs):
+precision ≥ 0.95: properties trigger on 21 selfval / 51 selftrain tasks with a real choice, **0 picks changed**;
+≥ 0.90: 85 selftrain tasks, 2 picks changed, net −1. The competing fits already share these coarse properties
+(both outputs are sorted, both are counts); P1 cannot separate them. Parked.
