@@ -73,7 +73,7 @@ print(json.dumps(out))
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("out"); ap.add_argument("tests", nargs="+")
-    ap.add_argument("--n", type=int, default=400); a = ap.parse_args()
+    ap.add_argument("--n", type=int, default=400); ap.add_argument("--workers", type=int, default=1); a = ap.parse_args()
     ex = []
     for tf in a.tests:
         corpus = Path(tf).parent
@@ -84,7 +84,7 @@ def main():
     random.Random(0).shuffle(ex); ex = ex[: a.n * 2]
     tasks = []
     os.makedirs("/mnt/data/kham/sbx", exist_ok=True)
-    for c in range(0, len(ex), 100):
+    def chunk(c):
         with tempfile.TemporaryDirectory(dir="/mnt/data/kham/sbx") as d:
             Path(d, "r.py").write_text(RUNNER); json.dump(ex[c:c + 100], open(Path(d, "e.json"), "w"))
             cmd = ["bwrap", "--ro-bind", "/", "/", "--bind", d, d, "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
@@ -92,9 +92,13 @@ def main():
                    sys.executable, "-I", "-S", d + "/r.py", d + "/e.json"]
             try:
                 r = subprocess.run(cmd, capture_output=True, timeout=300, start_new_session=True, text=True)
-                tasks += json.loads(r.stdout.strip().splitlines()[-1])
+                return json.loads(r.stdout.strip().splitlines()[-1])
             except Exception as e:
-                print("chunk failed", c, str(e)[:100])
+                print("chunk failed", c, str(e)[:100], flush=True); return []
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(a.workers) as pool:
+        for got in pool.map(chunk, range(0, len(ex), 100)):
+            tasks += got
     with open(a.out, "w") as g:
         for i, t in enumerate(tasks[: a.n]):
             import re

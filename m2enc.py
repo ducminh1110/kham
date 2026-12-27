@@ -144,7 +144,7 @@ def evaluate(model_f, labeled, tasks):
                       "hybrid_agree_then_encoder": mix}))
 
 
-def finetune(model_f, labeled, tasks, out_f, epochs=30):
+def finetune(model_f, labeled, tasks, out_f, epochs=8):
     """Hard negatives: on self-made TRAINING tasks, fitting tiles that fail hidden tests vs ones that pass."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     m = Enc(); m.load_state_dict(torch.load(model_f))
