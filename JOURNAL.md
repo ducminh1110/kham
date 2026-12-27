@@ -313,5 +313,5 @@ tokenrouter run → corpus_invent8 (second half of the pool). Next store rebuild
 KHẢM (di8) solves 244/742 of the self-made TRAIN exercises (selftrain.jsonl; selfval untouched). The 498 failures'
 reference functions become teacher seeds (gap_snippets.jsonl), 3 calls each (1,494 calls) → corpus_gap1, AMD key.
 The general AMD run (corpus_invent7) is paused at call 375 (restart with --start 375). Prediction: gap tiles raise the
-self-made VAL score more per tile than general tiles did (di7→di8: +23 on val from 3,981 tiles); effect on
+self-made VAL score more per tile than general tiles did (di3 93 → di8 116 on val, from about 12k general tiles); effect on
 HumanEval+/MBPP+ dev: 0..+3. Validation stays on selfval (different exercises) and dev.
