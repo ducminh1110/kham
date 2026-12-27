@@ -1,0 +1,96 @@
+===== Mbpp/242 | count_characters_before_first_digit_134df9d69368.py:count_ch
+TASK: """ Write a function to count the total number of characters in a string. assert count_charac("python programming")==18 """
+TILE: Return the number of characters that appear before the first digit in the text; if there is no digit, return the full length.
+===== Mbpp/572 | non_duplicate_elements_cd48e54776b6.py:non_duplicate_element
+TASK: """ Write a python function to remove duplicate numbers from a given number of lists. assert two_unique_nums([1,2,3,2,3,4,5]) == [1, 4, 5] """
+TILE: Return a list of elements that appear exactly once, preserving their original order.
+===== Mbpp/591 | swap_extremes_5edc878d0e57.py:swap_extremes
+TASK: """ Write a python function to interchange the first and last elements in a list. assert swap_List([12, 35, 9, 56, 24]) == [24, 35, 9, 56, 12] """
+TILE: Return a new list equal to seq with the first and last elements swapped. Return an empty list if seq has fewer than two elements.
+===== Mbpp/4 | top_k_8d606c6126ba.py:top_k
+TASK: """ Write a function to find the n largest integers from a given list of numbers, returned in descending order. assert heap_queue_largest( [25, 35, 22, 85, 14, 65, 75, 22, 58],3)==[85, 75, 65] """
+TILE: Keep track of k largest elements.
+===== Mbpp/742 | tetrahedron_surface_area_38879911dbfa.py:tetrahedron_surface
+TASK: """ Write a function to caluclate the area of a tetrahedron. assert area_tetrahedron(3)==15.588457268119894 """
+TILE: Returns the total surface area of a regular tetrahedron given its edge length.
+===== Mbpp/767 | count_distinct_pairs_with_sum_34ad392060ee.py:count_distinct
+TASK: """ Write a python function to count the number of pairs whose sum is equal to ‘sum’. The funtion gets as input a list of numbers and the sum, assert get_pairs_count([1,1,1,1],2) == 6 """
+TILE: Counts unordered pairs of distinct indices whose values sum to target, counting each pair of indices once.
+===== Mbpp/97 | combine_frequency_dicts_448042a87985.py:combine_frequency_di
+TASK: """ Write a function to find frequency of each element in a flattened list of lists, returned in a dictionary. assert frequency_lists([[1, 2, 3, 2], [4, 5, 6, 2], [7, 8, 9, 5]])=={1: 1, 2: 3, 3: 1, 4: 1, 5: 2, 6: 1, 7: 1, 8: 1, 9: 1} """
+TILE: Given a list of strings, returns a single dict mapping each character (case-sensitive) to its total occurrences across all strings.
+===== Mbpp/474 | replace_outside_quotes_98ea921ac894.py:replace_outside_quote
+TASK: """ Write a function to replace characters in a string. assert replace_char("polygon",'y','l')==("pollgon") """
+TILE: Replaces occurrences of old with new only when they lie outside double-quoted segments of text. Returns the modified string.
+===== Mbpp/632 | gather_zeros_to_end_2b56ced52289.py:gather_zeros_to_end
+TASK: """ Write a python function to move all zeroes to the end of the given list. assert move_zero([1,0,2,0,3,4]) == [1,2,3,4,0,0] """
+TILE: Move all elements equal to zero to the end while preserving the relative order of nonzero elements; return a new list.
+===== Mbpp/743 | rotate_right_by_value_1f1e67799e2c.py:rotate_right_by_value
+TASK: """ Write a function to rotate a given list by specified number of items to the right direction. assert rotate_right([1, 2, 3, 4, 5, 6, 7, 8, 9, 10],3)==[8, 9, 10, 1, 2, 3, 4, 5, 6, 7] """
+TILE: Rotates the list right by value positions, handling values larger than the list length and negative values. Returns the rotated list.
+===== Mbpp/787 | validate_npi_match_78f1984151e4.py:validate_npi_match
+TASK: """ Write a function that matches a string that has an a followed by three 'b'. assert not text_match_three("ac") """
+TILE: Validator for NPI matches that enforces shared boundaries and Luhn.
+===== Mbpp/730 | remove_duplicates_consecutive_f2304fde368a.py:remove_duplica
+TASK: """ Write a function to remove consecutive duplicates of a given list. assert consecutive_duplicates([0, 0, 1, 2, 3, 4, 4, 5, 6, 6, 6, 7, 8, 9, 4, 4 ])==[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 4] """
+TILE: Removes consecutive duplicate nodes from the list, keeping only the first of each run. Returns the new list.
+===== Mbpp/14 | rectangular_wedge_volume_b8c07b18b6c9.py:rectangular_wedge_v
+TASK: """ Write a python function to find the volume of a triangular prism. assert find_Volume(10,8,6) == 240 """
+TILE: Returns the volume of a wedge shaped like a right triangular prism: the cross-section is a right triangle with legs width and height, extruded along length.
+===== Mbpp/293 | cone_slant_height_8b328e4cfaeb.py:cone_slant_height
+TASK: """ Write a function to find the third side of a right angled triangle. assert otherside_rightangle(7,8)==10.63014581273465 """
+TILE: Return the slant height of a right circular cone given its base radius and vertical height.
+===== Mbpp/566 | digit_sum_preserving_parity_c221cc29c521.py:digit_sum_preser
+TASK: """ Write a function to get the sum of the digits of a non-negative integer. assert sum_digits(345)==12 """
+TILE: Computes the sum of the decimal digits of a non-negative integer using divmod repeatedly, preserving the parity check via remainder.
+===== Mbpp/796 | sum_nested_dict_values_595033d8f04e.py:sum_nested_dict_value
+TASK: """ Write function to find the sum of all items in the given dictionary. assert return_sum({'a': 100, 'b':200, 'c':300}) == 600 """
+TILE: Recursively sums all numeric leaf values in an arbitrarily nested dict of dicts. Returns the total as an int or float.
+===== Mbpp/16 | is_valid_snake_identifier_380c3ecd3758.py:is_valid_snake_ide
+TASK: """ Write a function to that returns true if the input string contains sequences of lowercase letters joined with an underscore and false otherwise. assert text_lowercase_underscore("aab_cbbbc")==(True) """
+TILE: Return True if text is a valid snake_case identifier: lowercase letters, digits, and single underscores, not starting or ending with an underscore and no consecutive underscores. Returns a bool.
+===== Mbpp/129 | is_matrix_magic_square_4cf58b67cc60.py:is_matrix_magic_squar
+TASK: """ Write a function to calculate whether the matrix is a magic square. assert magic_square_test([[7, 12, 1, 14], [2, 13, 8, 11], [16, 3, 10, 5], [9, 6, 15, 4]])==True """
+TILE: Returns True if the square matrix has equal sums on all rows, all columns, and both main diagonals.
+===== Mbpp/265 | unzip_round_robin_split_64b29c48e917.py:unzip_round_robin_sp
+TASK: """ Write a function that takes in a list and an integer n and splits a list for every nth element, returning a list of the resulting lists. assert list_split(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n'],3)==[['a', 'd', 'g', 'j', 'm']
+TILE: Splits seq into n interleaved subsequences by taking every n-th element starting at each offset, returning a list of n lists.
+===== Mbpp/297 | flatten_until_non_list_2d70a7644efe.py:flatten_until_non_lis
+TASK: """ Write a function to flatten a given nested list structure. assert flatten_list([0, 10, [20, 30], 40, 50, [60, 70, 80], [90, 100, 110, 120]])==[0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120] """
+TILE: Return the result of flattening one list level at a time until the top-level structure is flat, i.e. repeatedly splicing sublists into their parents.
+===== Mbpp/637 | almost_equal_money_5ee32b6ac025.py:almost_equal_money
+TASK: """ Write a function to check whether the given amount has no profit and no loss assert noprofit_noloss(1500,1200)==False """
+TILE: Returns True if two monetary float amounts are equal within half a cent (0.005), False otherwise.
+===== Mbpp/19 | contains_duplicate_linear_69998cd6d461.py:contains_duplicate
+TASK: """ Write a function to find whether a given array of integers contains any duplicate element. assert test_duplicate(([1,2,3,4,5]))==False """
+TILE: Return True if any value appears more than once in the list, using a linear scan with a seen set. Return False for an empty list or all-unique values.
+===== Mbpp/612 | transpose_ragged_rows_20f2e9db84cf.py:transpose_ragged_rows
+TASK: """ Write a python function which takes a list of lists, where each sublist has two elements, and returns a list of two lists where the first list has the first element of each sublist and the second one has the second. assert merge([['x', 'y'], ['a', 'b'], ['
+TILE: Transpose a list of lists where rows may have different lengths; missing cells become None. Returns the transposed list of lists.
+===== Mbpp/777 | sum_unique_nested_f86a804199b0.py:sum_unique_nested
+TASK: """ Write a python function to find the sum of non-repeated elements in a given list. assert find_sum([1,2,3,1,1,4,5,6]) == 21 """
+TILE: Return the sum of distinct integers appearing anywhere across the nested lists.
+===== Mbpp/131 | reverse_only_vowels_482d0fa0c553.py:reverse_only_vowels
+TASK: """ Write a python function to reverse only the vowels of a given string (where y is not a vowel). assert reverse_vowels("Python") == "Python" """
+TILE: Returns text with only its vowel characters reversed in place, leaving consonants and other characters where they are.
+===== Mbpp/301 | max_nesting_in_dict_b3eab6564d2e.py:max_nesting_in_dict
+TASK: """ Write a function to find the depth of a dictionary. assert dict_depth({'a':1, 'b': {'c': {'d': {}}}})==4 """
+TILE: Return the maximum nesting depth of a dictionary structure where each nested dict inside values increases the depth by 1 and a plain value has depth 0.
+===== Mbpp/463 | max_product_sublist_with_negatives_ccec7e2f6edf.py:max_produ
+TASK: """ Write a function to find the maximum product subarray of the given array. assert max_subarray_product([1, -2, -3, 0, 7, -8, -2]) == 112 """
+TILE: Returns the maximum product obtainable from any contiguous non-empty subarray of nums.
+===== HumanEval/96 | get_primes_efc9ee20fed5.py:get_primes
+TASK: def count_up_to(n): """Implement a function that takes an non-negative integer and returns an array of the first n integers that are prime numbers and less than n. for example: count_up_to(5) => [2,3] count_up_to(11) => [2,3,5,7] count_up_to(0) => [] count_up_
+TILE: Return all primes less than n using the Sieve of Eratosthenes.
+===== HumanEval/51 | remove_vowels_keep_y_a8865c1ddfaf.py:remove_vowels_keep_y
+TASK: def remove_vowels(text): """ remove_vowels is a function that takes string and returns string without vowels. >>> remove_vowels('') '' >>> remove_vowels("abcdef\nghijklm") 'bcdf\nghjklm' >>> remove_vowels('abcdef') 'bcdf' >>> remove_vowels('aaaaa') '' >>> remo
+TILE: Removes a, e, i, o, u in both cases but keeps y/Y and all other characters.
+===== HumanEval/5 | insert_between_every_pair_0d0f79b27e39.py:insert_between_eve
+TASK: from typing import List def intersperse(numbers: List[int], delimeter: int) -> List[int]: """ Insert a number 'delimeter' between every two consecutive elements of input list `numbers' >>> intersperse([], 4) [] >>> intersperse([1, 2, 3], 4) [1, 4, 2, 4, 3] """
+TILE: Returns a new list with sep inserted between every pair of adjacent elements of items (no sep before first or after last).
+===== HumanEval/152 | pairwise_absolute_differences_163376687d2e.py:pairwise_absol
+TASK: def compare(game,guess): """I think we all remember that feeling when the result of some long-awaited event is finally known. The feelings and thoughts you have at that moment are definitely worth noting down and comparing. Your task is to determine if a perso
+TILE: Returns a list of the absolute differences between corresponding elements of two equal-length lists.
+===== HumanEval/21 | normalize_to_unit_interval_3f93e1864629.py:normalize_to_unit
+TASK: from typing import List def rescale_to_unit(numbers: List[float]) -> List[float]: """ Given list of numbers (of at least two elements), apply a linear transform to that list, such that the smallest number will become 0 and the largest will become 1 >>> rescale
+TILE: Scales each number linearly so the smallest becomes 0.0 and the largest becomes 1.0; returns zeros if all values are equal.

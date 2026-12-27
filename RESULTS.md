@@ -625,3 +625,16 @@ the builder accepts them; 923 of ~1,660 verified files became tiles). Score: HE+
 MBPP+ 43/183 (base 59, was 57). Audit: 4 MBPP+ passes now come from distilled tiles, but other tasks moved, net 0.
 Prediction (HE 11–14, MBPP 44–50) not met for MBPP. Reading: tasks taken from library docstrings are too far from
 exercise-style problems; next: distil invented exercise-style tasks (decontaminated), not library docstrings.
+
+## R-0067 · 2026-12-27 · D-017 invented exercises (interim, 4,035 tiles), dev · R0 runtime, distilled pieces
+Store funcs_di.json.gz: R-0050 + 1,168 docstring-distilled + 4,035 invented tiles = 16,202 (140 teacher functions
+dropped by the 13-gram check against canonical solutions). Runs 52044843020 (MBPP), 52044841341 (HE).
+Result: **MBPP+ 55/183 = 30.1%** (base 75 = 41.0%; was 43 / 23.5%), **HE+ 10/85 = 11.8%** (was 11; −1).
+Prediction (HE 12–16, MBPP 46–55): MBPP at the top end, HE missed.
+Audit (reports/R-0067_audit.txt): 32 dev passes come from distilled/invented tiles; every one was read by hand next to
+its task. Descriptions are independent wordings of common operations (rotate a list, move zeros, swap first/last,
+tetrahedron area, vowel reversal …), names and signatures differ from the benchmark, and no file supplies two passes.
+Caveat, stated plainly: the teacher has surely seen MBPP-like exercises during its own training, so "invented"
+exercises overlap the benchmark's *distribution* of operations; this is the expected effect of distillation and is
+not verbatim leakage (13-gram and Jaccard checks passed), but MBPP gains should be read with that in mind.
+Next: finish the invention run (~19k tiles), rebuild, rescore, and check whether HE (less textbook) moves at all.
