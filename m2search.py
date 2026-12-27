@@ -45,6 +45,8 @@ ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fit
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
+ap.add_argument("--text_consts", type=int, default=0, help="R-0118: integers named in the task description become search constants")
+ap.add_argument("--const_first", type=int, default=0, help="R-0118: yes/no tasks with <= 2 examples: an expression using a text constant beats tiles")
 ap.add_argument("--plans", default="", help="KHAM-KL P2: plans json.gz in assets; when no tile fits, assemble retrieved plans step by step")
 ap.add_argument("--plan_top", type=int, default=8)
 ap.add_argument("--step_top", type=int, default=6)
@@ -458,6 +460,7 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
     try:
         L0 = []
         consts = ["0", "1", "2", "-1", "''", "' '", "[]", "True", "False", "10"]
+        consts += [c for c in TEXT_CONSTS if c not in consts]
         for e in list(params) + consts:
             r = add(e, L0)
             if r:
@@ -1258,10 +1261,25 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
     return cands[best[0][0]]
 
 
+TEXT_CONSTS = []
+
+
+def text_consts(prompt):
+    """Integers written in the description (not in example lines), e.g. "divisible by 11" -> 11."""
+    keep = [l for l in prompt.split("\n") if not re.search(r"assert|>>>|==|=>|->|\bExample|\bexample|\binput|\boutput", l)]
+    out = []
+    for m in re.finditer(r"(?<![\w.])(\d{1,4})(?![\w.])", " ".join(keep)):
+        v = m.group(1)
+        if v not in out and v not in ("0", "1", "2", "10"):
+            out.append(v)
+    return out[:4]
+
+
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
     CUR_OWN[0] = t.get("own"); CUR_OWN[1] = tid
+    TEXT_CONSTS[:] = text_consts(t["prompt"]) if args.text_consts else []
     prompt, name = t["prompt"], t["entry_point"]
     if args.dataset == "dream":
         ex = [(tuple(a), o) for a, o in t["examples"][: args.n_ex]]
@@ -1284,7 +1302,16 @@ def solve(item):
     t0 = time.time()
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
-        if args.retr < 0 and (args.dataset != "dream" or args.exclude_own):
+        pre = None
+        if args.const_first and TEXT_CONSTS and len(ex) <= 2 and all(isinstance(o, bool) for _, o in ex):
+            try:
+                pre = [e for e in search(params, ex, args.budget / 2, args.max_exprs, k=4)
+                       if any(re.search(r"(?<![\w.])" + c + r"(?![\w.])", e) for c in TEXT_CONSTS)]
+            except Exception:
+                pre = None
+        if pre:
+            pass
+        elif args.retr < 0 and (args.dataset != "dream" or args.exclude_own):
             tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or args.max_fit)
             if args.oracle and LAST_FITS:
                 # analysis only (dev half): every fitting tile as a separate sample, to see if the right one was there
@@ -1302,8 +1329,8 @@ def solve(item):
             comp, cdefs = compose_pieces(prompt, len(params)) if args.compose else ({}, {})
             GLOBS.update(comp)
             lists = guide_lists(prompt, len(params), args.guide) if args.guide else None
-            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k, comp=comp,
-                           lists=lists)
+            found = pre[:1] if pre else search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k,
+                                               comp=comp, lists=lists)
             if os.environ.get("KHAM_EVLOG"):
                 print("EVLOG", name, LAST_N_EV[0], file=sys.stderr)
             expr = None

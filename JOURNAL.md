@@ -334,3 +334,9 @@ Store route saturated (R-0116). The verified choice gap on MBPP dev is ≈ 13 ta
 hard-negative tasks. Plan: ~5,000 self-made tasks from teacher exercises (selfval sources excluded) → fit dumps on
 di11 → sandbox labels → retrain the matcher (m2enc.py) with hard negatives at scale → evaluate choice on sv_labeled.
 Prediction: hybrid 89 → 92..96 on selfval tasks with fits; if < 91, drop learned choice for good.
+
+## 2026-12-27 night · Pre-registered R-0118: description constants
+MBPP dev has 55 tasks with only wrong fits; many are yes/no with one example ("divisible by 11", "length is odd").
+--text_consts 1 adds integers written in the description to the search constants; --const_first 1 lets a yes/no task
+with ≤ 2 examples take an expression that uses such a constant before tiles. Generic (rule 7.3: any number in any
+description). Prediction: MBPP+ +1..+4, HE+ ±0, selfval ±1.
