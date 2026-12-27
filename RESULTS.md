@@ -895,3 +895,14 @@ MBPP: teacher 23, library 38, search 6, unknown 1 (per-task plus pass in eval_re
 paraphrased benchmark solution, but a teacher that memorised MBPP could emit a near-copy under 13 shared tokens;
 this cannot be ruled out. From now on every score report splits teacher / library / search and lists ≥ 0.6 cases.
 Honest reading: the M2 score mostly measures coverage of a verified-function store, much of it distilled (D-017).
+
+## R-0101 · 2026-12-27 · store di9 (di8 + 3,947 tiles: invent7 2,624, invent8 437, gap1 886), dev
+Runs 52133683781 (HE), 52133685969 (MBPP). **HE+ 21/85 (new best; bar 22), MBPP+ 65/183.** HE gain HumanEval/70 from
+corpus_gap1/alternating_min_max (gap-targeted teacher tile; code differs from the canonical min/max-removal loop);
+MBPP gain Mbpp/242, loss Mbpp/256. Provenance: HE 12 teacher / 8 library / 1 search (one more teacher than di8).
+Self-made val on di9 running.
+
+## R-0102 · 2026-12-27 · tile repair (--repair 30, single AST edits when nothing fits), di9, dev
+Runs 52133785790 (HE), 52133787745 (MBPP): HE+ 21, MBPP+ 65, zero gains and zero losses. Prediction (+0..2 / +1..4)
+missed at the low end: single generic edits of the top-30 word-ranked tiles never produced a fit on a task with no
+fitting tile. Kept as an option (off).
