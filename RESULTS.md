@@ -975,3 +975,9 @@ no benchmark text was shown to the teacher; the task is trivial). MBPP gains Mbp
 (split on spaces), loss Mbpp/297. Selfval: **125/400** (di10 122). Reading: plan decomposition pays off as a source
 of verified step-level tiles with one-line descriptions, not as a plan route (R-0111).
 M2 status: HE dev bar met, MBPP dev 67/88; the test half is not touched until both dev bars are met.
+
+## R-0113 · 2026-12-27 · MBPP dev oracle on di11 (analysis only; local, bubblewrap)
+Rerun of R-0112 settings with `--oracle 40` (GitHub reruns 52159436552 / 52159438517 reproduce HE+ 22, MBPP+ 67).
+MBPP dev: 135 tasks with ≥ 1 fitting tile, **80 with a fit that passes base+plus**, 2,589 fits dumped, 588 correct.
+Chosen: 67 (incl. expression-search solves). Choice loses ≈ 13; 55 tasks have only wrong fits; 48 have no fit.
+Even perfect choice stays below the bar (88): coverage is still the main gap for MBPP.
