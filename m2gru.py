@@ -114,6 +114,12 @@ def train(a):
     tr, va = data[:-n_val], data[-n_val:]
     torch.manual_seed(a.seed)
     model = LM(a.vocab, a.d, a.layers).to(dev)
+    hist0 = []
+    if a.resume:
+        # warm restart across short GPU sessions (AMD notebooks: ~29 min); weights only, optimizer starts fresh
+        ck = torch.load(a.resume, map_location=dev)
+        model.load_state_dict({k: v.float() for k, v in ck["model"].items()}); hist0 = ck.get("hist", [])
+        print("resumed", a.resume, "tokens so far", hist0[-1]["tokens"] if hist0 else 0, flush=True)
     print("params", sum(p.numel() for p in model.parameters()) / 1e6, "M", flush=True)
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, betas=(0.9, 0.95), weight_decay=0.1)
     scaler = torch.amp.GradScaler(enabled=dev == "cuda")
@@ -122,7 +128,12 @@ def train(a):
         ix = rng.integers(0, len(src) - a.ctx - 1, a.batch)
         x = torch.from_numpy(np.stack([src[i:i + a.ctx + 1] for i in ix]).astype(np.int64)).to(dev)
         return x[:, :-1], x[:, 1:]
-    t0 = time.time(); step = 0; hist = []; total = a.minutes * 60
+    t0 = time.time(); step = 0; hist = list(hist0); total = a.minutes * 60
+    base_tok = hist0[-1]["tokens"] if hist0 else 0
+    def save():
+        sd = {k: (v.half() if a.half else v) for k, v in model.state_dict().items()}
+        torch.save(dict(model=sd, cfg=dict(vocab=a.vocab, d=a.d, layers=a.layers), hist=hist), a.out + ".tmp")
+        os.replace(a.out + ".tmp", a.out)
     while time.time() - t0 < total:
         frac = (time.time() - t0) / total
         lr = a.lr * min(1, step / 300) * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * frac)))
@@ -143,10 +154,10 @@ def train(a):
                     vl.append(F.cross_entropy(model(vx).float().view(-1, a.vocab), vy.reshape(-1)).item())
             model.train()
             rec = dict(step=step, min=round((time.time() - t0) / 60, 1), train=round(loss.item(), 3),
-                       val=round(float(np.mean(vl)), 3), tokens=step * a.batch * a.ctx)
+                       val=round(float(np.mean(vl)), 3), tokens=base_tok + step * a.batch * a.ctx)
             hist.append(rec); print(json.dumps(rec), flush=True)
-            torch.save(dict(model=model.state_dict(), cfg=dict(vocab=a.vocab, d=a.d, layers=a.layers), hist=hist), a.out)
-    torch.save(dict(model=model.state_dict(), cfg=dict(vocab=a.vocab, d=a.d, layers=a.layers), hist=hist), a.out)
+            save()
+    save()
     print("TRAINING DONE", flush=True)
 
 
@@ -176,6 +187,7 @@ if __name__ == "__main__":
     ap.add_argument("--d", type=int, default=512); ap.add_argument("--layers", type=int, default=8)
     ap.add_argument("--ctx", type=int, default=512); ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--lr", type=float, default=1.5e-3); ap.add_argument("--minutes", type=float, default=150)
+    ap.add_argument("--resume"); ap.add_argument("--half", type=int, default=0)
     ap.add_argument("--seed", type=int, default=1); ap.add_argument("--out")
     ap.add_argument("--ckpt"); ap.add_argument("--tok"); ap.add_argument("--prompts")
     ap.add_argument("--n", type=int, default=100); ap.add_argument("--max_new", type=int, default=256)
