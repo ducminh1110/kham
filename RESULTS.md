@@ -604,3 +604,10 @@ for training, exact step form for sampling (max difference 1.5e-5 on a check). T
 150 min, batch 32 × 512, AdamW 1.5e-3 cosine: step 1000 (8 min) val 4.23 nats/token, ~34k tokens/s.
 Use in M2 (--gen): only when tiles and enumeration find nothing; samples are run in the sandbox on the task
 examples and voted by behaviour like tiles.
+
+## R-0064 · 2026-12-27 · D-017 distillation trial · R2 teacher outside the runtime
+Teacher deepseek-v4.1-flash-1214 (MIT) via an OpenAI-compatible router, thinking disabled (with reasoning on, all
+900 tokens went to reasoning and 192/200 replies were empty). 200 decontaminated tasks: 136 kept (68%: own asserts
+pass in the sandbox), 55 failed their asserts, 9 bad format; ~2.5 s per call. First trial lost to a sandbox bug
+(temp dir under /tmp, hidden by the sandbox tmpfs → every run "failed"); fixed and checked (pass / fail / no network).
+Full run started: remaining 32,356 tasks, 16 workers, ~1.2 tasks/s (≈ 7.5 h), output /mnt/data/kham/corpus_distill.
