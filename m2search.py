@@ -43,6 +43,8 @@ ap.add_argument("--min_cov_other", type=float, default=0.0)
 ap.add_argument("--stem", type=float, default=0, help="light stemming in word retrieval")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
+ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
+ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
 ap.add_argument("--repair", type=int, default=0, help="no tile fits: try single AST edits of the top-N word-ranked tiles (R-0101)")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
 ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
@@ -371,7 +373,29 @@ if args.sketch in (2, 3, 4):
     MINED_N = {x["t"]: x["n"] for x in MINED}
 
 
-def search(params, ex, budget, max_exprs, k=1, comp=None):
+def _sig(tpl):
+    toks = re.findall(r"[A-Za-z_]+|\d+|[^\sA-Za-z_\d(),{}]+", tpl.replace("{}", " "))
+    return [t for t in toks if t not in ("x",)]
+
+
+def guide_lists(prompt, n_args, k):
+    """E1 (research/reasoning-2026-12-27.md): a per-task grammar from the code of the top-20 word-retrieved tiles.
+    Each operator's weight is the share of those tiles whose tokens contain all of the operator's own tokens
+    (add-0.5 smoothing); lists are reordered by weight and cut to the k best (comprehension lists to k // 2 + 2).
+    Counting only; no task knowledge beyond the retrieved tiles."""
+    cands, _, _ = retrieve(prompt, n_args, 20)
+    toks = []
+    for c in cands:
+        toks.append(set(re.findall(r"[A-Za-z_]+|\d+|[^\sA-Za-z_\d(),{}]+", c)))
+    def w(tpl):
+        sg = _sig(tpl)
+        return (sum(1 for t in toks if all(x in t for x in sg)) + 0.5) / (len(toks) + 1) if sg else 0.5 / (len(toks) + 1)
+    order = lambda L, key, m: sorted(L, key=lambda e: -w(key(e)))[:m]
+    return (order(UN, lambda e: e[0], k), order(BIN, lambda e: e, k),
+            order(ELEM_UN, lambda e: e, k // 2 + 2), order(ELEM_PRED, lambda e: e, k // 2 + 2))
+
+
+def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
     """Bottom-up enumeration with observational equivalence; returns the list of matching expressions found
     (shortest first, at most k)."""
     matches = []
@@ -379,9 +403,10 @@ def search(params, ex, budget, max_exprs, k=1, comp=None):
     comp = comp or {}
     G = dict(GLOBS); G.update(comp)
     un1 = sorted(n for n in comp if n.startswith("T")); bin2 = sorted(n for n in comp if n.startswith("B"))
-    UNx = UN + [(n + "({})", None) for n in un1]
-    EUN = ELEM_UN + [n + "(x)" for n in un1]
-    EPR = ELEM_PRED + [n + "(x)" for n in un1]
+    _UN, _BIN, _EU, _EP = lists if lists else (UN, BIN, ELEM_UN, ELEM_PRED)
+    UNx = _UN + [(n + "({})", None) for n in un1]
+    EUN = _EU + [n + "(x)" for n in un1]
+    EPR = _EP + [n + "(x)" for n in un1]
     target = tuple(repr(o) for _, o in ex)
     envs = [dict(zip(params, a)) for a, _ in ex]
     bank = {}            # outputs-repr tuple -> expression (shortest first)
@@ -480,7 +505,7 @@ def search(params, ex, budget, max_exprs, k=1, comp=None):
                     if r:
                         return r
         levels.append(L0)
-        for depth in range(1, 3):
+        for depth in range(1, 1 + args.depth):
             Ln = []
             prev = [e for L in levels for e in L]
             for e in levels[-1]:
@@ -490,7 +515,7 @@ def search(params, ex, budget, max_exprs, k=1, comp=None):
                         return r
             for a in prev:
                 for b in levels[-1]:
-                    for op in BIN:
+                    for op in _BIN:
                         for x, y in ((a, b), (b, a)):
                             r = add(op.format(x, y), Ln)
                             if r:
@@ -1215,7 +1240,9 @@ def solve(item):
                 raise StopIteration
             comp, cdefs = compose_pieces(prompt, len(params)) if args.compose else ({}, {})
             GLOBS.update(comp)
-            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k, comp=comp)
+            lists = guide_lists(prompt, len(params), args.guide) if args.guide else None
+            found = search(params, ex, args.budget, args.max_exprs, k=1 if args.rank == "short" else args.k, comp=comp,
+                           lists=lists)
             if os.environ.get("KHAM_EVLOG"):
                 print("EVLOG", name, LAST_N_EV[0], file=sys.stderr)
             expr = None
