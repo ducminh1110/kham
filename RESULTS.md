@@ -951,3 +951,8 @@ Runs 52143372559 (HE), 52143374433 (MBPP): **HE+ 21/85, MBPP+ 66/183 (new best; 
 742 selftrain tasks: **343 solved** (di8: 244). The gap-targeted tiles were seeded by selftrain failures, so most of
 this +99 is expected; the held-out selfval moved only 116 → 122. Gap targeting transfers weakly to unseen tasks.
 gap1 stopped at call 500 (3,525 kept); gap2 started on the 399 tasks still unsolved on di10 (3 variants each).
+
+## R-0110 · 2026-12-27 · matcher fine-tuned on hard negatives (selftrain fits that fail hidden tests)
+enc1 + MLP-only fine-tune on 126 selftrain tasks with both right and wrong fits (embeddings frozen, 30 epochs):
+train loss → 0 (memorised), selfval choice encoder-only 78 (enc1 82), agreement-then-encoder 86, hybrid 89.
+Refuted: too few hard-negative tasks to learn the fine distinctions; more labeled choice data would be needed.

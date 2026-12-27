@@ -144,6 +144,35 @@ def evaluate(model_f, labeled, tasks):
                       "hybrid_agree_then_encoder": mix}))
 
 
-if __name__ == "__main__":
+def finetune(model_f, labeled, tasks, out_f, epochs=30):
+    """Hard negatives: on self-made TRAINING tasks, fitting tiles that fail hidden tests vs ones that pass."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    m = Enc(); m.load_state_dict(torch.load(model_f))
+    T = {json.loads(l)["task_id"]: json.loads(l) for l in open(tasks)}
+    D = []
+    for l in open(labeled):
+        r = json.loads(l)
+        pos = [f["code"] for f in r["fits"] if f.get("y")]; neg = [f["code"] for f in r["fits"] if not f.get("y")]
+        if pos and neg:
+            D.append((desc_feats(" ".join(T[r["task_id"]]["words"])), [code_feats(c) for c in pos[:4]], [code_feats(c) for c in neg[:12]]))
+    for p in list(m.d.emb.parameters()) + list(m.c.emb.parameters()):
+        p.requires_grad_(False)          # only the MLPs move: fast, and less overfitting on few tasks
+    opt = torch.optim.Adam([p for p in m.parameters() if p.requires_grad], lr=1e-3)
+    for ep in range(epochs):
+        random.shuffle(D); tot = 0
+        for d, P, N in D:
+            dv = m.d(*bag([d]))[0]; cv = m.c(*bag(P + N))
+            s = m.logit_scale.exp() * cv @ dv
+            loss = -torch.logsumexp(s[:len(P)], 0) + torch.logsumexp(s, 0)
+            opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item()
+        print(json.dumps({"epoch": ep, "tasks": len(D), "loss": round(tot / len(D), 3)}), flush=True)
+    torch.save(m.state_dict(), out_f)
+
+
+if __name__ == "__main__" and sys.argv[1] == "finetune":
+    finetune(*sys.argv[2:6])
+
+
+if __name__ == "__main__" and sys.argv[1] != "finetune":
     {"train": lambda: train(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ""),
      "eval": lambda: evaluate(*sys.argv[2:5])}[sys.argv[1]]()
