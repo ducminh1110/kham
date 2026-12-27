@@ -682,3 +682,9 @@ MBPP: 127 tasks have fitting tiles, **72 have a passing one** (solved: 58).
 So ~14 MBPP tasks are lost to the choice among fitting tiles, and many tasks hit the 40-fit cap with 0 passing.
 Found: in normal runs the child stops after 8 fitting tiles (max_fit = 8), so agreement only sees the first 8 by
 word rank; with ~30k tiles and many independent teacher samples this hides most of the agreement. Next: --max_fit.
+
+## R-0075 · 2026-12-27 · --max_fit 24 / 48 (agreement over more fitting tiles), store di3, dev
+Runs: mf24 52063284343 (HE) / 52063286075 (MBPP); mf48 52063287822 (HE) / 52063290115 (MBPP).
+Both: HE+ 19/85 (22.4%), **MBPP+ 59/183 (32.2%)** (base 82 / 83). Prediction (MBPP 60–66) missed: +1 only.
+Adopted max_fit 24 (same score as 48, cheaper). Next: V1 of research/kham-v1-proposal.md (concepts via the sleep
+merge on the distilled store, keeping all member words and sources).
