@@ -43,6 +43,7 @@ ap.add_argument("--min_cov_other", type=float, default=0.0)
 ap.add_argument("--stem", type=float, default=0, help="light stemming in word retrieval")
 ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fitting tiles (choice sees only these)")
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
+ap.add_argument("--repair", type=int, default=0, help="no tile fits: try single AST edits of the top-N word-ranked tiles (R-0101)")
 ap.add_argument("--agree_cap", type=int, default=2, help="hybrid: agreement above this does not outrank word match")
 ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions per task (m2gru.py sample)")
 ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
@@ -959,6 +960,90 @@ def tile_robust(code, ex, n_inputs=24):
             edge_crash / max(edge_n, 1))
 
 
+_SWAP = {ast.Lt: [ast.LtE, ast.Gt], ast.LtE: [ast.Lt, ast.GtE], ast.Gt: [ast.GtE, ast.Lt], ast.GtE: [ast.Gt, ast.LtE],
+         ast.Eq: [ast.NotEq], ast.NotEq: [ast.Eq], ast.Add: [ast.Sub], ast.Sub: [ast.Add], ast.Mult: [ast.FloorDiv],
+         ast.FloorDiv: [ast.Mult, ast.Mod], ast.Mod: [ast.FloorDiv], ast.And: [ast.Or], ast.Or: [ast.And],
+         ast.In: [ast.NotIn], ast.NotIn: [ast.In]}
+_NSWAP = {"min": "max", "max": "min", "any": "all", "all": "any", "sum": "len", "len": "sum", "True": "False",
+          "False": "True", "lower": "upper", "upper": "lower", "startswith": "endswith", "endswith": "startswith",
+          "append": "insert0", "pop": "pop0"}
+
+
+def tile_mutants(code, cap=80):
+    """Single-site edits of a tile (R-0101 'repair'): comparison/arith/bool operator swaps, int constant +-1,
+    0 <-> -1 index, min/max-style name swaps, toggling sorted(reverse=True) and wrapping a returned value in not.
+    Generic program edits only; no task knowledge."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return []
+    sites = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Compare):
+            for k, op in enumerate(node.ops):
+                for alt in _SWAP.get(type(op), []):
+                    sites.append(("cmp", node, k, alt))
+        elif isinstance(node, (ast.BinOp, ast.AugAssign)) and type(node.op) in _SWAP:
+            for alt in _SWAP[type(node.op)]:
+                sites.append(("op", node, None, alt))
+        elif isinstance(node, ast.BoolOp):
+            sites.append(("bool", node, None, _SWAP[type(node.op)][0]))
+        elif isinstance(node, ast.Constant) and type(node.value) is int:
+            for d in (1, -1):
+                sites.append(("const", node, None, node.value + d))
+            if node.value == 0:
+                sites.append(("const", node, None, -1))
+        elif isinstance(node, ast.Name) and node.id in _NSWAP and "0" not in _NSWAP[node.id]:
+            sites.append(("name", node, None, _NSWAP[node.id]))
+        elif isinstance(node, ast.Attribute) and node.attr in ("lower", "upper", "startswith", "endswith"):
+            sites.append(("attr", node, None, _NSWAP[node.attr]))
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "sorted":
+            sites.append(("rev", node, None, None))
+        elif isinstance(node, ast.Return) and node.value is not None:
+            sites.append(("not", node, None, None))
+    out = []
+    for kind, node, k, alt in sites[: cap * 2]:
+        saved = None
+        if kind == "cmp":
+            saved = node.ops[k]; node.ops[k] = alt()
+        elif kind in ("op", "bool"):
+            saved = node.op; node.op = alt()
+        elif kind == "const":
+            saved = node.value; node.value = alt
+        elif kind == "name":
+            saved = node.id; node.id = alt
+        elif kind == "attr":
+            saved = node.attr; node.attr = alt
+        elif kind == "rev":
+            saved = list(node.keywords)
+            kw = [w for w in node.keywords if w.arg == "reverse"]
+            node.keywords = [w for w in node.keywords if w.arg != "reverse"] if kw else \
+                node.keywords + [ast.keyword(arg="reverse", value=ast.Constant(True))]
+        elif kind == "not":
+            saved = node.value; node.value = ast.UnaryOp(op=ast.Not(), operand=node.value)
+        try:
+            out.append(ast.unparse(tree))
+        except Exception:
+            pass
+        if kind == "cmp":
+            node.ops[k] = saved
+        elif kind in ("op", "bool"):
+            node.op = saved
+        elif kind == "const":
+            node.value = saved
+        elif kind == "name":
+            node.id = saved
+        elif kind == "attr":
+            node.attr = saved
+        elif kind == "rev":
+            node.keywords = saved
+        elif kind == "not":
+            node.value = saved
+        if len(out) >= cap:
+            break
+    return list(dict.fromkeys(o for o in out if o != code))
+
+
 def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
     """Test tiles in a forked child with a hard wall-clock kill: a tile can loop inside C code (big ints, regex)
     where SIGALRM never fires, so the parent kills the child after 2 x budget. Among up to max_fit tiles that fit
@@ -977,6 +1062,16 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
                 c, t, sig, cb, ec = tile_robust(code, ex)
                 fits.append([i, c, t, sig, cb, ec])
                 os.write(w, (json.dumps(fits[-1]) + "\n").encode())
+                if len(fits) >= max_fit:
+                    break
+        if not fits and args.repair and given is None:
+            for i, code in enumerate(cands[: args.repair]):
+                for m in tile_mutants(code):
+                    if tile_fits(m, ex):
+                        c, t, sig, cb, ec = tile_robust(m, ex)
+                        os.write(w, (json.dumps([i, c, t, sig, cb, ec, m]) + "\n").encode())
+                        fits.append(1)
+                        break
                 if len(fits) >= max_fit:
                     break
         os._exit(0)
@@ -1000,9 +1095,14 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
     fits = []
     for line in buf.decode(errors="replace").split("\n"):
         try:
-            fits.append(json.loads(line))
+            f = json.loads(line)
         except ValueError:
-            pass
+            continue
+        if len(f) == 7:                   # repaired tile (only when nothing fitted): replaces its original in place,
+            cands = list(cands); srcs = list(srcs); nmerged = list(nmerged)   # keeping its word rank
+            cands[f[0]] = f[6]; srcs[f[0]] = "repair:" + srcs[f[0]]; nmerged[f[0]] = 1
+            f = f[:6]
+        fits.append(f)
     global LAST_FITS
     LAST_FITS = [cands[f[0]] for f in fits]
     if args.dump_fits and fits:

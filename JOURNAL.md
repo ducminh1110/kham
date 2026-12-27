@@ -315,3 +315,10 @@ reference functions become teacher seeds (gap_snippets.jsonl), 3 calls each (1,4
 The general AMD run (corpus_invent7) is paused at call 375 (restart with --start 375). Prediction: gap tiles raise the
 self-made VAL score more per tile than general tiles did (di3 93 → di8 116 on val, from about 12k general tiles); effect on
 HumanEval+/MBPP+ dev: 0..+3. Validation stays on selfval (different exercises) and dev.
+
+## 2026-12-27 · Pre-registered: tile repair (R-0101)
+Owner: "why can't KHẢM think up solutions itself?" First own-synthesis step in KHẢM style: when no tile fits the
+examples, try single-site AST edits (operator swaps, int ±1, 0↔-1 index, min/max-type swaps, sorted reverse
+toggle, `not` on return) of the top-30 word-ranked tiles; a mutant that fits all examples (and is robust) is used.
+Prediction: +0..+2 HE, +1..+4 MBPP on dev; risk: chance fits on 1–3 examples (watch losses: should be 0 because
+repair only runs when nothing fitted). Reports will count "solved by repair" separately.
