@@ -18,8 +18,10 @@ Reply with a single ```python code block and nothing else."""
 
 
 def key():
-    for line in open(Path.home() / ".config/kham/tokenrouter.env"):
-        if line.startswith("export TOKENROUTER_API_KEY="):
+    # provider is chosen by KHAM_KEYFILE (default tokenrouter); each file holds one "export NAME=value" line
+    f = os.environ.get("KHAM_KEYFILE", str(Path.home() / ".config/kham/tokenrouter.env"))
+    for line in open(f):
+        if line.startswith("export ") and "_API_KEY=" in line:
             return line.split("=", 1)[1].strip()
     raise SystemExit("no key")
 

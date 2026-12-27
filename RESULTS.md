@@ -779,3 +779,4 @@ Yes/no tasks: cov < .1 → 11% right, .1–.2 25%, .2–.3 27%, .3–.45 43%, �
 Other outputs: 37%, 44%, 51%, 57%, 63%. Within a task the hybrid rule already ranks by the same overlap, so the
 possible gain is from *abstaining* on low-coverage chance fits (the expression search then gets the task).
 Gate --min_cov (yes/no) / --min_cov_other. Pre-registered: some setting gives MBPP+ ≥ 58 and HE+ ≥ 20; else null.
+Self-made validation with --bool_rank 200 (funcs_di3, exclude_own): 93/400 solved = baseline (R-0079). Null there too.
