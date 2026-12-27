@@ -109,6 +109,8 @@ def handle(a, k, topic, v, bench):
             st["format"] = st.get("format", 0) + 1; continue
         h = hashlib.sha1(text.encode()).hexdigest()[:12]
         Path(a.out, f"{name}_{h}.py").write_text(text)
+        with open(Path(a.out) / "_tests.jsonl", "a") as g:      # N2: keep the verified asserts for property validation
+            g.write(json.dumps({"file": f"{name}_{h}.py", "name": name, "desc": desc, "tests": tests}) + "\n")
         st["kept"] = st.get("kept", 0) + 1
     return st
 

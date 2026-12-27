@@ -703,3 +703,12 @@ files, the shortest member is often a less general version, and the union of wor
 puts the right concept in the window. R-0050 (merge on library tiles) was neutral, so the harm is specific to
 teacher samples. Decision: keep the unmerged store as default; concepts kept only as an index over members (no code
 replacement) if revisited. Next: choice experiments from the surveys (N2 property checks, I2 grounded lexicon).
+
+## R-0077 · 2026-12-27 · N2 pre-check: teacher-written executable properties (m2props.py)
+162 properties from the teacher over 16 programming domains (no benchmark text shown). Validated in bubblewrap on
+358 self-made exercises (corpus_invent3, asserts now saved in _tests.jsonl) whose description triggers a property.
+Only 5 pass precision ≥ 0.9 with ≥ 15 triggers, and they are weak ("empty → empty", "count → non-negative int").
+Most word-triggered properties are wrong too often: "sorted" 0.79 (the word often describes the input), "first"
+0.20, "sum" 0.05–0.65. Kept properties trigger on 19/85 HE and 16/183 MBPP dev tasks but cannot separate the
+confusions seen in R-0072 (e.g. any vs adjacent duplicates). N2 parked until ≥ 3k exercises with asserts exist;
+then re-validate. m2invent.py now stores asserts for every kept exercise.
