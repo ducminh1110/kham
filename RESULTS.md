@@ -1087,3 +1087,10 @@ The untouched test half is the real check. From now on toy checks for new shapes
 
 ## R-0130 · 2026-12-28 · mutation-safe expression search (mutating candidates run on deep copies)
 Dev (runs 52225394574 / 52225396619): HE+ 26, MBPP+ 68 — no task gained or lost. Kept as a correctness fix.
+
+## R-0131 · 2026-12-28 · KHẢM-R1: own minGRU as a task reader (mean log P(body | def + description)), MBPP dev
+Offline on the 135 MBPP dev tasks that have fitting tiles (di11 oracle labels, R-0113; right fit exists for 80):
+current pipeline 63 right; minGRU s7 reader: lm_only 36, agree_then_lm 45; s6: lm_only 38, agree_then_lm 46.
+Refuted, by a wide margin. The small from-scratch model (~30M params, ≈0.5B tokens) cannot tell from the English
+text which fitting program is meant; it prefers programs that look common, not the ones the text describes.
+Not run on HE. Selfval for R-0130: 127 (=).

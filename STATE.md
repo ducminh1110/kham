@@ -63,3 +63,11 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
 - Refuted: description PMI choice (R-0121), two-step template plans (R-0123).
 - Open problem stated plainly: with 1–3 examples, wider search adds chance fits faster than right answers; progress
   needs a way to read the description (or to make more checks from it).
+
+## 2026-12-28 afternoon
+- Default: di11 + --tfill 6 --fold 8 --fold_split 1 (+ mutation-safe evaluation). Dev: HE+ 26/85 (30.6%),
+  MBPP+ 68/183. Selfval 127/400. Self-built dev passes: HE/60, HE/8, HE/62, HE/104 (last three dev-informed), Mbpp/273.
+- Task understanding is the bottleneck. Tried and refuted: PMI word↔code relations (R-0121), learned/hand choice
+  rules (D-023), own minGRU as a reader (R-0131). A small from-scratch model does not read English task text well
+  enough; this is the limit the design names ("ambiguous human language").
+- Windows box (MI300X) off-limits until the evening of 2026-12-28 at the owner's request.
