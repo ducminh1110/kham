@@ -56,3 +56,10 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
   store (honest note: KHẢM mostly "looks up verified pieces"; self-built solutions are 1 of 23 HE passes).
 - Refuted today: learned choice at scale (R-0117), description constants (R-0118), extra loop shapes on MBPP (R-0120).
 - Next: description-constrained synthesis; Stitch-style template library; GPU-trained search guide on KHẢM's own traces.
+
+## 2026-12-28 morning
+- Default: di11 + --fold 8 --tfill 6. Dev: HE+ 23/85 (27.1%), MBPP+ 68/183 (37.2%; bar 88). Selfval 127/400.
+- Self-built answers on dev: HumanEval/60 (loop synthesis), Mbpp/273 (template reused with reordered holes).
+- Refuted: description PMI choice (R-0121), two-step template plans (R-0123).
+- Open problem stated plainly: with 1–3 examples, wider search adds chance fits faster than right answers; progress
+  needs a way to read the description (or to make more checks from it).
