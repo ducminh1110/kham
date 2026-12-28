@@ -310,9 +310,12 @@ def comp_search(params, ex, budget, G, consts=("0", "1", "2")):
                  "int(x) % 2 == 1", "int(x) % 2 == 0", "i > 0"] + \
                 [f"x {op} {c}" for op in (">", "<", "==", "!=", ">=", "<=") for c in others] + \
                 [f"x % {c} == 0" for c in others if c not in ("0", "1")] + [f"x in {p}" for p in params] + \
-                [f"x not in {p}" for p in params]
+                [f"x not in {p}" for p in params] + \
+                [f"{q}(int(d) % 2 == {r} for d in str(abs(x)))" for q in ("all", "any") for r in (0, 1)] + \
+                [f"{q}(d in 'aeiouAEIOU' for d in x)" for q in ("any",)] + ["x == x[::-1]", "str(x) == str(x)[::-1]"]
         posts = ["{}", "sum({})", "len({})", "sorted({})", "''.join({})", "max({})", "min({})", "{}[1:]", "list(set({}))",
-                 "sorted(set({}))", "tuple({})", "' '.join({})", "{}[::-1]"]
+                 "sorted(set({}))", "tuple({})", "' '.join({})", "{}[::-1]", "max({0}) if {0} else None", "min({0}) if {0} else None",
+                 "sum({0}) / len({0}) if {0} else 0", "sorted({}, reverse=True)", "len(set({}))"]
         for src, base in srcs:
             uses_i = src.startswith("i, ")
             for e in exprs:
@@ -323,7 +326,7 @@ def comp_search(params, ex, budget, G, consts=("0", "1", "2")):
                         continue
                     comp = f"[{e} for {src}" + (f" if {c}" if c else "") + "]"
                     for p in posts:
-                        body = "    return " + p.format(comp) + "\n"
+                        body = "    return " + (p.format(comp) if "{}" in p else p.replace("{0}", comp)) + "\n"
                         cands.append((len(e) + len(c or "") + len(p), body))
         out = []
         seen = set()

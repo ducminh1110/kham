@@ -381,3 +381,7 @@ hybrid by ≥ 3 on selfval n_ex 1 and MBPP+ ≥ 69; otherwise learned choice is 
 Toy checks: sum-and-product (tuple split into two folds), derivative `[i*x for i,x in enumerate(xs)][1:]`, vowel
 count found in < 2 s. HumanEval prompts carry several docstring examples, so synthesis is less ambiguous there than
 on MBPP. Prediction: HE+ 23 → 24..26; MBPP+ 68 ±1; selfval ≥ 127.
+
+## 2026-12-28 · Pre-registered R-0128: comprehension shape + digit-wise conditions (all/any over digits,
+palindromes) and empty-safe posts (max/min … if … else None, mean). Toy: unique-odd-digits filter found.
+Prediction: HE+ 24..25, MBPP+ 68 ±1, selfval ≥ 127.
