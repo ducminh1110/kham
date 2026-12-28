@@ -1268,3 +1268,12 @@ Scan of the 41 MBPP dev tasks with no retrieved fit (visible example only, di13 
 19 tasks got whole-store fits (96 fits). Run 52327067965: **MBPP+ 69** (default 68), base 90 (88). HE unaffected by
 construction (no HE task scanned). Prediction 69–73 met at its low end, but the adoption rule (dev sum +2) is not:
 +1 → not adopted as default. With one visible example most whole-store fits are chance fits (+2 base, +1 plus).
+
+## R-0150 · 2026-12-28 · KHAM-LL round 1 (library learning by wide search on train tasks with hidden checks) · refuted
+Dream run 52309268859 on selftrain (742 tasks, 3 visible examples; wide routes on: fold, tfill, tcompose, sketch 5,
+recalias), 5 of 6 shards finished (618 tasks; shard 3 still running after 4 h). Scored locally on hidden checks:
+308/618 solved. Harvest (ll_harvest.py): **7 new composed skills**, 301 relabels of existing tiles.
+Pre-registered ≥ 40 composed → refuted. The 7 are short arithmetic one-liners (1/comb(n,k), mean of digits,
+a + b·c); some are right only on this exercise's checks (e.g. perimeter = 8r written as a0*(10-2)).
+Wide search on 3 examples mostly re-finds stored tiles; it rarely builds new multi-step programs that survive
+hidden checks — the same wall as R-0132. Store not rebuilt with them (too few to move selfval).
