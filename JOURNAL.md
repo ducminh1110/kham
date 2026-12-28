@@ -531,3 +531,9 @@ R-0147 showed retrieval misses stored procedures. On selfval tasks where the di1
 tile on the 3 visible examples (same scan, same adapters, eval/exec tiles excluded), take the first fit in store
 order, check on hidden pairs. Nothing is displaced (those tasks had no answer). Prediction: fits on 30–50% of those
 tasks, correct on 15–35% of the fits → selfval +5..+15. If net ≥ +5, port the fallback to M2 dev (MBPP coverage).
+
+## 2026-12-28 · Pre-registered R-0149: whole-store fallback on M2 dev (default di11 pipeline + --scan_file)
+Fits precomputed once by store_scan.py from each dev task's visible examples only (never the hidden tests), store
+di13, eval/exec tiles excluded, top 200 per task in store order. Used only where the default pipeline finds nothing.
+MBPP has 1 visible example per task, so chance fits are likely. Prediction: MBPP+ 68 → 69–73, HE+ 26 → 26–27
+(R-0148 precision 28% at 3 examples; expect lower here). Adopt if dev sum rises by ≥ 2 with no task lost.

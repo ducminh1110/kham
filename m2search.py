@@ -34,6 +34,8 @@ ap.add_argument("--assert_forms", type=int, default=0, help="1: also read 'asser
 ap.add_argument("--tile_checks", type=int, default=0, help="1: drop constant-predicate tiles and prefer fewer boundary crashes; 2: boundary preference only")
 ap.add_argument("--funcs", default="funcs.json.gz", help="tile store in assets/")
 ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how many merged descriptions use them")
+ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
+ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
@@ -1322,6 +1324,9 @@ def text_consts(prompt):
     return out[:4]
 
 
+SCAN = None
+
+
 def solve(item):
     """One task -> (task_id, solution, n_examples, attempted, found_expr, seconds). Runs in a worker process."""
     tid, t = item
@@ -1334,6 +1339,10 @@ def solve(item):
         ex = parse_examples(prompt, name)
     head = prompt.rstrip("\n")
     sol = None; attempted = False; tile = None
+    if args.dump_ex:
+        with open(args.dump_ex, "a") as g:
+            g.write(json.dumps({"task_id": tid, "examples": [[list(x), o] for x, o in ex]}, default=repr) + "\n")
+        return tid, "", len(ex), False, None, 0.0
     if args.dataset == "dream":
         params = [f"a{i}" for i in range(len(t["kinds"]))]
     elif args.dataset == "humaneval":
@@ -1462,6 +1471,23 @@ def solve(item):
                 TILES, args.funcs = keep, keepf
             if tile:
                 print("FBFIT", tid, file=sys.stderr)
+        if not sol and not tile and args.scan_file and ex:
+            # R-0148: whole-store fallback (fits precomputed by store_scan.py, which runs each tile once for all
+            # tasks); only where nothing else was found, so it never displaces an answer
+            global SCAN
+            if SCAN is None:
+                import gzip
+                SCAN = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / args.scan_file, "rt"))
+                if TILES is None:
+                    retrieve(prompt, len(params), 1)
+                SCAN["_by"] = {x["src"]: x for x in TILES["tiles"]}
+            own = CUR_OWN[0] if args.exclude_own else None
+            pool = [recalias(SCAN["_by"][src]) for src in SCAN.get(tid, []) if src in SCAN["_by"]
+                    and not (own and src.endswith(":" + own))]
+            if pool:
+                tile = tiles_in_child(prompt, params, ex, max_fit=args.max_fit, given=pool)
+            if tile:
+                print("SCANFIT", tid, file=sys.stderr)
         if not sol and not tile and args.gen:
             gt = gen_tiles(tid, params)
             if gt:
