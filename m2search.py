@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
 ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--mc", type=int, default=0, help="M-C spec-anchored one-site repair of the chosen tile")
 ap.add_argument("--ma", type=int, default=0, help="M-A element-level map/filter deduction: 1 when no tile fits, 2 before tiles")
 ap.add_argument("--exclude_src", default="", help="validation sets (0b): hide tiles whose source matches this regex")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
@@ -1391,6 +1392,17 @@ def solve(item):
             pass
         elif args.retr < 0 and (args.dataset != "dream" or args.exclude_own):
             tile = tiles_in_child(prompt, params, ex, max_fit=args.oracle or args.max_fit)
+            if args.mc and tile:
+                try:
+                    sys.path.insert(0, str(Path(__file__).resolve().parent))
+                    import m2mc, m2probe
+                    _pr = [tuple(a) for a, _ in m2probe.probes([(list(a), o) for a, o in ex])]
+                    _r = m2mc.repair(tile, prompt, _copy.deepcopy(ex), _pr)
+                    if _r:
+                        print("MCFIX", tid, _r[0], file=sys.stderr)
+                        tile = _r[1]
+                except BaseException:
+                    pass
             if args.oracle and LAST_FITS:
                 # analysis only (dev half): every fitting tile as a separate sample, to see if the right one was there
                 with open(OUT / f"{args.tag}_oracle.jsonl", "a") as g:

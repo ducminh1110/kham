@@ -579,3 +579,9 @@ net ≥ +3 with no HE loss.
 Offline on the 86 ambiguous 0b tasks: hybrid (cap 3) 45, uncapped agreement 49 (+4). Cap 3 was chosen on store
 di3 (R-0072, 8× smaller); teacher files now count as separate sources. Runs: 0b, selfval, dev for cap 6 and 99.
 Prediction: 0b +2..+5 for 99; dev MBPP −2..+3. Adoption: dev paired net ≥ +3, no HE loss, 0b ≥ baseline.
+
+## 2026-12-28 · Pre-registered R-0160: M-C v0 spec-anchored one-site repair (m2mc.py, --mc 1)
+Edits only what the text names: comparator inclusiveness (at least / or equal / strictly …) and an integer from
+the description replacing a different literal; kept only if the edited tile still fits the visible examples and
+behaves differently on probe inputs. Prediction: fires on 3–10% of tasks; selfval −1..+3; dev MBPP+ 0..+3,
+HE 0..+1. Adoption: dev paired net ≥ +3, no HE loss, selfval ≥ 131.
