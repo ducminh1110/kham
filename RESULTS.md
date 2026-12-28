@@ -1262,3 +1262,9 @@ own tile (the baseline hides tiles with the task's own function name, `--exclude
 **8 correct** on hidden pairs (precision 28%; 11 if the best of the first 20 fits were chosen). Selfval effectively
 131 → 139 (+8; pre-registered +5..+15 met; fit rate 18% below the predicted 30–50%). Nothing displaced.
 Next: port the fallback to MBPP dev, where 1 visible example makes chance fits likelier.
+
+## R-0149 · 2026-12-28 · whole-store fallback on MBPP dev (default di11 + --scan_file) · below the adoption bar
+Scan of the 41 MBPP dev tasks with no retrieved fit (visible example only, di13 store, eval/exec tiles excluded):
+19 tasks got whole-store fits (96 fits). Run 52327067965: **MBPP+ 69** (default 68), base 90 (88). HE unaffected by
+construction (no HE task scanned). Prediction 69–73 met at its low end, but the adoption rule (dev sum +2) is not:
++1 → not adopted as default. With one visible example most whole-store fits are chance fits (+2 base, +1 plus).
