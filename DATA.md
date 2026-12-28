@@ -170,3 +170,17 @@ lib/opac, stinet, emiclib, luanvan.moet, repositories.vnu).
 Also (owner, 2026-12-28): VOER and giaoducmo.avnuc.vn (per-item licence); Vietnamese works on Wikimedia Commons,
 Gutenberg and archive.org marked public domain or open; STBook only items marked open for reuse. Not crawled:
 ViLIB, SachWeb, Open Library lending, university/city digital libraries behind logins.
+
+### Dictionaries and English-learning sites (owner, 2026-12-28)
+Dictionaries: Open English WordNet 2026 JSON (CC BY 4.0) downloaded to /mnt/data/kham/en/dict; Kaikki/wiktextract
+English Wiktionary extract (CC BY-SA, next); Open Multilingual WordNet (per-wordnet licences, for en↔vi);
+open-dictionary (check licence before use).
+Learning sites — take: Simple English Wikipedia (CC BY-SA; via the Wikimedia dump), VOA Learning English (US
+government work, public domain), americanenglish.state.gov (public domain where marked), The Conversation
+(CC BY-ND, unmodified text only). Not bulk-crawled (all rights reserved or automated downloads forbidden):
+British Council LearnEnglish / TeachingEnglish, BBC Learning English, Cambridge, Oxford Learner's, USA Learns,
+ELLLO, ESL-Lab, Breaking News English, News in Levels, Perfect English Grammar, Grammar Monster, EnglishClub,
+UsingEnglish, ThoughtCo, Purdue OWL, Test-English, Agendaweb, ManyThings, Dave's ESL Cafe, ReadWorks, CommonLit,
+Newsela, ReadTheory, Literacy Minnesota, ESL Fast, ISLCollective, BusyTeacher, OneStopEnglish.
+Owner's 4-way split (explanations / examples / exercises with answers / transcripts) is kept as metadata;
+exercises with answers are held out for evaluating reading, never trained on.
