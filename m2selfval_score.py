@@ -34,9 +34,9 @@ for n, l in enumerate(open(sys.argv[2])):
     r = json.loads(l); s = r.get("solution", ""); i = s.find("\nimport math")
     if r["task_id"] in tasks and i >= 0 and "def _f(" in s:
         jobs.append(dict(id=f"{r['task_id']}#{n}", code=s[i:], hidden=tasks[r["task_id"]]["hidden"]))
-os.makedirs("/mnt/data/kham/sbx", exist_ok=True); res = {}
+SBX = os.environ.get("KHAM_SBX", "/mnt/data/kham/sbx"); os.makedirs(SBX, exist_ok=True); res = {}
 for c in range(0, len(jobs), 100):
-    with tempfile.TemporaryDirectory(dir="/mnt/data/kham/sbx") as d:
+    with tempfile.TemporaryDirectory(dir=SBX) as d:
         Path(d, "r.py").write_text(RUNNER); json.dump(jobs[c:c + 100], open(Path(d, "j.json"), "w"))
         cmd = ["bwrap", "--ro-bind", "/", "/", "--bind", d, d, "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
                "--unshare-net", "--unshare-pid", "--die-with-parent", "prlimit", "--as=1073741824", "--",

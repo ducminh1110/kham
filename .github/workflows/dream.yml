@@ -1,0 +1,74 @@
+name: dream
+# KHẢM search on self-made / Reasoning Gym task files (assets/dream/*.jsonl.gz) over many runners; the merge job
+# scores every result against the tasks' HIDDEN checks (m2selfval_score.py, sandboxed) and uploads results + per-task
+# flags (used by ll_harvest.py). Generated code only ever runs inside bubblewrap without network.
+on:
+  workflow_dispatch:
+    inputs:
+      dream:   {description: "file in assets/dream without .jsonl.gz", default: "selftrain"}
+      n_ex:    {description: "examples shown to the search", default: "3"}
+      budget:  {description: "seconds per task", default: "20"}
+      shards:  {description: "parallel jobs", default: "10"}
+      sketch:  {description: "sketch mode", default: "5"}
+      args:    {description: "extra m2search flags", default: "--exclude_own 1"}
+      tag:     {description: "result tag", default: "ll"}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      idx: ${{ steps.p.outputs.idx }}
+    steps:
+      - id: p
+        run: echo "idx=$(python3 -c 'import json;print(json.dumps(list(range(int("${{ inputs.shards }}")))))')" >> "$GITHUB_OUTPUT"
+  search:
+    needs: plan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.idx) }}
+    env:
+      KHAM_M2: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/workflows/dream.yml}
+      - name: Install
+        run: |
+          sudo apt-get install -y -qq bubblewrap > /dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          pip install numpy numba tokenizers
+      - name: Search (sandboxed, 4 workers, streamed)
+        run: |
+          set -o pipefail
+          mkdir -p "$KHAM_M2"; gunzip -c assets/dream/${{ inputs.dream }}.jsonl.gz > "$KHAM_M2/d.jsonl"
+          SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
+          $SB python -u -W ignore m2search.py --dataset dream --dream_file d.jsonl --n_ex ${{ inputs.n_ex }} \
+            --budget ${{ inputs.budget }} --sketch ${{ inputs.sketch }} ${{ inputs.args }} --workers 4 \
+            --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${{ inputs.tag }}_s${{ matrix.shard }}" 2>&1 | grep --line-buffered "found '\|^{" 
+          rm -f "$KHAM_M2/d.jsonl"
+      - uses: actions/upload-artifact@v4
+        with: {name: "shard-${{ matrix.shard }}", path: out/, retention-days: 30}
+  score:
+    needs: search
+    if: always()
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          sudo apt-get install -y -qq bubblewrap util-linux > /dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - uses: actions/download-artifact@v4
+        with: {pattern: "shard-*", path: shards}
+      - name: Merge and score on hidden checks (sandboxed)
+        run: |
+          mkdir -p out sbx; gunzip -c assets/dream/${{ inputs.dream }}.jsonl.gz > tasks.jsonl
+          cat shards/*/*.jsonl | grep -v '"seconds"' > out/${{ inputs.tag }}.jsonl || true
+          KHAM_SBX=$PWD/sbx python3 m2selfval_score.py tasks.jsonl out/${{ inputs.tag }}.jsonl out/${{ inputs.tag }}.per.json | tee out/${{ inputs.tag }}_score.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "${{ inputs.tag }}", path: out/, retention-days: 30}
