@@ -1227,3 +1227,14 @@ examples). The 3 examples under-determine the task; the missing information can 
 ## R-0144 · 2026-12-28 · store di13 (+29,057 tiles: Stack Overflow, Python docs, invent8), dev
 Runs 52309271627 (HE), 52309274690 (MBPP): **HE+ 25, MBPP+ 68** (base: HE 29, MBPP 92 vs 30 / 88). More MBPP tasks
 pass the base tests (+4) but not the plus tests; HE −1. Selfval pending.
+
+## R-0146 · 2026-12-28 · behaviour-only choice (survey method 2; Ellis & Gulwani 2017), offline · refuted
+14 features computed only from what each fit outputs on 18 probe inputs (crash, constant, distinct ratio, output
+equals/subset/permutation/same length as an input, ignores an argument, none rate, behaviour-group size, first rank,
+code length); softmax trained on 458 self-made tasks where choice matters (behav_choice.py / behav_fit.py, bubblewrap).
+| set | oracle | first | agree→first | behaviour |
+|---|---|---|---|---|
+| self-made (train) | 790 | 699 | 694 | 711 |
+| MBPP dev (131 tasks with fits) | 80 | 66 | 67 | **65** |
+Gains on self-made tasks do not transfer to MBPP even with output-only features. Together with R-0145: neither
+the examples nor the behaviour of the candidates carries the missing information; it is in the task text.
