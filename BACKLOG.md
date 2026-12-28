@@ -45,3 +45,11 @@ prediction are fewer than the bits it costs to store), with a stated loss cap (e
 Limit stated to the owner: nothing compresses below the information it holds, so "much smaller, same quality" holds
 only down to that floor.
 - Owner note 2026-12-26 recorded in research/compact-files.md; experiments C0–C4 run after the M1 decision.
+
+## Owner criterion 2026-12-28: "trillions of parameters, still fits 80 GB"
+Owner: "khảm mới đặc biệt: chứa hàng nghìn tỷ tham số nhưng vẫn fit 80gb". Interpretation recorded honestly:
+nominal parameters can be made arbitrarily many (seed-generated tiles / SeedLM-style weights, hashed tables,
+regenerable HDC keys: compact doc rule 1), but stored information is bounded by the bytes (80 GB ≤ 6.4e11 bits).
+Every report gives both: nominal parameter count and real stored bits, plus quality at that size (MDL).
+Design direction: tiles whose bulk is regenerated from seeds + small residuals; counts and ∞-gram stores
+compressed near entropy (C1–C4 in the compact-files plan).
