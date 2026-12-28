@@ -64,3 +64,21 @@ route_skipped_after_fit on self-made tasks), then flags A retain_hits, B split_b
 switchable, against a same-cost random-expansion control. Gates as proposed (≥ 6/200 more tasks with a right
 candidate than base, ≥ 3 more than random; ≥ 4 net right, ≤ 2 lost; p95 time ≤ 1.2×).
 Grade for agent 6 raised to 9/10 (ties agent 3): it read our code and found real, checkable design faults.
+
+## Agent 6 document 4 ("learn fast, reason deep"), checked
+All cited figures match RESULTS.md: R-0113 (135/80/55/48), R-0131 (63 vs 36/45 on the 135), R-0125 (fallback fired
+on 1 task), R-0126 (selfval 109→116, MBPP+ 68→66), R-0144 (+29,057 tiles, base 88→92, plus 68), R-0127, R-0136.
+Correction accepted: "choice loses ≈ 13" compared 80 (tile oracle) with 67 chosen *including* expression-search
+solves; on the same 135 tasks the gap is 80 − 63 = 17 (R-0131), and the two sets differ.
+Taken into D-026:
+- B0/B1/B2/B3 as the concrete test of route skipping: B0 log everything (first_fit_route, skipped_routes, pool,
+  budget left); B1 +10% budget to the current path (cost control); B2 same +10% spent on one blocked route, answer
+  kept (measures new right candidates); B3 budget moved, not added, with the conservative replacement rule.
+  Gates: B2 ≥ +6/200 tasks with a right candidate vs B0 and ≥ +3 vs B1; B3 ≥ +3 net.
+- Real-error contrast data: wrong candidates that the frozen pipeline actually produces on private one-example
+  tasks, minimal distinguishing input from a private reference, counterbalanced re-worded task that flips the
+  answer, plus "undecidable" labels; controls: no text, swapped text, no function name.
+- Decision-point learning (flip one decision, rerun with same budget, keep the state→decision pair that turns
+  wrong into right): a training-signal generator for the route policy; after Core v2 flags.
+Not taken now: six-week frontier-comparison programme (right method, wrong time).
+Grade unchanged: agent 6 is the strongest overall (four documents, every checked claim true, read our code).
