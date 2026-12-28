@@ -1329,3 +1329,9 @@ close to saturated for choice; the 21 dev choice failures (R-0153) are not repro
 by counting (KHẢM-native) against the reader.
 Also (m2probe.py, sandboxed): on these 67 tasks, probes made from the visible inputs separate the right fit from
 every wrong one in 46; a majority vote on probe behaviour is at chance (33 vs 33.6).
+
+## R-0155 · 2026-12-28 · fit cap 24 → 48 (di13) · refuted
+Selfval 131/400 (= R-0144). Dev runs 52361223044 (MBPP), 52361226464 (HE), paired with R-0144's di13 runs:
+MBPP+ 68 → 67 (lost Mbpp/224, no gain), HE+ 25 → 25. The 4 tasks whose right tile sits past the cap (R-0153) are
+not rescued: with more fits the chooser still picks a wrong one. Cap stays 24. Note: the --oracle runs of R-0153
+score lower than default (HE 21 vs 25; time spent dumping), so they are not used as paired baselines.
