@@ -1071,3 +1071,16 @@ product loop) and joined — built by KHẢM, not retrieved; canonical uses one 
 First ordering (synthesis before template filling, runs 52212614630 / 52212616665) lost Mbpp/273 to a wrong
 synthesized program, so template filling now runs first. Selfval 127 (=); synthesis fired on 5 tasks.
 Adopted: default di11 + --tfill 6 --fold 8 --fold_split 1. Self-built dev passes: HE/60, HE/8, Mbpp/273 (template).
+
+## R-0128 · 2026-12-28 · richer comprehension conditions (digit-wise all/any, palindromes) and empty-safe posts
+Dev (runs 52216277781 / 52216279793): HE+ 24, MBPP+ 68 — no change, because of the bug found in R-0129.
+
+## R-0129 · 2026-12-28 · fix: later routes get a clean copy of the examples (in-place mutation bug)
+Dev (runs 52221607735 / 52221609876): **HE+ 26/85 (30.6%)**, MBPP+ 68/183. Gains HumanEval/104 (unique_digits:
+`sorted([x for x in xs if all(int(d) % 2 == 1 for d in str(abs(x)))])`) and HumanEval/62 (derivative:
+`[i * x for i, x in enumerate(xs)][1:]`), both built by synthesis. Selfval 127 (gain self/188, loss self/331).
+**Honesty note (rule 7.3 risk):** the toy checks for R-0127/R-0128 used tasks from the list of HumanEval dev
+tasks with no answer (sum/product, derivative, unique digits), and the digit-wise conditions were added after
+reading that list. The mechanisms are generic, but their selection is dev-informed, so HE/8, HE/62 and HE/104
+count as dev-informed gains. Selfval did not rise (127), which says these shapes help little on other tasks.
+The untouched test half is the real check. From now on toy checks for new shapes come from self-made tasks only.
