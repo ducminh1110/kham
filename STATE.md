@@ -88,3 +88,10 @@ Follow PLAN-WEEK.md as an order of work (owner: no deadline, 24/7 at full effort
   the free teacher gives ~10M verified tokens so far → not feasible now (estimate, not measured).
 - Next in order: RG zero-score families (readers/adapters + store scan, many checks), teacher gap-filling for MBPP
   coverage (invent8b running), language branch (D-024) per PLAN-WEEK.md.
+
+## PAUSED 2026-12-28 (owner: "TẠM DỪNG KHẢM CHO ĐẾN HẾT TUẦN nhaa vì đang bận")
+Paused until the end of the week (through Sunday 2027-01-03). Cron watcher deleted; all local runs stopped (teacher
+invent8b at call ≈12325+, m2plans corpus_plan2 from 6000, archive.org and site crawls, wake_queue, RG adapter scan
+store_scan2.py unfinished); GitHub wake run 52321526770 (Common Corpus EN 1) cancelled — requeue it on resume.
+Resume only when the owner says so. On resume: rerun the RG adapter scan (sbx/store_scan2.py via scan_watch.py with
+SCAN_SCRIPT), requeue cc1/cc2 in wake_queue.sh, restart invent8b/m2plans with --start from their logs.
