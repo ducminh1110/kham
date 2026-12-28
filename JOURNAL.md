@@ -360,3 +360,8 @@ wrong fits cost nothing). Prediction: selfval +1..+3; HE+/MBPP+ +0..+2.
 ## 2026-12-28 · Pre-registered R-0123: two-step template plans (--tcompose 1)
 Offline on 273 unsolved selfval tasks: 53 fits (+21 over single fill), 1 new correct (self/113,
 `sorted(list(a)+list(b), key=str.lower)`-like). Low precision, fallback only. Prediction: selfval +0..+2, dev +0..+1.
+
+## 2026-12-28 · Pre-registered R-0124: MDL tile choice (--tile_pick mdl)
+MBPP dev has 19 tasks with a right fit not chosen; chosen tiles there are often long and full of domain literals.
+Offline: large self-made set 672 → 678, selfval 89 → 89 (weights set once by hand, not tuned on dev).
+Prediction: MBPP+ 68 → 68..71, HE+ 23 ±1. Adopt only if neither dev number falls.

@@ -59,7 +59,7 @@ ap.add_argument("--gen", default="", help="D-016: jsonl of generated completions
 ap.add_argument("--compose", type=int, default=0, help="D-015: top-K tiles per arity as search primitives")
 ap.add_argument("--oracle", type=int, default=0, help="analysis: dump up to N fitting tiles per task as samples")
 ap.add_argument("--seq_ex", type=int, default=0, help="add examples from sequences listed in the task text")
-ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid", "learned"])
+ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybrid", "learned", "mdl"])
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
@@ -1239,6 +1239,25 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
         # behaviour backed by 2+ independent sources wins (robust versions); otherwise the best word match (meaning)
         agree = lambda g: len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g)
         best = max(groups.values(), key=lambda g: (min(agree(g), args.agree_cap), -min(f[0] for f in g)))
+        return cands[min(f[0] for f in best)]
+    if args.tile_pick == "mdl":
+        # R-0124: agreement, then a description-length prior (MDL, design principle 3): short tiles without
+        # domain-specific literals generalise; long tiles full of special strings/numbers fit 1-3 examples by chance
+        import io as _io, tokenize as _tk
+        def _ntok(c):
+            try:
+                return sum(1 for x in _tk.generate_tokens(_io.StringIO(c).readline) if x.type in (1, 2, 3, 54))
+            except Exception:
+                return len(c.split())
+        def _lits(c):
+            return len(re.findall(r"'[^']{2,}'|\"[^\"]{2,}\"", c)) + \
+                len(re.findall(r"(?<![\w.])(?:\d+\.\d+|1[3-9]|[2-9]\d+|\d{3,})(?![\w.])", c))
+        agree = lambda g: min(len({repo(f[0]) for f in g}) + sum(nmerged[f[0]] - 1 for f in g), args.agree_cap)
+        def sc(g):
+            r = min(f[0] for f in g)
+            return agree(g) - 0.5 * math.log(max(1, min(_ntok(cands[f[0]]) for f in g))) \
+                - 0.5 * min(_lits(cands[f[0]]) for f in g) - 0.15 * math.log1p(r)
+        best = max(groups.values(), key=sc)
         return cands[min(f[0] for f in best)]
     if args.tile_pick == "learned":
         # N1 / survey idea 1: listwise choice model trained on self-made exercises only (m2choice.py, assets/choice_w.json)
