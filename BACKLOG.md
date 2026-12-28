@@ -53,3 +53,5 @@ regenerable HDC keys: compact doc rule 1), but stored information is bounded by 
 Every report gives both: nominal parameter count and real stored bits, plus quality at that size (MDL).
 Design direction: tiles whose bulk is regenerated from seeds + small residuals; counts and ∞-gram stores
 compressed near entropy (C1–C4 in the compact-files plan).
+Owner criterion 2026-12-28 (same day): "train cpu cũng siêu nhanh ko càn đè cổ mi300x ra đâu nhưng train vẫn
+reasoning được" — prefer CPU-trainable components (counting, tiles, fastText-style readers, search); GPU optional.
