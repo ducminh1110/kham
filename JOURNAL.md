@@ -574,3 +574,8 @@ Smoke on the 75 list→list 0b tasks: --ma 2 +3/−4 (chance fits on 1-example t
 +1/−0. Full runs: 0b dev and selfval for both modes. Prediction: --ma 1 0b +0..+3, selfval +0..+3, no losses > 1;
 --ma 2 net ≤ 0 on 0b. Dev runs only for a mode with 0b net ≥ +2 and selfval ≥ 131; adoption needs dev paired
 net ≥ +3 with no HE loss.
+
+## 2026-12-28 · Pre-registered R-0159: agreement cap 3 → 6 / uncapped (di13)
+Offline on the 86 ambiguous 0b tasks: hybrid (cap 3) 45, uncapped agreement 49 (+4). Cap 3 was chosen on store
+di3 (R-0072, 8× smaller); teacher files now count as separate sources. Runs: 0b, selfval, dev for cap 6 and 99.
+Prediction: 0b +2..+5 for 99; dev MBPP −2..+3. Adoption: dev paired net ≥ +3, no HE loss, 0b ≥ baseline.
