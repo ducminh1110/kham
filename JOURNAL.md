@@ -525,3 +525,9 @@ example shrink the space per task. Top 3 to try: (1) hypothesis-count gate + lea
 R-0145 (offline, first): on the 238 synthesis-benchmark fits, accept a fit only if synthesis on each 2-example
 subset predicts the left-out example. Success: precision of accepted fits ≥ 40% (now 12.6%) keeping ≥ 20 of the 30
 correct (survey said 24; the table has 30). Refuted if precision gain < 10 points.
+
+## 2026-12-28 · Pre-registered R-0148: whole-store scan as a fallback where retrieval finds nothing
+R-0147 showed retrieval misses stored procedures. On selfval tasks where the di13 run found no program, run every
+tile on the 3 visible examples (same scan, same adapters, eval/exec tiles excluded), take the first fit in store
+order, check on hidden pairs. Nothing is displaced (those tasks had no answer). Prediction: fits on 30–50% of those
+tasks, correct on 15–35% of the fits → selfval +5..+15. If net ≥ +5, port the fallback to M2 dev (MBPP coverage).
