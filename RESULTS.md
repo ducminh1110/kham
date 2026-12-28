@@ -1141,3 +1141,15 @@ also had a slot bug (numbers before a full stop were dropped), fixed in rg_dream
 Reading: number slots cover few tasks; the rest need words as data (animal names, letters, names, operators in
 basic_arithmetic). gcd/lcm were not found although gcd tiles exist — to check (retrieval vs example fit).
 Next: v1 slots = numbers + quoted/listed words + the operator tokens, typed; gcd/lcm diagnosis.
+
+## R-0138 · 2026-12-28 · Reasoning Gym reading v1 (template slots) · supports R-0137's diagnosis
+Template = tokens in ≥ 90% of a task's training questions; slots = other token runs, typed (rg_dream1.py).
+47 groups searched with the dev default; programs: `a0[::-1]` (spell_backward), `a1.count(a0)` (letter_counting),
+`pow(a0, a1)` (power_function), count_bits, products, and one for isomorphic_strings (see below).
+Held-out eval with the reasoning_gym verifier: count_bits 40/40, products 40/40, spell_backward 40/40,
+power_function 34/40, isomorphic_strings 21/40, letter_counting 15/40 → 190/1200 (15.8%), 6 of 30 task types.
+Prediction 160–280: met. Caveats: isomorphic_strings 21/40 is near the base rate of its answer (≈ chance);
+letter_counting fails when the text slot is split by template words ("the", "with"). gcd/lcm: the hand-written
+math sketches are only in --sketch 1; the dev default (--sketch 4, mined templates) has no gcd — not changed here.
+Next: slot v2 (never split inside quotes; numbers inside words stay), and the KL planner for multi-step tasks
+(basic_arithmetic, chain_sum need an evaluator built from pieces, not one expression).

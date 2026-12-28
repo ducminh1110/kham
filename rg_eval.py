@@ -5,6 +5,8 @@ sys.modules.setdefault("pycosat", types.ModuleType("pycosat"))
 sys.path.insert(0, "/home/ubuntu/minichat/kham")
 import reasoning_gym as rg
 from rg_dream import slots
+import rg_dream1 as V1
+T1 = V1.templates('/mnt/data/kham/rg/train.jsonl')
 
 
 def to(*_):
@@ -25,8 +27,10 @@ for task, xs in ev.items():
     score = rg.get_score_answer_fn(task)
     for x in xs:
         e = x["entry"]
-        s = slots(x["question"]); tot[task] += 1
-        c = code.get("rg/%s/%d" % (task, len(s)))
+        tot[task] += 1
+        s = slots(x["question"]); c = code.get("rg/%s/%d" % (task, len(s)))
+        if not c:
+            s = V1.slots_of(x["question"], T1[task]); c = code.get("rg1/%s/%s" % (task, "-".join(V1.kind(v) for v in s)))
         if not c:
             continue
         try:

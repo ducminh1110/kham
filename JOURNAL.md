@@ -455,3 +455,14 @@ any/all), drop:not and cmp. If reader − control < 0.03 the description adds no
 Then offline choice on ct_labeled and the MBPP dumps as in R-0135 (dev run only if MBPP ≥ 66).
 D-025 (D-023 overlap): pairs are built only from teacher exercises, never from benchmark tasks; benchmark text is
 only read at scoring time.
+
+## 2026-12-28 · R-0137 pre-registration: KHAM-KL v0 on Reasoning Gym (rg_solve.py)
+30 task types, eval 1,200 items (seed 1), train ~11.9k (other seeds, exact duplicates removed). Reading v0 =
+numbers as slots; learning = KHẢM synthesis on 6 train items, kept if ≥ 95% on 60 more; verifier = score_answer.
+Prediction: 4–8 of 30 task types mostly solved (gcd, lcm, basic sums, leg counting needs a word table → fails),
+total 15–25% of eval. Tasks needing word reading (letters, names, relations) fail in v0 — that gap is the point.
+
+## 2026-12-28 · R-0138 pre-registration: Reasoning Gym reading v1 (template slots, rg_dream1.py)
+Template = tokens in ≥ 90% of a task's training questions; slots = the other token runs, typed. 47 groups.
+Prediction: 80/1200 → 160–280 (adds spell_backward, chain_sum/basic_arithmetic via eval-like sketches if any,
+letter_counting, gcd/lcm, fraction_simplification maybe). Failure mode to watch: slots that mix template words.
