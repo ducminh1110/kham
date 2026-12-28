@@ -1172,3 +1172,12 @@ R3 prefers them by > margin. Margin 1.0: 49 changed, 0 gains, 5 losses (127 → 
 0 gains, 4 losses (127 → 123). Prediction (net +1..+3): refuted; R3 is dropped from the pipeline.
 Reading: a tile that passes the visible examples is rarely wrong at one site that a description word decides;
 when R3 is confident it is mostly confident about style (it was trained on teacher code, tiles are library code).
+
+## R-0140 · 2026-12-28 · word meaning from 76.6B words in tile retrieval · refuted
+Vectors: FineWeb-Edu 100BT (74.5B words on 20 runners) + Gutenberg part, pruned, PPMI, SVD 256; SimLex-999
+0.205 → 0.345 (assets/lang_en_big.npz, 11 MB). Swapped into --expand 3 (same threshold).
+Runs 52282380044 (HE), 52282382818 (MBPP): **HE+ 24, MBPP+ 66** (default 26 / 68). Selfval 128 (127).
+Prediction (dev sum ≥ 95): refuted; not adopted. Reading: general-English neighbours are wrong for task text —
+largest → populous, richest; even → but, seem; first → coincidentally. The old small asset was built from
+code-adjacent text and gives largest → smallest, list → iterable, number → integer. Better English similarity
+(SimLex) is not better task reading. Next: R-0140b, concatenate both spaces (domain + general).

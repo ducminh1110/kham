@@ -478,3 +478,7 @@ en_merge.py: FineWeb-Edu 100BT (74.5B words, 20 runners) + Gutenberg part (2.1B)
 SimLex-999: 0.205 (old lang_en, small corpus) → 0.345. Swap only the asset (--langfile lang_en_big.npz), same
 --expand 3 / --expand_min 0.45. Prediction: selfval 127 → 127–131; dev HE+ 26 ± 1, MBPP+ 68 → 68–71.
 Adopt if selfval ≥ 127 and dev sum ≥ 94 + 1.
+
+## 2026-12-28 · R-0140b pre-registration: concatenated spaces (code-adjacent + general), SimLex 0.309
+Prediction: dev back to ≥ 94 (old neighbours dominate where they exist) and +0..+2 from rare words; adopt only if
+dev sum ≥ 95 and selfval ≥ 127.
