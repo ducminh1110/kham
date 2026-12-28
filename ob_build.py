@@ -36,7 +36,7 @@ for ex in sorted((spec / "exercises").iterdir()):
         if len(cs) < 4: continue
         tid = f"ob/{ex.name}/{snake(prop)}"
         half = "dev" if int(hashlib.sha1(ex.name.encode()).hexdigest(), 16) % 2 == 0 else "confirm"
-        rows[half].append(dict(task_id=tid, src="exercism-spec/" + ex.name, own=snake(prop), kinds=[type(v).__name__ for v in cs[0][0]],
+        rows[half].append(dict(task_id=tid, src="exercism-spec/" + ex.name, own="", kinds=[type(v).__name__ for v in cs[0][0]],
                                words=w + ["function", snake(prop).replace("_", " ")] + list(keys), examples=cs[:3], hidden=cs[3:]))
 for h, R in rows.items():
     with open(out / f"ob_{h}.jsonl", "w") as g:

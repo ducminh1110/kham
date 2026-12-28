@@ -27,7 +27,7 @@ for l in open(sys.argv[1]):
     tid = f"obm/{t['task_id']}"
     half = "dev" if int(hashlib.sha1(tid.encode()).hexdigest(), 16) % 2 == 0 else "confirm"
     words = t["text"].split() + [t["test_list"][0]]   # prompt = description + one visible assert, as in MbppPlus
-    rows[half].append(dict(task_id=tid, src="mbpp-full/" + str(t["task_id"]), own=name,
+    rows[half].append(dict(task_id=tid, src="mbpp-full/" + str(t["task_id"]), own="",
                            kinds=[type(v).__name__ for v in cases[0][0]], words=words, examples=cases[:1], hidden=cases[1:]))
 for h, R in rows.items():
     with open(Path(sys.argv[3]) / f"obm_{h}.jsonl", "w") as g:
