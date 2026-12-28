@@ -1106,3 +1106,9 @@ now run with a 2.5 GB address-space cap.
 Same 235 tasks with a fit, same hidden checks: plain order 29 correct → voting 34 (6 gains, 1 loss).
 Below the predicted 36..45 but a clear positive sign. Most tasks have many fitting programs (100 of 235 have ≥10).
 Next: the same rule in the full pipeline (--vote 1) on dev and selfval.
+
+### R-0133 correction (same day, before any dev result)
+Audit of the gains: most came from degenerate tasks whose only examples and hidden checks use empty inputs
+(e.g. a "pairs" program judged correct for a filter task because every check was on []). On the 217 tasks with
+≥2 non-trivial examples and ≥2 non-trivial hidden checks: plain 24, voting 25. Voting is null on meaningful tasks.
+The benchmark is restricted to those 217 tasks from now on. The earlier "+5" line is withdrawn.
