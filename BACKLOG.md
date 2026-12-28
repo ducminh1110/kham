@@ -109,3 +109,12 @@ weights):
    implicit preference), open aesthetic-rating sets.
 3. Visual taste joins the live-vision branch later (composition/colour statistics), after language.
 Order: after D-024 language work; verse verifiers are small and can start early.
+Clarified by owner 2026-12-28: "design á" — the taste wanted is DESIGN taste (layout, typography, colour, UI/graphic
+design), not only verse. Plan for design taste:
+1. Checkable craft rules as verifiers: colour contrast (WCAG ratios), alignment to a grid, consistent spacing scale,
+   type-scale ratios, max fonts/colours per page, visual hierarchy (size/weight order matches importance).
+   These can be measured on HTML/CSS or SVG that KHẢM writes, without vision.
+2. Preference learning from licensed rated designs (pairwise "which looks better") once a licensed source is found;
+   counts over layout/colour features.
+3. Pixel-level taste needs the live-vision branch (after language).
+First concrete step when this branch starts: a design checker on HTML/CSS (contrast, grid, spacing, type scale).
