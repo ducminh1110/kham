@@ -399,3 +399,90 @@ def split_search(params, ex, budget, G, consts=("0", "1", "2")):
     body = "".join("    " + l + "\n" for p in parts for l in p.rstrip("\n").split("\n"))
     src = "def _tile(" + ", ".join(params) + "):\n" + body + "    return " + wrap + "\n"
     return [src] if _check(src, params, ex, G) else []
+
+
+def solve_all(params, ex, budget, G, consts):
+    """KHAM-V1: every fitting program from all synthesis routes (simplest-route first), for behaviour voting."""
+    out = []
+    for f, share in ((comp_search, 0.25), (shapes_search, 0.25), (fold_search, 0.5)):
+        try:
+            out += [p for p in f(params, ex, max(0.5, budget * share), G, consts) if p not in out]
+        except Exception:
+            pass
+    return out
+
+
+def _perturb(v, rnd):
+    if isinstance(v, bool):
+        return not v if rnd.random() < 0.5 else v
+    if isinstance(v, int):
+        return v + rnd.choice([-3, -2, -1, 1, 2, 3, 7])
+    if isinstance(v, float):
+        return v + rnd.choice([-1.5, 0.5, 2.0])
+    if isinstance(v, str):
+        if not v:
+            return rnd.choice(["a", "ab", "Hello World"])
+        s = list(v); i = rnd.randrange(len(s))
+        op = rnd.random()
+        if op < 0.4:
+            rnd.shuffle(s)
+        elif op < 0.7:
+            s.insert(i, rnd.choice(s + list("aeixyz 1")))
+        else:
+            del s[i]
+        return "".join(s)
+    if isinstance(v, (list, tuple)):
+        s = list(v)
+        op = rnd.random()
+        if s and op < 0.35:
+            rnd.shuffle(s)
+        elif s and op < 0.6:
+            del s[rnd.randrange(len(s))]
+        elif s:
+            s.insert(rnd.randrange(len(s) + 1), _perturb(rnd.choice(s), rnd))
+        else:
+            s = [rnd.randint(-3, 9) for _ in range(3)]
+        if s and rnd.random() < 0.4:
+            j = rnd.randrange(len(s)); s[j] = _perturb(s[j], rnd)
+        return type(v)(s) if isinstance(v, tuple) else s
+    return v
+
+
+def vote(progs, ex, G, n_inputs=24, seed=0):
+    """Behaviour voting: run every fitting program on inputs made by perturbing the example inputs; group programs
+    that behave the same; return the first-ranked program of the largest group (ties: the group holding the
+    earliest-ranked program). Programs that crash on a probe count as 'crash' for that probe, not excluded."""
+    import random as _r, copy as _c, signal as _s
+    if len(progs) <= 1:
+        return progs[:1]
+    rnd = _r.Random(seed)
+    probes = []
+    for _ in range(n_inputs):
+        a, _o = ex[rnd.randrange(len(ex))]
+        probes.append(tuple(_perturb(x, rnd) if rnd.random() < 0.8 else x for x in a))
+    sigs = []
+    for p in progs:
+        ns = dict(G)
+        try:
+            exec(p, ns); fn = ns["_tile"]
+        except BaseException:
+            sigs.append(None); continue
+        sig = []
+        for a in probes:
+            _s.setitimer(_s.ITIMER_REAL, 0.05)
+            try:
+                r = repr(fn(*_c.deepcopy(a)))[:200]
+            except BaseException:
+                r = "!crash"
+            finally:
+                _s.setitimer(_s.ITIMER_REAL, 0)
+            sig.append(r)
+        sigs.append(tuple(sig))
+    groups = {}
+    for i, sg in enumerate(sigs):
+        if sg is not None:
+            groups.setdefault(sg, []).append(i)
+    if not groups:
+        return progs[:1]
+    best = max(groups.values(), key=lambda g: (len(g), -g[0]))
+    return [progs[best[0]]]

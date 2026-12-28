@@ -412,3 +412,10 @@ only KHẢM's own synthesis (split / comprehension / shapes / loops), 3 examples
 pairs. Two runs: plain (Occam order) and prior (fits reordered by the description's word↔code relations, PMI from
 R-0121). Here the text decides what to build, not which stored tile to take. Prediction: plain correct ≈ 3–6% of
 tasks with precision ≈ 20–35%; prior +10..+30% relative on correct at equal fits.
+
+## 2026-12-28 · Pre-registered R-0133: behaviour voting (KHAM-V1)
+Chance fits are the problem (R-0132). Idea from AlphaCode clustering / CodeT, done KHẢM-style by running code:
+collect every program from all synthesis routes, run them on inputs made by perturbing the example inputs, group
+by behaviour, take the biggest group. A chance fit is idiosyncratic; the intended behaviour is reached by many
+different programs. Measured on the 238 benchmark tasks with a fit (same tasks, same hidden checks).
+Prediction: correct 30 → 36..45.

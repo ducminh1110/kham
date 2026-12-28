@@ -1094,3 +1094,10 @@ current pipeline 63 right; minGRU s7 reader: lm_only 36, agree_then_lm 45; s6: l
 Refuted, by a wide margin. The small from-scratch model (~30M params, ≈0.5B tokens) cannot tell from the English
 text which fitting program is meant; it prefers programs that look common, not the ones the text describes.
 Not run on HE. Selfval for R-0130: 127 (=).
+
+## R-0132 · 2026-12-28 · Synthesis-only benchmark (800 self-made tasks, no tiles, 3 examples, hidden checks)
+plain (Occam order): fit 238, correct 30 (3.8% of tasks; precision 12.6%). prior (fits reordered by description
+word↔code relations): fit 238, correct 30 — same total, 8 gains / 8 losses. Refuted: the text relation is noise
+for choosing among synthesized programs. Main finding: 87% of what KHẢM builds from 3 examples is a chance fit.
+Benchmark bug found and fixed on the way: a synthesized candidate used ~7 GB and was OOM-killed silently; shards
+now run with a 2.5 GB address-space cap.
