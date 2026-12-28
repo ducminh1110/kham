@@ -1358,3 +1358,10 @@ dev). Recorded as a caution for every dev number since R-0050.
 again). Trained on 0b with 5-fold CV: m2choice features 71, + source-family indicators 74, hybrid 72. Surface
 features (agreement, rank, size, overlap, source family, code length) cannot close the gap to the oracle (106) or
 to the teacher's code-only reading (R-0156); the missing signal is what the code means.
+
+## R-0158 · 2026-12-28 · M-A v0 element-level map/filter deduction (m2ma.py) · below the bar
+Runs 52371806063/…12573 (0b), …09229/…15214/…35054 (selfval, same-setting baseline 131). --ma 1 (after tiles):
+0b strong 70 → 71 (+1/−0), weak 125 → 126, selfval 131 → 131. --ma 2 (before tiles): 0b 70 → 68 (+3/−5), selfval
+131. Predictions met (ma1 +0..+3, ma2 ≤ 0); dev gate (0b net ≥ +2) not met, so no dev run. The comprehension pools
+of the expression search already cover most simple map/filter tasks; on 1-example tasks the extra element pairs
+mostly produce chance fits (v[0], odd filters) that beat right tiles when tried first. Kept behind the flag, off.
