@@ -200,3 +200,10 @@ English, ESL Lounge, English Maven, VOCA subsites); writing centres (Manchester 
 Toronto, Purdue OWL ESL), OpenLearn, MIT OCW linguistics. Same crawler rules; per-site page cap 3,000–4,000.
 Open dictionaries (WordNet, Wiktionary extract) are used first; dictionary sites add examples and collocations.
 stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/data runs low; local copy deleted only after HTTP 201.
+
+## 2026-12-28 · Stack Overflow + Python docs (owner request)
+- HuggingFaceH4/stack-exchange-preferences, data/Stackoverflow.com (335 parquet, CC BY-SA 4.0): Python questions only;
+  top-level functions from answers with score >= 1 → /mnt/data/kham/corpus_so, each with attribution URL and author.
+  Raw parquet deleted after extraction (so_all.sh). No code is executed during extraction (ast parse only).
+- Python 3.15 docs text archive (PSF licence): function examples (itertools recipes etc.) → /mnt/data/kham/corpus_pydocs.
+- Self-learned skills (KHAM-LL): programs verified on hidden checks of training tasks → /mnt/data/kham/corpus_ll*.
