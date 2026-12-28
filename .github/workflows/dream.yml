@@ -40,7 +40,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq bubblewrap > /dev/null
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
-          pip install numpy numba tokenizers
+          pip install numpy numba tokenizers evalplus
       - name: Search (sandboxed, 4 workers, streamed)
         run: |
           set -o pipefail

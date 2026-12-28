@@ -510,3 +510,9 @@ keep only programs that pass the hidden checks, and add each as a new tile carry
 At test time KHẢM retrieves these verified compositions by meaning instead of searching wide on 1 example.
 Round 1 = selftrain with --tcompose 1 --fold 8 --tfill 6 --sketch 5 --recalias 1, budget 20, exclude_own.
 Prediction: ≥ 40 new verified compositions (not existing tiles); selfval +2..+6; dev +0..+2. Refuted if selfval ≤ 128.
+
+## 2026-12-28 · Store di13 and R-0144 pre-registration
+di13 = di11 (59,483) + 29,057 new tiles from Stack Overflow (CC BY-SA, Python answers), Python 3.15 docs (PSF) and
+invent8 continued; 203 benchmark-overlap functions dropped by the 13-gram check. Total 88,540.
+Prediction: dev HE+ 26 → 26–28, MBPP+ 68 → 68–72 (most MBPP failures have no fitting tile); selfval 127 → 127–132.
+Adopt if dev sum ≥ 95 and selfval ≥ 127. Risk: more tiles = more chance fits on 1 example (choice gets harder).
