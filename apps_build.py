@@ -5,9 +5,13 @@ usage: apps_build.py APPS_DIR OUT_DIR"""
 import json, sys, re, hashlib
 from pathlib import Path
 def simple(v, d=0):
+    # small values only: huge ints / long strings make C-level work (pow, repeat) that per-task timers cannot stop
     if d > 4: return False
-    if isinstance(v, (bool, int, float, str)) or v is None: return True
-    if isinstance(v, list): return all(simple(x, d + 1) for x in v)
+    if isinstance(v, bool) or v is None: return True
+    if isinstance(v, int): return abs(v) <= 10 ** 5
+    if isinstance(v, float): return abs(v) <= 1e5
+    if isinstance(v, str): return len(v) <= 200
+    if isinstance(v, list): return len(v) <= 60 and all(simple(x, d + 1) for x in v)
     return False
 rows = {"dev": [], "confirm": []}; seen = set()
 for f in ("train", "test"):
