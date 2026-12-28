@@ -1063,3 +1063,11 @@ Selfval (1 example): hybrid 109, **learned on 1-ex data 116**, old choice_w2 117
 52211323551): **HE+ 21, MBPP+ 66** (hybrid 23 / 68). Refuted. The example-count hypothesis is wrong: even the old
 chooser gains +8 on one-example self-made tasks and still loses on benchmarks, so the shift is in task content and
 wording, not in shape. Per the pre-registered rule, learned tile choice is closed for M2 (D-023).
+
+## R-0127 · 2026-12-28 · KHẢM-S1c: comprehension shape + sub-goal splitting (--fold_split 1), template filling first
+Dev, final order (runs 52213877937 / 52213879954): **HE+ 24/85 (28.2%)**, MBPP+ 68/183. Gain HumanEval/8
+(sum_product): the tuple output was split into two sub-goals, each solved on its own (a comprehension sum and a
+product loop) and joined — built by KHẢM, not retrieved; canonical uses one loop with two accumulators.
+First ordering (synthesis before template filling, runs 52212614630 / 52212616665) lost Mbpp/273 to a wrong
+synthesized program, so template filling now runs first. Selfval 127 (=); synthesis fired on 5 tasks.
+Adopted: default di11 + --tfill 6 --fold 8 --fold_split 1. Self-built dev passes: HE/60, HE/8, Mbpp/273 (template).
