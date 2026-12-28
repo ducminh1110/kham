@@ -66,6 +66,7 @@ ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybri
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
+ap.add_argument("--recalias", type=int, default=0, help="R-0143: bind a self-recursive tile's original name to _tile")
 ap.add_argument("--langfile", default="lang_en.npz", help="word-meaning asset for --expand/--sem (R-0140: lang_en_big.npz)")
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],
@@ -840,12 +841,27 @@ def retrieve(prompt, n_args, top):
     tot = sum(idf.get(w, 0) for w in q) or 1.0
     LAST_COV[:] = [sum(idf.get(w, 0) for w in set(TILES["tiles"][i]["ks" if args.stem else "k"]) & q) / tot
                    for _, i in sc[:top]]
-    return ([TILES["tiles"][i]["c"] for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
+    return ([recalias(TILES["tiles"][i]) for _, i in sc[:top]], [TILES["tiles"][i]["src"] for _, i in sc[:top]],
             [TILES["tiles"][i].get("n_merged", 1) for _, i in sc[:top]])
 
 
 RGLOBS = None
 LAST_COV = []
+
+
+def recalias(t):
+    """A tile is renamed to _tile, so a recursive call to its original name breaks. With --recalias, bind the
+    original name to _tile after the definition (only for plain identifiers that are not builtins)."""
+    c = t["c"]
+    if not args.recalias:
+        return c
+    import builtins
+    name = t["src"].rsplit(":", 1)[-1].split(".")[-1]
+    body = c.split("\n", 1)[1] if "\n" in c else ""
+    if name.isidentifier() and not hasattr(builtins, name) and name != "_tile" and \
+            re.search(r"(?<![\w.])%s\(" % re.escape(name), body):
+        return c.rstrip("\n") + "\n%s = _tile\n" % name
+    return c
 STEMSC = []
 SPECIAL = {"maximum": "max", "minimum": "min", "maximal": "max", "minimal": "min", "largest": "max", "smallest": "min",
            "biggest": "max", "greatest": "max", "lowest": "min", "highest": "max", "multiply": "mul", "multiplication": "mul",

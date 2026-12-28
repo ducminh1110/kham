@@ -1201,3 +1201,7 @@ majority-answer rate (not counted as understanding). Expression spans did not he
 an arithmetic string (basic_arithmetic, chain_sum, decimal, bitwise all 0) — this needs a built multi-step
 procedure (tokenise → precedence → fold), i.e. KHAM-KL planning, not a lookup.
 Reader per task chosen on train items only.
+
+## R-0141 · 2026-12-28 · --sketch 5 (hand-written math sketches + mined) on M2 dev · refuted for M2
+Runs 52295331831 (HE), 52295334754 (MBPP): **HE+ 26, MBPP+ 67** (default 26 / 68). Not adopted as the M2 default;
+kept for Reasoning Gym (R-0142: gcd, lcm). Selfval pending.

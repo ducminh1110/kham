@@ -497,3 +497,8 @@ Snapshot of the polite crawls (28,043 pages from ~18 sites with text: wordnik, n
 englio, engligo, ozdic, ldoceonline, writing centres, …) + 455 archive.org public-domain books → 45.9M words,
 3,014 duplicate docs skipped (cross-corpus fingerprints). counts/snap_sites_archive.npz; fps added to seen list.
 Several seeds still give 0 pages (JS-rendered sites); crawls keep running, later pages get counted in the next snapshot.
+
+## 2026-12-28 · R-0143 pre-registration: --recalias (recursive tiles keep working after renaming)
+1,105 of 59,483 tiles call their own original name; renamed to _tile they always fail. Prediction: dev +0..+2 (few
+benchmark tasks need recursion from a tile), RG basic_arithmetic/chain_sum may gain if an evaluator tile fits.
+Adopt if dev sum ≥ 95 and selfval ≥ 127.
