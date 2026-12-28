@@ -198,3 +198,10 @@ Five learned or hand-set choice rules (R-0083, R-0117, R-0121, R-0124, R-0126) g
 1–3 tasks on both dev halves. Hybrid (agreement, then word rank) stays. Effort moves to routes that add right
 candidates without changing the pick on tasks that already have fits (synthesis, template filling) and to
 understanding the task text itself.
+
+## D-024 · 2026-12-28 · Language understanding first
+Owner (chat): "ĐÔI KHI TÔI NGHĨ RÈN NÓ KHẢ NĂNG NGÔN NGỮ TRƯỚC CẦN THIẾT ĐÓ" / "để cho nó có khả năng hiểu sâu sắc".
+Every M2 failure analysis ends at reading the description (R-0121, R-0126, R-0131, R-0132). Priority order is now:
+(1) language understanding (task reader, reading at scale; research/reading-at-scale-2026-12-28.md), (2) M2 search
+tuning. M2 dev runs continue only to measure reader-driven changes. Constraints unchanged (no transformer core, no
+borrowed weights, no benchmark leakage).

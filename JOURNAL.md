@@ -419,3 +419,13 @@ collect every program from all synthesis routes, run them on inputs made by pert
 by behaviour, take the biggest group. A chance fit is idiosyncratic; the intended behaviour is reached by many
 different programs. Measured on the 238 benchmark tasks with a fit (same tasks, same hidden checks).
 Prediction: correct 30 → 36..45.
+
+## 2026-12-28 · Pre-registered R-0134: KHAM-F2, a learned task reader (requirement frame)
+Owner: make KHẢM understand the task the way big models do. PMI word↔piece counting failed (R-0121, R-0132).
+Next step up, still no transformer: a fastText-style reader (hashed words + word pairs → 128-d bag → 256 hidden →
+one sigmoid per code piece), trained from scratch on ~50k verified teacher exercises (selfval/choicetrain sources
+excluded, 10% held out by file). It reads a description and predicts the solution's frame: which operations,
+methods, comparisons, loop / comprehension / dict / set shapes it should contain.
+Test 1 (held out): true code vs a random other code and vs the code of the most similar description; predicted
+accuracy frame ≥ 0.90 random, ≥ 0.70 hard; PMI clearly lower on hard. Test 2: use it to choose among behaviour
+groups on ct_labeled (no dev).
