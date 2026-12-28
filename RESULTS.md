@@ -1153,3 +1153,15 @@ letter_counting fails when the text slot is split by template words ("the", "wit
 math sketches are only in --sketch 1; the dev default (--sketch 4, mined templates) has no gcd — not changed here.
 Next: slot v2 (never split inside quotes; numbers inside words stay), and the KL planner for multi-step tasks
 (basic_arithmetic, chain_sum need an evaluator built from pieces, not one expression).
+
+## R-0136 · 2026-12-28 · KHAM-R3 minimal-pair reader (m2pairread.py) · mixed
+Data: 146,822 sandbox-checked minimal pairs from teacher exercises (132,286 train / 14,536 held out by file;
+selfval/choicetrain sources excluded). Held-out pairwise accuracy (orig vs one-site mutant):
+code-only control 0.862 (call 0.716, cmp 0.753, meth 0.817, bool 0.822); reader 0.916 (call 0.863, cmp 0.857,
+meth 0.913, bool 0.889). Reading adds +0.054 overall, +0.10–0.15 on min/max-any/all, comparisons and methods.
+Prediction (≥ control + 0.08): not met; refutation bar (< +0.03): not hit. The description does carry the detail.
+As a chooser (offline, R-0135 sets): ct_labeled hybrid 672 vs agree→R3 599, R3 479, code-only 457 (oracle 790);
+MBPP dumps current 63 vs R3 38, agree→R3 42 (oracle 80). Refuted as a chooser; no dev run. Whole-program scores
+add up every token, so programs of different size and style are not comparable; the reader is only valid between
+near-identical programs. Next use: repair — mutate the picked tile at one site and let examples + R3 choose
+among the variants (the setting it was trained for). Model file: 15.5 MB (compressed float32, 2×4M).

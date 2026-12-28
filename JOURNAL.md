@@ -466,3 +466,9 @@ total 15–25% of eval. Tasks needing word reading (letters, names, relations) f
 Template = tokens in ≥ 90% of a task's training questions; slots = the other token runs, typed. 47 groups.
 Prediction: 80/1200 → 160–280 (adds spell_backward, chain_sum/basic_arithmetic via eval-like sketches if any,
 letter_counting, gcd/lcm, fraction_simplification maybe). Failure mode to watch: slots that mix template words.
+
+## 2026-12-28 · R-0139 pre-registration: R3 as a repair chooser
+For each task where the picked program passes the visible examples, make one-site mutants (m2pairs sites), keep
+the ones that also pass the visible examples, and replace the pick only if R3 prefers a mutant by margin > 1.0.
+Offline on the R-0131 MBPP dumps (oracle labels need hidden tests: run the label step in the sandbox).
+Prediction: few changes (≤ 10 of 135 tasks), net +1..+3. Below 0 → drop.
