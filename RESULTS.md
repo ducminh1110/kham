@@ -1210,3 +1210,20 @@ kept for Reasoning Gym (R-0142: gcd, lcm). Selfval pending.
 Runs 52298589806 (HE), 52298592271 (MBPP): HE+ 26, MBPP+ 67; selfval 128 (+1); Reasoning Gym 301/1200 (no change).
 Dev sum 93 < 95 → not adopted; kept as an option. The expression-evaluator tiles still do not fit RG arithmetic
 (their input formats differ: token lists, Lisp syntax).
+
+## R-0145 · 2026-12-28 · leave-one-example-out check on synthesized fits (offline, 238 benchmark fits) · refuted
+Accept a fit only if synthesis on 2 examples predicts the 3rd (k of 3 left-out predictions):
+| rule | accepted | correct | precision |
+|---|---|---|---|
+| none (R-0132) | 238 | 30 | 12.6% |
+| k ≥ 1 | 168 | 24 | 14.3% |
+| k ≥ 2 | 95 | 15 | 15.8% |
+| k = 3 | 24 | 7 | 29.2% |
+Pre-registered bar (≥ 40% keeping ≥ 20 correct) missed by far. Finding: the wrong programs are not over-fitted
+search artefacts — they are simple programs that genuinely agree with every example (they also predict left-out
+examples). The 3 examples under-determine the task; the missing information can only come from the description
+(or from more examples). Gate not adopted.
+
+## R-0144 · 2026-12-28 · store di13 (+29,057 tiles: Stack Overflow, Python docs, invent8), dev
+Runs 52309271627 (HE), 52309274690 (MBPP): **HE+ 25, MBPP+ 68** (base: HE 29, MBPP 92 vs 30 / 88). More MBPP tasks
+pass the base tests (+4) but not the plus tests; HE −1. Selfval pending.
