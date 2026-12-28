@@ -93,7 +93,11 @@ def split_of(f):
 
 def train(pairs, use_w, epochs=4, lr=0.2, l2=1e-6):
     R = Reader(); G = np.full(NB, 1e-3, np.float32); G2 = np.full(NB, 1e-3, np.float32)
-    cache = [(desc_feats(p["desc"] + " " + p["name"].replace("_", " ")), code_feats(p["orig"]), code_feats(p["mut"])) for p in pairs]
+    cache = []          # compact: only the code features that differ between the pair (memory: R-0136 OOM)
+    for p in pairs:
+        cp, cn = code_feats(p["orig"]), code_feats(p["mut"]); cp.subtract(cn)
+        diff = collections.Counter({k: v for k, v in cp.items() if v})
+        cache.append((desc_feats(p["desc"] + " " + p["name"].replace("_", " ")), diff, collections.Counter()))
     rng = np.random.default_rng(0)
     for ep in range(epochs):
         loss = 0.0

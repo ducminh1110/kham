@@ -1131,3 +1131,13 @@ Reading: the reader tells a task's code from other tasks' code (R-0134b, 80% on 
 programs that already fit the examples — those differ in small details (< vs <=, first vs last, any vs all) that a
 bag-of-words frame does not see. This is the minimal-pair gap the research note (reading-at-scale) ranks first.
 Next: KHAM-R3 minimal-pair reader, trained on sandbox-checked mutant pairs of verified teacher programs.
+
+## R-0137 · 2026-12-28 · KHAM-KL v0 on Reasoning Gym (number slots + full M2 search)
+32 train-derived groups (6 examples, 60 hidden train items), m2search dream with the dev default (di11, fold,
+tfill). Programs found: count_bits `bin(a1)[2:].count(str(a0))`, products `a0 * a1`. Held-out eval (seed 1,
+1,200 items, reasoning_gym verifier): count_bits 40/40, products 40/40, total 80/1200 (6.7%), 2 of 30 task types.
+Prediction 15–25% / 4–8 types: refuted (below). A first attempt with synthesis only (no tiles) gave 0/1200; it
+also had a slot bug (numbers before a full stop were dropped), fixed in rg_dream.py.
+Reading: number slots cover few tasks; the rest need words as data (animal names, letters, names, operators in
+basic_arithmetic). gcd/lcm were not found although gcd tiles exist — to check (retrieval vs example fit).
+Next: v1 slots = numbers + quoted/listed words + the operator tokens, typed; gcd/lcm diagnosis.

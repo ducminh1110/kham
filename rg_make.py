@@ -19,7 +19,7 @@ def make(out, seed, size):
             try:
                 ds = rg.create_dataset(t, size=size, seed=seed)
                 for i, x in enumerate(ds):
-                    f.write(json.dumps({"task": t, "i": i, "seed": seed, "question": x["question"], "answer": str(x["answer"])}) + "\n"); n += 1
+                    f.write(json.dumps({"task": t, "i": i, "seed": seed, "question": x["question"], "answer": str(x["answer"]), "entry": x}, default=str) + "\n"); n += 1
             except Exception as e:
                 print(t, "skip", type(e).__name__, str(e)[:80])
     print(out, n)
@@ -27,4 +27,5 @@ def make(out, seed, size):
 
 if __name__ == "__main__":
     make("/mnt/data/kham/rg/eval.jsonl", 1, 40)
-    make("/mnt/data/kham/rg/train.jsonl", 1000, 400)
+    if len(sys.argv) > 1 and sys.argv[1] == "all":
+        make("/mnt/data/kham/rg/train.jsonl", 1000, 400)
