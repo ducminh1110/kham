@@ -40,11 +40,12 @@ class P(HTMLParser):
 
 def crawl(seed, out_dir, cap):
     u = urllib.parse.urlparse(seed); host = u.netloc; prefix = u.path.rsplit("/", 1)[0] if u.path.count("/") > 1 else "/"
-    rp = urllib.robotparser.RobotFileParser(); rp.set_url(f"{u.scheme}://{host}/robots.txt")
-    try:
-        rp.read()
+    rp = urllib.robotparser.RobotFileParser()
+    try:     # fetch robots.txt with our own UA; a 4xx answer means no rules (Google's convention)
+        with urllib.request.urlopen(urllib.request.Request(f"{u.scheme}://{host}/robots.txt", headers={"User-Agent": UA}), timeout=30) as r:
+            rp.parse(r.read().decode("utf-8", "replace").splitlines())
     except Exception:
-        pass
+        rp.parse([])
     f_out = os.path.join(out_dir, host + ".jsonl.gz")
     seen, q, n, last = set(), collections.deque([seed]), 0, 0.0
     with gzip.open(f_out, "at") as g:

@@ -190,3 +190,12 @@ englio, engligo, tienganhdelam, englishbase, spage, bea, vnenglishtv, wele-learn
 voatiengviet học tiếng Anh) also gave permission per the owner. Internal research use only, not redistributed.
 Crawler: site_crawl.py — same host only, robots.txt respected, ≥1.5 s between requests per site, page cap per
 site, text only. Exercises with answers are kept apart for evaluation.
+Owner statement 2026-12-28 (second list): permission obtained by email for vstepowl, nativas, inglit, eazitest,
+tracnghiemaz, ielts-solutions, vstep.edu.vn, vietstudying, therealielts (grammar/vocab/mocktest), dolenglish,
+izone, langmaster, tuvung.edu.vn, loigiaihay, vietjack, tuyensinh247, hocmai, vndoc; dictionaries (Longman,
+Merriam-Webster, Collins, WordReference, Reverso, Linguee, Ozdic, Just-the-Word, Ludwig, SKELL, Fraze.it,
+Etymonline, VDict, Glosbe, HelloChao, TFlat, Coviet, VNEDICT, VIKI, Vtudien, Wordnik, YourDictionary, OneLook,
+TheFreeDictionary); learning sites (ARLTS, HọcTA, LanguageGuide, ESL Gold, EnglishPage, EnglishTestStore, Exam
+English, ESL Lounge, English Maven, VOCA subsites); writing centres (Manchester Phrasebank, UNC, Harvard, GMU,
+Toronto, Purdue OWL ESL), OpenLearn, MIT OCW linguistics. Same crawler rules; per-site page cap 3,000–4,000.
+Open dictionaries (WordNet, Wiktionary extract) are used first; dictionary sites add examples and collocations.
