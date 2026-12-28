@@ -23,7 +23,7 @@ for item in "${Q[@]}"; do
   B=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); git -c http.extraHeader="Authorization: Basic $B" push -q https://github.com/ducminh1110/kham.git master:main
   sleep 30
   curl -s -o /dev/null -w "$(date -u +%FT%H:%M) dispatch $tag %{http_code}\n" -X POST -H "$H" "$API/dispatches" \
-    -d "{\"ref\":\"main\",\"inputs\":{\"dataset\":\"$ds\",\"folder\":\"$folder\",\"jobs\":\"20\",\"minutes\":\"$mins\",\"tag\":\"$tag\",\"lang_col\":\"$lc\",\"lang_val\":\"$lv\",\"skip_meta\":\"$sm\"}}"
+    -d "{\"ref\":\"main\",\"inputs\":{\"dataset\":\"$ds\",\"folder\":\"$folder\",\"jobs\":\"14\",\"minutes\":\"$mins\",\"tag\":\"$tag\",\"lang_col\":\"$lc\",\"lang_val\":\"$lv\",\"skip_meta\":\"$sm\"}}"
   sleep 300
 done
 echo "queue done $(date -u)"
