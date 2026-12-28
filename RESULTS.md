@@ -1050,3 +1050,9 @@ than right answers; the binding constraint is reading the task, not search bread
 Offline: large self-made set 672 → 678, selfval 89 → 89. Dev (runs 52202929819 / 52202931599): HE+ 20, **MBPP+ 66 (−2)**.
 Refuted by the pre-registered rule. Fourth choice rule in a row (R-0083, R-0117, R-0121, R-0124) that gains on
 teacher-made tasks and loses on benchmark prompts: choice rules do not transfer from self-made data. Hybrid stays.
+
+## R-0125 · 2026-12-28 · two-tier store: di12's 4,313 newer tiles as a fallback store (--funcs_fb funcs_fb12)
+Dev (runs 52204341663 / 52204344067): HE+ 23, MBPP+ 68 (base 88 → 89), no plus change. Selfval 127 (=), fallback
+fired on 1 task. Reason: tasks the system gets wrong almost always already have a (wrong) fit in the main store,
+so a store that only runs when nothing fits reaches very few tasks. Used as the only store, fb12 fits 9 of 40
+unsolved selfval tasks — the problem is choosing between fits, not finding one. Not adopted (no gain).
