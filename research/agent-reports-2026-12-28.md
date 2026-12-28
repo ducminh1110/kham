@@ -82,3 +82,20 @@ Taken into D-026:
   wrong into right): a training-signal generator for the route policy; after Core v2 flags.
 Not taken now: six-week frontier-comparison programme (right method, wrong time).
 Grade unchanged: agent 6 is the strongest overall (four documents, every checked claim true, read our code).
+
+## Agent 6 document 5 (decision handbook, read our commit 9457925e), checked
+Cites our own D-026/JOURNAL/synthesis at 9457925e correctly. Literature figures consistent with what we know: COGS
+96–99% in-distribution vs 16–35% generalization split; CRNN 8.3M params trained on ~8M synthetic images;
+MobileNet 0.5-224 ≈ 1.3M params / 149M mult-adds, 0.25-224 ≈ 0.5M / 41M (Table 6); CLEVR program executor near
+full supervision with 18k programs. Taken:
+- C0 report columns per task: B default right, R right tile in di13 retrieval list, V right tile reached the chooser,
+  S right tile anywhere (whole-store scan), G right program from composition routes, U unknown (timeouts, skipped
+  tiles, missing shards); one primary cause per wrong task; intersection with the 68 already right (the number
+  that decides whether 88 is reachable); nested 25/50/100% samples plus a curve that drops whole source families.
+- M-A without fake labels: keep/drop decided only when every feasible alignment agrees (prefix/suffix feasibility
+  tables, O(n·m)); value-only filters must treat duplicates alike; otherwise "unknown". Arms A0/A1 greedy/A2.
+- Diagnostic "give the system the right part" tests (gold fields, a right program planted in the pool, the AST site
+  without the edit, the edit without the site) on private tasks only.
+- Vision (owner's live-vision request) starts with printed tables and simple bar charts: four-way A/B/C/D
+  diagnosis (gold data+gold program / gold data+KHẢM reading / KHẢM vision+gold program / both), anti-shortcut
+  controls; text layer of PDFs before OCR; own CNN+BiGRU+CTC only when needed. After M2 is locked.
