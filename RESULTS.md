@@ -1165,3 +1165,10 @@ MBPP dumps current 63 vs R3 38, agree→R3 42 (oracle 80). Refuted as a chooser;
 add up every token, so programs of different size and style are not comparable; the reader is only valid between
 near-identical programs. Next use: repair — mutate the picked tile at one site and let examples + R3 choose
 among the variants (the setting it was trained for). Model file: 15.5 MB (compressed float32, 2×4M).
+
+## R-0139 · 2026-12-28 · R3 as a one-site repair chooser on selfval · refuted
+217 of 400 selfval solutions call a tile; one-site mutants that still pass the 3 visible examples, switched when
+R3 prefers them by > margin. Margin 1.0: 49 changed, 0 gains, 5 losses (127 → 122). Margin 3.0: 43 changed,
+0 gains, 4 losses (127 → 123). Prediction (net +1..+3): refuted; R3 is dropped from the pipeline.
+Reading: a tile that passes the visible examples is rarely wrong at one site that a description word decides;
+when R3 is confident it is mostly confident about style (it was trained on teacher code, tiles are library code).
