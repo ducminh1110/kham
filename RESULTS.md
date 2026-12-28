@@ -1335,3 +1335,20 @@ Selfval 131/400 (= R-0144). Dev runs 52361223044 (MBPP), 52361226464 (HE), paire
 MBPP+ 68 → 67 (lost Mbpp/224, no gain), HE+ 25 → 25. The 4 tasks whose right tile sits past the cap (R-0153) are
 not rescued: with more fits the chooser still picks a wrong one. Cap stays 24. Note: the --oracle runs of R-0153
 score lower than default (HE 21 vs 25; time spent dumping), so they are not used as paired baselines.
+
+## R-0156 · 2026-12-28 · 0b screening set built; 0a on human-worded tasks (diagnostics)
+0b dev (D-027): 300 full-MBPP tasks outside MbppPlus + 34 Exercism tasks. Plus-style hidden tests added
+(ob_plus.py: type-aware mutations of the task's own test inputs, expected outputs from the MBPP reference code,
+sandboxed; 7,951 extra cases on dev). Runs 52363963306/…67310/…71066/…74283 (tiles first, exercism tiles hidden):
+weak tests (original asserts): di11 hybrid 112+9, di13 115+10, di13 cap 48 115+10, di11 mdl 116+9; strong tests:
+67 / 70 / 70 / 70. On dev the same pairs moved −1 (di13), −1 (cap 48), −2 (mdl): **0b does not reproduce dev's
+small differences** (both are ±3 noisy), so 0b screens only for large effects.
+Every fitting tile on 0b dumped (run 52365751730, di13) and labelled with the strong tests: 234 tasks with fits,
+86 with right and wrong fits (median 24 fits). On these 86: random 32.9, first by word rank 38, **KHẢM 44**.
+0a (diagnostic only) on the 86, teacher sees ≤ 8 shuffled candidates incl. ≥ 1 right (subset random 51.8):
+with description **74**, examples only **65**; text-only wins 11, examples-only wins 2. On human-worded tasks the
+text decides about 10% of ambiguous tasks beyond what the code shows (self-made: 6%). Code plausibility alone
+(65) is still the larger part of the gap between KHẢM (44 of 86) and the teacher.
+Also: on dev MBPP (di13, 63 ambiguous tasks) random is 28.0 and the default chooser 43 — far above random, while
+on 0b it is 44 vs 32.9; part of the dev margin may come from 100+ dev-tuned runs (rules kept because they won on
+dev). Recorded as a caution for every dev number since R-0050.

@@ -51,5 +51,7 @@ for k, v in res.items():
     t = k.split("#")[0]; per[t] = per.get(t, False) or v
 if len(sys.argv) > 3:
     json.dump(per, open(sys.argv[3], "w"))
+if len(sys.argv) > 4:
+    json.dump(res, open(sys.argv[4], "w"))
 print(json.dumps({"tasks": len(tasks), "with_solution": len({j["id"].split("#")[0] for j in jobs}),
                   "solved": sum(per.values()), "samples": len(jobs), "passing_samples": sum(res.values())}))
