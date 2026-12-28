@@ -71,3 +71,7 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
   rules (D-023), own minGRU as a reader (R-0131). A small from-scratch model does not read English task text well
   enough; this is the limit the design names ("ambiguous human language").
 - Windows box (MI300X) off-limits until the evening of 2026-12-28 at the owner's request.
+
+
+## 2026-12-28 evening
+Follow PLAN-WEEK.md (owner's one-week mandate, to 2027-01-04). Running: wake.yml FineWeb-Edu 100BT (20 runners), wake_queue.sh (English-PD → Pile → Common Corpus, dedup via assets/seen_fp.npy), local_wake.sh (Gutenberg, Wiki; raw deleted after count), site_crawl.py (7 streams), ia_get.py, R-0136 reader training. Reasoning Gym sets in /mnt/data/kham/rg.
