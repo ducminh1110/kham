@@ -45,11 +45,13 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p "$KHAM_M2"; gunzip -c assets/dream/${{ inputs.dream }}.jsonl.gz > "$KHAM_M2/d.jsonl"
+          gunzip -c assets/prior.json.gz > "$KHAM_M2/prior.json"; gunzip -c assets/prior_wide.json.gz > "$KHAM_M2/prior_wide.json"
+          if [ -f assets/prior_task.json.gz ]; then gunzip -c assets/prior_task.json.gz > "$KHAM_M2/prior_task.json"; fi
           SB="bwrap --ro-bind / / --bind $KHAM_M2 $KHAM_M2 --dev /dev --proc /proc --tmpfs /tmp --unshare-net --unshare-pid --die-with-parent"
           $SB python -u -W ignore m2search.py --dataset dream --dream_file d.jsonl --n_ex ${{ inputs.n_ex }} \
             --budget ${{ inputs.budget }} --sketch ${{ inputs.sketch }} ${{ inputs.args }} --workers 4 \
-            --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${{ inputs.tag }}_s${{ matrix.shard }}" 2>&1 | grep --line-buffered "found '\|^{" 
-          rm -f "$KHAM_M2/d.jsonl"
+            --shard ${{ matrix.shard }}/${{ inputs.shards }} --tag "${{ inputs.tag }}_s${{ matrix.shard }}" 2>&1 | grep --line-buffered -E "found |^\{|Error|Traceback|line [0-9]+"
+          rm -f "$KHAM_M2/d.jsonl" "$KHAM_M2"/prior*.json
       - uses: actions/upload-artifact@v4
         with: {name: "shard-${{ matrix.shard }}", path: out/, retention-days: 30}
   score:
