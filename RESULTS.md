@@ -1019,3 +1019,10 @@ the loop synthesizer — `acc = n; for x in range(n): acc = acc + x` — not ret
 Selfval: 125 (= di11). FOLDFIT on 3 tasks, all 3 wrong on the hidden checks (loops fitted 3 examples by chance).
 First benchmark task solved by synthesis rather than lookup. Kept as default (--fold 8); next: stronger
 generalisation checks on synthesized loops and richer loop shapes.
+
+## R-0120 · 2026-12-28 · KHẢM-S1b: early-exit, pair/substring and digit loop shapes + Occam ranking, store di11
+Dev (runs 52192679211 / 52192681215): HE+ 23 (same gain HumanEval/60 by synthesis), MBPP+ 67, no new gain or loss.
+Selfval 125 (= baseline); synthesis fired on 3 tasks, all 3 wrong on hidden checks.
+Diagnosis: the synthesis route only runs when no tile fits, and on MBPP a tile fits almost every task (1 example
+each, so many programs fit). The open problem is ambiguity from too few examples, not the size of the search space:
+the description must be read to pick among programs that fit. Next: use the description to constrain synthesis.

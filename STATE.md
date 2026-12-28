@@ -49,3 +49,10 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
   choice (R-0106), property-checked choice (R-0107).
 - Running: teacher plans (m2plans.py → corpus_plan1, KHAM-KL P2, research/kham-planning.md), gap1 teacher batch,
   invent8; selftrain on di10 to seed the next gap batch. Re-test plans at ≥ 1.5k plans with PLANFIT logging.
+
+## 2026-12-28 early morning
+- Default: store di11 + --fold 8 (loop synthesis). Dev: HE+ 23/85 (27.1%, HE bar met), MBPP+ 67/183 (bar 88).
+- First benchmark task solved by synthesis instead of lookup (HumanEval/60). Score otherwise still comes from the
+  store (honest note: KHẢM mostly "looks up verified pieces"; self-built solutions are 1 of 23 HE passes).
+- Refuted today: learned choice at scale (R-0117), description constants (R-0118), extra loop shapes on MBPP (R-0120).
+- Next: description-constrained synthesis; Stitch-style template library; GPU-trained search guide on KHẢM's own traces.
