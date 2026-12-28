@@ -568,3 +568,9 @@ the information is mostly not in the text and choice must come from elsewhere (p
 ## 2026-12-28 · Pre-registered R-0155: fit cap 24 → 48 (R-0153: 4 wrong MBPP tasks lose the right tile to the cap)
 Selfval first (di13 settings of R-0144, only --max_fit 48). Prediction: selfval 129–134 (R-0144: 131); dev MBPP
 +0..+3. Run on dev only if selfval ≥ 131; adopt only with paired net ≥ +3 on dev and no HE loss.
+
+## 2026-12-28 · Pre-registered R-0158: M-A v0 (m2ma.py, --ma 1 after tiles / --ma 2 before tiles)
+Smoke on the 75 list→list 0b tasks: --ma 2 +3/−4 (chance fits on 1-example tasks override right tiles), --ma 1
++1/−0. Full runs: 0b dev and selfval for both modes. Prediction: --ma 1 0b +0..+3, selfval +0..+3, no losses > 1;
+--ma 2 net ≤ 0 on 0b. Dev runs only for a mode with 0b net ≥ +2 and selfval ≥ 131; adoption needs dev paired
+net ≥ +3 with no HE loss.

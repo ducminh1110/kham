@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
 ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--ma", type=int, default=0, help="M-A element-level map/filter deduction: 1 when no tile fits, 2 before tiles")
 ap.add_argument("--exclude_src", default="", help="validation sets (0b): hide tiles whose source matches this regex")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
@@ -1316,6 +1317,20 @@ def tiles_in_child(prompt, params, ex, max_fit=8, given=None):
 TEXT_CONSTS = []
 
 
+def ma_pre(params, ex, tid):
+    """M-A (m2ma.py): element-level map/filter candidates, checked on the visible examples."""
+    import copy as _c
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from m2ma import candidates
+    try:
+        cs = candidates(params, _c.deepcopy(ex), search, args.budget / 3, args.max_exprs, GLOBS)
+    except BaseException:
+        cs = []
+    if cs:
+        print("MAFIT", tid, cs[0][0], cs[0][1][:120], file=sys.stderr)
+    return [cs[0][1]] if cs else []
+
+
 def text_consts(prompt):
     """Integers written in the description (not in example lines), e.g. "divisible by 11" -> 11."""
     keep = [l for l in prompt.split("\n") if not re.search(r"assert|>>>|==|=>|->|\bExample|\bexample|\binput|\boutput", l)]
@@ -1370,6 +1385,8 @@ def solve(item):
                        if any(re.search(r"(?<![\w.])" + c + r"(?![\w.])", e) for c in TEXT_CONSTS)]
             except Exception:
                 pre = None
+        if args.ma == 2 and not pre and ex:
+            pre = ma_pre(params, ex, tid) or None
         if pre:
             pass
         elif args.retr < 0 and (args.dataset != "dream" or args.exclude_own):
@@ -1387,6 +1404,8 @@ def solve(item):
         try:
             if tile:
                 raise StopIteration
+            if args.ma == 1 and not pre and ex:
+                pre = ma_pre(params, ex, tid) or None
             comp, cdefs = compose_pieces(prompt, len(params)) if args.compose else ({}, {})
             GLOBS.update(comp)
             lists = guide_lists(prompt, len(params), args.guide) if args.guide else None
