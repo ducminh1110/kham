@@ -1112,3 +1112,5 @@ Audit of the gains: most came from degenerate tasks whose only examples and hidd
 (e.g. a "pairs" program judged correct for a filter task because every check was on []). On the 217 tasks with
 ≥2 non-trivial examples and ≥2 non-trivial hidden checks: plain 24, voting 25. Voting is null on meaningful tasks.
 The benchmark is restricted to those 217 tasks from now on. The earlier "+5" line is withdrawn.
+R-0133 dev (runs 52261663870 / 52261667032, --vote 1): HE+ 26, MBPP+ 68 — no task gained or lost. Voting is not
+adopted as default (null on dev and on meaningful benchmark tasks).
