@@ -369,3 +369,10 @@ Prediction: MBPP+ 68 → 68..71, HE+ 23 ±1. Adopt only if neither dev number fa
 ## 2026-12-28 · Pre-registered R-0125: two-tier store (--funcs_fb funcs_fb12: 4,313 tiles of di12 not in di11)
 di12 lost tasks because new tiles displaced right picks; as a fallback they cannot. Prediction: HE+ 23..24,
 MBPP+ 68..70, selfval ≥ 127. Adopt if no dev number falls.
+
+## 2026-12-28 · Why choice rules do not transfer, and the next test (R-0126)
+Four choice rules gained on self-made tasks and lost on dev (R-0083/0117/0121/0124). Self-made tasks give 3
+examples; MBPP gives 1. With one example the set of fitting tiles and the kinds of chance fits differ. Next:
+re-dump fits for 1,000 self-made tasks with --n_ex 1 (benchmark shape, no benchmark content), label on hidden
+checks, retrain the chooser there, check on selfval with --n_ex 1, then dev. Prediction: learned choice beats
+hybrid by ≥ 3 on selfval n_ex 1 and MBPP+ ≥ 69; otherwise learned choice is closed for M2.
