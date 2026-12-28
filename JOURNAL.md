@@ -385,3 +385,10 @@ on MBPP. Prediction: HE+ 23 → 24..26; MBPP+ 68 ±1; selfval ≥ 127.
 ## 2026-12-28 · Pre-registered R-0128: comprehension shape + digit-wise conditions (all/any over digits,
 palindromes) and empty-safe posts (max/min … if … else None, mean). Toy: unique-odd-digits filter found.
 Prediction: HE+ 24..25, MBPP+ 68 ±1, selfval ≥ 127.
+
+## 2026-12-28 · Bug found (R-0129): example inputs mutated in place
+Debugging why HumanEval/104 and /62 got no answer although the comprehension route solves them in 3 s: candidate
+expressions run in-process during the expression search (e.g. list.pop) mutated the parsed example inputs, so the
+later template and synthesis routes saw wrong examples ([15, 33] instead of [15, 33, 1422, 1]). Fix: a deep copy
+of the examples is taken once and restored before each later route. Locally both tasks now get answers.
+Prediction: HE+ 24 → 25..28, MBPP+ 68..70, selfval ≥ 127.

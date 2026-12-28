@@ -1324,6 +1324,8 @@ def solve(item):
     if args.seq_ex and args.dataset != "dream":
         ex = ex + seq_examples(prompt, ex)
     t0 = time.time()
+    import copy as _copy
+    EX0 = _copy.deepcopy(ex)             # R-0129: candidates run in-process can mutate inputs; later routes get a clean copy
     if ex and params and all(len(a) == len(params) for a, _ in ex):
         attempted = True; found = []
         pre = None
@@ -1383,6 +1385,7 @@ def solve(item):
                 GLOBS.pop(n)
         if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
+        ex = _copy.deepcopy(EX0)
         if not sol and not tile and args.tfill and ex:
             try:
                 from m2tfill import fill_search
@@ -1396,11 +1399,14 @@ def solve(item):
             if fl:
                 tile = fl[0]
                 print("TFILLFIT", tid, file=sys.stderr)
+        ex = _copy.deepcopy(EX0)
         if not sol and not tile and args.fold and ex:
             try:
                 from m2fold import fold_search
                 from m2fold import split_search, solve_one
                 cs = ["0", "1", "2"] + TEXT_CONSTS
+                if os.environ.get("KHAM_DEBUG"):
+                    print("FOLDTRY", tid, ex[:2], cs, file=sys.stderr)
                 fl = split_search(params, ex, args.fold * 1.5, GLOBS, consts=cs) if args.fold_split else []
                 if not fl:
                     one = solve_one(params, ex, args.fold * 1.5, GLOBS, cs) if args.fold_split else None
@@ -1409,7 +1415,9 @@ def solve(item):
                     from m2fold import shapes_search
                     fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=cs)
                     fl = fl or fold_search(params, ex, args.fold, GLOBS, consts=cs)
-            except BaseException:
+            except BaseException as e:
+                if os.environ.get("KHAM_DEBUG"):
+                    import traceback; traceback.print_exc()
                 fl = []
             signal.setitimer(signal.ITIMER_REAL, 0)
             if fl:
@@ -1464,6 +1472,8 @@ def solve(item):
 items = [(tid, t) for tid, t in data.items() if args.split == "all" or args.dataset == "dream" or half(tid) == args.split]
 si, sn = (int(x) for x in args.shard.split("/"))
 items = [it for j, it in enumerate(items) if j % sn == si]
+if os.environ.get("KHAM_ONLY"):
+    items = [it for it in items if it[0] in os.environ["KHAM_ONLY"].split(",")]
 out = open(OUT / f"{args.tag}.jsonl", "w")
 st = dict(tasks=0, with_examples=0, found=0, seconds=0.0, workers=args.workers, shard=args.shard)
 t_wall = time.time()
