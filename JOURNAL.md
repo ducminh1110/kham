@@ -346,3 +346,9 @@ m2fold.py builds accumulator loops (init / for x in seq / optional if / acc = st
 pruned by behaviour, simplest first, checked on the examples — no store lookup. Toy checks: counts vowels, factorial,
 sum of elements > k, reverse found in < 5 s. Used only when tiles and expressions fail (--fold 8). Reported apart:
 FOLDFIT tasks are solved by synthesis, not retrieval. Prediction: selfval +2..+6, MBPP+ +1..+3, HE+ ±1.
+
+## 2026-12-28 · Pre-registered R-0120: KHẢM-S1b loop shapes (early exit, pairs/substrings, digits) + Occam ranking
+Self-discipline (owner asked "are we teaching it by rote?"): two conditions first written after reading MBPP dev
+failures (alternating digits, digit-sum of substring) were removed before any run; only generic shapes remain.
+Rule from now on: a new mechanism must not lose on selfval before it is counted on dev. Prediction: selfval +1..+5,
+HE+ 23 ±1, MBPP+ +1..+4.

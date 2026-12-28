@@ -161,3 +161,129 @@ def _run(params, ex, t_end, G, consts):
                 out.append("def _tile(" + ", ".join(params) + "):\n" + body + f"    return {post.format('acc')}\n")
                 break
     return out
+
+
+# ---- KHAM-S1b: three more program shapes, built from the same behaviour-pruned pieces -------------------------
+SHAPES = {
+    # early exit: any / all / first match
+    "exit": "    for {loop}:\n        if {cond}:\n            return {hit}\n    return {miss}\n",
+    # pairs / substrings: count or collect over i < j
+    "pair": "    acc = {init}\n    for i in range(len({s})):\n        for j in range(i + 1, len({s}) + {e}):\n"
+            "            if {cond}:\n                acc = {step}\n    return {post}\n",
+    # digits of an integer
+    "digit": "    acc = {init}\n    m = abs({n})\n    while m:\n        x = m % 10\n        acc = {step}\n        m //= 10\n"
+             "    return {post}\n",
+}
+
+
+def shapes_search(params, ex, budget, G, consts=("0", "1", "2")):
+    old = signal.signal(signal.SIGALRM, _al)
+    t_end = time.time() + budget
+    try:
+        return _shapes(params, ex, t_end, G, list(consts))
+    except _TO:
+        return []
+    finally:
+        while True:
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old); break
+            except _TO:
+                continue
+
+
+def _check(src, params, ex, G):
+    import copy as _cp
+    ns = dict(G)
+    try:
+        exec(src, ns)
+    except BaseException:
+        return False
+    f = ns["_tile"]
+    for a, want in ex:
+        signal.setitimer(signal.ITIMER_REAL, 0.05)
+        try:
+            got = f(*[_cp.deepcopy(v) for v in a])
+        except BaseException:
+            return False
+        finally:
+            while True:
+                try:
+                    signal.setitimer(signal.ITIMER_REAL, 0); break
+                except _TO:
+                    continue
+        if got != want or type(got) != type(want):
+            return False
+    return True
+
+
+def _shapes(params, ex, t_end, G, consts):
+    out = []
+    head = "def _tile(" + ", ".join(params) + "):\n"
+    first = [a for a, _ in ex]
+    seqp = [p for k, p in enumerate(params) if all(isinstance(a[k], (list, tuple, str)) for a in first)]
+    intp = [p for k, p in enumerate(params) if all(isinstance(a[k], int) and not isinstance(a[k], bool) for a in first)]
+    outs = [o for _, o in ex]
+    boolout = all(isinstance(o, bool) for o in outs)
+    others = [p for p in params]
+    cands = []
+    # exit shape (bool or first-element outputs)
+    for s in seqp:
+        for loop in (f"x in {s}", f"i, x in enumerate({s})", f"i in range(len({s}) - 1)"):
+            xs = ["x"] if "x" in loop.split(" in ")[0] else [f"{s}[i]", f"{s}[i + 1]"]
+            conds = []
+            for a in xs:
+                conds += [p.format(a, c) for p in ("{} > {}", "{} < {}", "{} == {}", "{} % {} == 0", "{} in {}", "{} not in {}")
+                          for c in others + consts if c != s]
+                conds += [f"{a} % 2 == 0", f"{a} % 2 == 1", f"{a} < 0", f"{a}.isdigit()", f"{a}.isupper()"]
+            if len(xs) == 2:
+                conds += [f"{xs[0]} > {xs[1]}", f"{xs[0]} < {xs[1]}", f"{xs[0]} == {xs[1]}", f"{xs[0]} >= {xs[1]}",
+                          f"{xs[0]} <= {xs[1]}", f"{xs[1]} - {xs[0]} != 1", f"abs({xs[1]} - {xs[0]}) != 1"]
+            hits = [("True", "False"), ("False", "True")] if boolout else [("x", "None"), ("i", "-1"), ("x", "-1")]
+            for c in conds:
+                for h, m in hits:
+                    cands.append((len(c), SHAPES["exit"].format(loop=loop, cond=c, hit=h, miss=m)))
+    # pair shape
+    for s in seqp:
+        for e in ("0", "1"):
+            sub = f"{s}[i:j]"
+            conds = [f"{s}[i] == {s}[j]", f"{s}[i] + {s}[j] == {o}" if (o := next((p for p in intp), None)) else None,
+                     f"{s}[i] > {s}[j]", f"{s}[i] < {s}[j]", f"{s}[i] != {s}[j]",
+                     f"{sub} == {sub}[::-1]", f"len(set({sub})) == len({sub})",
+                     f"{sub}[0] == {sub}[-1]", "True"]
+            if e == "0":
+                conds = [c for c in conds if c and f"{s}[j]" in c]
+            else:
+                conds = [c for c in conds if c and f"{s}[j]" not in c]
+            for c in conds:
+                for init, step, post in (("0", "acc + 1", "acc"), ("[]", f"acc + [({s}[i], {s}[j])]", "acc"),
+                                         ("[]", f"acc + [{sub}]", "acc"), ("0", f"max(acc, j - i)", "acc")):
+                    cands.append((len(c) + len(step), SHAPES["pair"].format(s=s, e=e, cond=c, init=init, step=step, post=post)))
+    # digit shape
+    for n in intp:
+        for init, step in (("0", "acc + x"), ("0", "acc + 1"), ("1", "acc * x"), ("0", "acc * 10 + x"), ("[]", "[x] + acc"),
+                           ("0", "acc + x * x"), ("0", "max(acc, x)"), ("9", "min(acc, x)"), ("0", "acc + (x % 2 == 0)"),
+                           ("0", "acc + (x % 2 == 1)"), ("''", "str(x) + acc")):
+            for post in ("acc", f"acc == {n}", "acc % 2 == 0", "len(acc)", "sorted(acc)", f"{n} % acc == 0 if acc else False",
+                         f"acc ** 2 == {n}", "int(acc)" if init == "''" else "acc"):
+                cands.append((len(step) + len(post), SHAPES["digit"].format(n=n, init=init, step=step, post=post)))
+    seen = set()
+    for _, body in sorted(cands, key=lambda c: c[0]):
+        if time.time() > t_end or len(out) >= 40:
+            break
+        if body in seen:
+            continue
+        seen.add(body)
+        src = head + body
+        if _check(src, params, ex, G):
+            out.append(src)
+    return sorted(out, key=_occam)
+
+
+def _occam(src):
+    """Generalisation prior: programs that relate the inputs to each other beat programs that lean on literal
+    constants (a constant that happens to separate 2-3 examples is the usual chance fit)."""
+    import re as _re
+    body = src.split("\n", 1)[1]
+    body = _re.sub(r"range\(i \+ 1, len\(\w+\) \+ [01]\)|len\(\w+\) - 1|i \+ 1|m //= 10|m % 10|% 2", "", body)
+    lits = len(_re.findall(r"(?<![\w.\[])\d+(?![\w.])", body))
+    return (lits, len(body))

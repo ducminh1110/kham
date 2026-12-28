@@ -1363,7 +1363,9 @@ def solve(item):
         if not sol and not tile and args.fold and ex:
             try:
                 from m2fold import fold_search
-                fl = fold_search(params, ex, args.fold, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
+                from m2fold import shapes_search
+                fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
+                fl = fl or fold_search(params, ex, args.fold, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
             except BaseException:
                 fl = []
             signal.setitimer(signal.ITIMER_REAL, 0)
