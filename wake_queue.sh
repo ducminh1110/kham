@@ -5,8 +5,7 @@ cd /home/ubuntu/minichat/kham
 H="Authorization: Bearer $GH_TOKEN"; API=https://api.github.com/repos/ducminh1110/kham/actions/workflows/wake.yml
 PY=/home/ubuntu/minichat/.venv/bin/python
 Q=(
- "PleIAs/English-PD||englishpd|300|||"
- "monology/pile-uncopyrighted|train|pile|300|||pile_set_name:Wikipedia (en),Gutenberg (PG-19),Pile-CC,Github,DM Mathematics"
+ "PleIAs/English-PD|-|englishpd|300|||"
  "PleIAs/common_corpus|common_corpus_1|cc1|300|language|English|"
  "PleIAs/common_corpus|common_corpus_2|cc2|300|language|English|"
 )
@@ -16,7 +15,7 @@ wait_idle() { while true; do
 for item in "${Q[@]}"; do
   IFS='|' read ds folder tag mins lc lv sm <<< "$item"
   wait_idle
-  while pgrep -f local_wake.sh >/dev/null; do sleep 300; done        # local Gutenberg/Wiki fps first
+  while ls /mnt/data/kham/en/gutenberg/*.parquet >/dev/null 2>&1; do sleep 300; done   # Gutenberg fps first (books)
   last=$(curl -s -H "$H" "$API/runs?per_page=1" | python3 -c "import sys,json;print(json.load(sys.stdin)['workflow_runs'][0]['id'])")
   grep -q "^$last$" /mnt/data/kham/en/merged_runs.txt 2>/dev/null || { $PY -I en_seen.py run $last && echo $last >> /mnt/data/kham/en/merged_runs.txt; }
   $PY -I en_seen.py local /mnt/data/kham/en/counts/wiki_*.npz /mnt/data/kham/en/counts/gutenberg_*.npz 2>/dev/null

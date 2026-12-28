@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dataset: {description: "HF dataset repo", default: "HuggingFaceFW/fineweb-edu"}
-      folder:  {description: "folder of parquet files", default: "sample/100BT"}
+      folder:  {description: "folder of parquet files (- = repo root)", default: "sample/100BT"}
       jobs:    {description: "parallel runners (<= 20)", default: "20"}
       minutes: {description: "counting minutes per process", default: "300"}
       tag:     {description: "artifact tag", default: "fwedu100"}
@@ -37,9 +37,16 @@ jobs:
       - name: Count (3 processes)
         run: |
           python3 - <<'PY' > files.txt
-          import json, urllib.request
-          u = "https://huggingface.co/api/datasets/${{ inputs.dataset }}/tree/main/${{ inputs.folder }}".rstrip("/")
-          fs = sorted(x["path"] for x in json.load(urllib.request.urlopen(u)) if x["path"].endswith((".parquet", ".jsonl.zst", ".jsonl.gz")))
+          import json, re, urllib.request
+          folder = "${{ inputs.folder }}".strip("/")
+          u = "https://huggingface.co/api/datasets/${{ inputs.dataset }}/tree/main" + ("" if folder in ("", "-") else "/" + folder)
+          fs = []
+          while u:                                   # the tree API pages at 1,000 entries (Link: <...>; rel="next")
+              r = urllib.request.urlopen(u)
+              fs += [x["path"] for x in json.load(r) if x["path"].endswith((".parquet", ".jsonl.zst", ".jsonl.gz"))]
+              m = re.search(r'<([^>]+)>;\s*rel="next"', r.headers.get("Link", "") or "")
+              u = m.group(1) if m else None
+          fs = sorted(fs)
           J, j = int("${{ inputs.jobs }}"), int("${{ matrix.j }}")
           mine = fs[j::J]
           for p, f in enumerate(mine):
