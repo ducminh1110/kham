@@ -590,3 +590,11 @@ HE 0..+1. Adoption: dev paired net ≥ +3, no HE loss, selfval ≥ 131.
 808 human-worded APPS function tasks (3 visible cases, human-written hidden cases). Runs: default di13, di11,
 di13 cap 99, di13 mdl. Known dev directions: di11 vs di13 +1, cap 99 −10 (MBPP+HE), mdl −2 (on di11).
 APPS counts as a valid screen if its sign matches dev on cap 99 and on at least one of the other two.
+
+## 2026-12-28 · Search runner: one fork per task (hang fix)
+APPS runs stalled on GitHub. Two causes: (1) template fill and loop search ran candidate code in the worker,
+where C-level work (big ints, huge repeats) ignores SIGALRM → now each runs in a forked child with a hard kill
+(in_child); (2) Pool(maxtasksperchild=8) re-forks workers from its handler thread → a new worker can deadlock
+on a lock held by another thread (futex wait seen) → default is now one fork per task from the main thread
+(run_forked, --forked 1), stores pre-loaded in the parent. Local check on 60 selfval tasks: same wall time,
+44 = 44 found, 57/60 identical answers (3 differ through time-based budgets).

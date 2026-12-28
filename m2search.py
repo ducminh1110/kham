@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
 ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--forked", type=int, default=1, help="one forked process per task (hard kill); 0 = old Pool")
 ap.add_argument("--mc", type=int, default=0, help="M-C spec-anchored one-site repair of the chosen tile")
 ap.add_argument("--ma", type=int, default=0, help="M-A element-level map/filter deduction: 1 when no tile fits, 2 before tiles")
 ap.add_argument("--exclude_src", default="", help="validation sets (0b): hide tiles whose source matches this regex")
@@ -1343,6 +1344,48 @@ def text_consts(prompt):
     return out[:4]
 
 
+
+def in_child(fn, wall):
+    """Run fn() in a forked child and return its JSON-able result, or [] after a hard wall-clock kill.
+    Template fill and loop search run candidate code in-process; C-level work (big ints, huge repeats) ignores
+    SIGALRM, so a timer alone cannot stop it (APPS hang, 2026-12-28)."""
+    import select as _sel
+    r, w = os.pipe(); pid = os.fork()
+    if pid == 0:
+        os.close(r); os.setsid()
+        try:
+            out = fn()
+            data = json.dumps(out).encode()
+        except BaseException:
+            data = b"[]"
+        try:
+            os.write(w, data)
+        finally:
+            os._exit(0)
+    os.close(w); buf = b""; end = time.time() + wall
+    while True:
+        left = end - time.time()
+        if left <= 0:
+            break
+        rd, _, _ = _sel.select([r], [], [], left)
+        if not rd:
+            break
+        c = os.read(r, 1 << 16)
+        if not c:
+            break
+        buf += c
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except Exception:
+        pass
+    os.close(r); os.waitpid(pid, 0)
+    try:
+        out = json.loads(buf) if buf else []
+    except ValueError:
+        out = []
+    return [tuple(x) if isinstance(x, list) else x for x in out]
+
+
 SCAN = None
 
 
@@ -1457,8 +1500,9 @@ def solve(item):
                 from m2tfill import fill_search
                 import m2tfill as _tf
                 _tf.COMPOSE[0] = args.tcompose
-                fl = fill_search(params, ex, re.findall(r"[a-z]{3,}", prompt.lower()), args.tfill, GLOBS,
-                                 consts=TEXT_CONSTS, own=t.get("src") if args.exclude_own else None)
+                _w = re.findall(r"[a-z]{3,}", prompt.lower()); _own = t.get("src") if args.exclude_own else None
+                fl = in_child(lambda: fill_search(params, ex, _w, args.tfill, GLOBS, consts=TEXT_CONSTS, own=_own),
+                              args.tfill * 2 + 3)
             except BaseException:
                 fl = []
             signal.setitimer(signal.ITIMER_REAL, 0)
@@ -1467,7 +1511,7 @@ def solve(item):
                 print("TFILLFIT", tid, file=sys.stderr)
         ex = _copy.deepcopy(EX0)
         if not sol and not tile and args.fold and ex:
-            try:
+            def _fold():
                 from m2fold import fold_search
                 from m2fold import split_search, solve_one
                 cs = ["0", "1", "2"] + TEXT_CONSTS
@@ -1485,6 +1529,9 @@ def solve(item):
                     from m2fold import shapes_search
                     fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=cs)
                     fl = fl or fold_search(params, ex, args.fold, GLOBS, consts=cs)
+                return fl
+            try:
+                fl = in_child(_fold, args.fold * 4 + 5)
             except BaseException as e:
                 if os.environ.get("KHAM_DEBUG"):
                     import traceback; traceback.print_exc()
@@ -1566,7 +1613,7 @@ def run_forked(items, workers):
     tile code inside the search can hang, swallow timers or take a pool worker down)."""
     import select
     pending = list(items); live = {}          # read fd -> [pid, item, buf, deadline]
-    limit = 3 * args.budget + 30
+    limit = 6 * args.budget + 4 * args.fold + 2 * args.tfill + 60
     while pending or live:
         while pending and len(live) < workers:
             item = pending.pop(0)
@@ -1575,7 +1622,7 @@ def run_forked(items, workers):
                 os.close(r); os.setsid()
                 # tile code may read stdin (input()), print, or write to inherited descriptors: give it nothing
                 dn = os.open(os.devnull, os.O_RDWR)
-                for fd in (0, 1, 2):
+                for fd in (0, 1):           # stderr kept: route markers (TFILLFIT, FOLDFIT, ...) are diagnostics
                     os.dup2(dn, fd)
                 try:
                     os.close(out.fileno())
@@ -1614,7 +1661,20 @@ def run_forked(items, workers):
 
 
 pool = None
-if args.compose:
+if args.compose or (args.workers > 1 and args.forked):
+    # load the large shared stores once in the parent so each per-task fork shares them copy-on-write
+    if TILES is None and not args.funcs_fb:
+        import gzip as _gz
+        TILES = json.load(_gz.open(Path(__file__).resolve().parent / "assets" / args.funcs, "rt"))
+    if args.tfill:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import m2tfill as _tfw
+            _tfw.lib()
+        except Exception:
+            pass
+    # 2026-12-28: Pool(maxtasksperchild) re-forks workers from its handler thread; a fork taken while another
+    # thread holds a lock deadlocks the new worker (seen on APPS). One fork per task from the main thread instead.
     results = run_forked(items, max(1, args.workers))
 elif args.workers > 1:
     import multiprocessing as mp
