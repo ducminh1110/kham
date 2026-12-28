@@ -1314,3 +1314,18 @@ chooser 2, lost to retrieval 4.
 Predictions S−R 5–12 (8) and R−V 2–6 (4) met. Retrieval gate (S−R ≥ 6) met but worth ≤ 7+4 tasks; the chooser is
 worth 21 MBPP. Order: M-B (choice) first, cap/retrieval fixes (raise cap, family-diverse retrieval) as a cheap
 second step.
+
+## R-0154 · 2026-12-28 · 0a reading ceiling (diagnostic only; outputs in /mnt/data/kham/diag, never used by KHẢM)
+67 self-made tasks whose fits include right and wrong ones; teacher (DeepSeek-V4.1-Flash, MIT, AMD endpoint after the
+free endpoint rate-limited) picks among ≤ 8 shuffled candidates. With description + examples: **57/67 (85%)**.
+Examples only: **53/67 (79%)**. Random: 42.2/67 (63%). Text-only wins 7, examples-only wins 3.
+Pre-registration: (a) 75–90% met; (b) "within 10 points of random" refuted (+16: a strong reader picks the
+intended program from the code itself); (a) − (b) = 6 points < 10 → on self-made tasks **the text decides few
+cases; most of the choice comes from what the code looks like** (plausibility / naturalness), consistent with
+R-0136 (code-only 0.862). KHẢM's own pipeline (di10 run) is right on 52 of these 67 already.
+Caveat: self-made tasks are the teacher's own style, so code plausibility favours its own code and selfval is
+close to saturated for choice; the 21 dev choice failures (R-0153) are not reproduced here. Consequence: build 0b
+(human-worded tasks outside the store) before investing in choice; on 0b, test a code-naturalness prior learned
+by counting (KHẢM-native) against the reader.
+Also (m2probe.py, sandboxed): on these 67 tasks, probes made from the visible inputs separate the right fit from
+every wrong one in 46; a majority vote on probe behaviour is at chance (33 vs 33.6).
