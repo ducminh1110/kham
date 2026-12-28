@@ -352,3 +352,7 @@ Self-discipline (owner asked "are we teaching it by rote?"): two conditions firs
 failures (alternating digits, digit-sum of substring) were removed before any run; only generic shapes remain.
 Rule from now on: a new mechanism must not lose on selfval before it is counted on dev. Prediction: selfval +1..+5,
 HE+ 23 ±1, MBPP+ +1..+4.
+
+## 2026-12-28 · Pre-registered R-0122: KHẢM-S2 template filling with abstracted constants (--tfill 6)
+Offline on the 275 selfval tasks still unsolved: 32 fits, 2 correct on hidden checks (fallback only, so the 30
+wrong fits cost nothing). Prediction: selfval +1..+3; HE+/MBPP+ +0..+2.
