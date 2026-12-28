@@ -205,3 +205,14 @@ Every M2 failure analysis ends at reading the description (R-0121, R-0126, R-013
 (1) language understanding (task reader, reading at scale; research/reading-at-scale-2026-12-28.md), (2) M2 search
 tuning. M2 dev runs continue only to measure reader-driven changes. Constraints unchanged (no transformer core, no
 borrowed weights, no benchmark leakage).
+
+## D-025 · 2026-12-28 · No duplicate data across corpora; no model bloat (owner)
+Owner: "Không trùng lặp dữ liệu giữa các kho", "phải thanh lọc ko bị tình trạng phình model".
+Dedup: every document gets a fingerprint (400 normalized chars from its middle); each count file stores the
+fingerprints it read; before the next corpus the union goes to assets/seen_fp.npy and runners skip matches.
+Order: Gutenberg, Wikipedia (local) → English-PD → Pile-uncopyrighted without its Wikipedia, Gutenberg, Pile-CC,
+Github and DM Mathematics subsets → Common Corpus (English rows). FineWeb-Edu 350BT dropped (overlaps the 100BT
+sample). Known gap: the FineWeb-Edu 100BT run started before fingerprints existed; web-vs-book overlap is small.
+Anti-bloat at merge: drop pairs seen < 5 times, entropy (Stolcke-style) pruning, 8–16-bit quantization, keep only
+the SVD word vectors (30k × 256) as the shipped model; report file size with every score.
+Also D-023 overlap note for R3: pairs come only from teacher exercises, never from benchmark tasks.

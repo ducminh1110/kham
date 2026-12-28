@@ -3,11 +3,29 @@ vocab: build targets (30k) / contexts (4k) word lists from local text.  count: s
 Hugging Face URLs), lowercase words, count target×context co-occurrences within ±5 words, save as compressed
 uint32 matrix. Counts from many runners add up; merge -> PPMI -> SVD gives word vectors that tell the task
 readers which words mean nearly the same (remove≈delete, largest≈maximum)."""
-import collections, glob, gzip, io, json, os, re, sys, time, urllib.request
+import collections, glob, gzip, hashlib, io, json, os, re, sys, time, urllib.request
 import numpy as np
 
 WRE = re.compile(r"[a-z]+")
 WIN = 5
+
+
+NRM = re.compile(r"[^a-z0-9]+")
+
+
+def fingerprint(t):
+    """Same-document fingerprint across corpora: 400 normalized chars from the middle (whole text if short)."""
+    z = NRM.sub("", t.lower()); n = len(z)
+    w = z[n // 2: n // 2 + 400] if n > 800 else z
+    return int.from_bytes(hashlib.blake2b(w.encode(), digest_size=8).digest(), "little") >> 1
+
+
+SKIP_META = [x.split(":", 1) for x in os.environ.get("KHAM_SKIP_META", "").split(";") if ":" in x]
+
+
+def skip_meta(d):
+    m = d.get("meta") or {}
+    return any(str(m.get(k)) in v.split(",") for k, v in SKIP_META)
 
 
 TEXT_COLS = ("text", "complete_text", "content", "raw_content", "body")
@@ -32,6 +50,8 @@ def texts_from_parquet(path, col=None, limit_rows=None):
             except Exception:
                 continue
             if lc and str(d.get(lc)) != lv:
+                continue
+            if SKIP_META and skip_meta(d):
                 continue
             t = next((d[c] for c in TEXT_COLS if isinstance(d.get(c), str)), None)
             if t:
@@ -80,6 +100,11 @@ def count(vocab_f, out, srcs, minutes):
     nt, nc = len(T), len(C)
     M = np.zeros(nt * nc, dtype=np.uint32); uni = np.zeros(nt, dtype=np.uint64)
     t_end = time.time() + minutes * 60; ntok = 0; buf_t, buf_c = [], []
+    seen = set()
+    sf = os.environ.get("KHAM_SEEN")
+    if sf and os.path.exists(sf):
+        seen = set(np.load(sf).tolist())
+    fps = []; ndup = 0; mine = set()
 
     def flush():
         nonlocal buf_t, buf_c
@@ -100,6 +125,11 @@ def count(vocab_f, out, srcs, minutes):
             urllib.request.urlretrieve(src, path)
         n_in_buf = 0
         for t in texts_from_parquet(path):
+            fp = fingerprint(t)
+            if fp in seen or fp in mine:
+                ndup += 1
+                continue
+            mine.add(fp); fps.append(fp)
             ws = WRE.findall(t.lower())
             buf_t.append(np.fromiter((T.get(w, -1) for w in ws), dtype=np.int32, count=len(ws)))
             buf_c.append(np.fromiter((C.get(w, -1) for w in ws), dtype=np.int32, count=len(ws)))
@@ -114,8 +144,8 @@ def count(vocab_f, out, srcs, minutes):
             os.remove(path)
         if time.time() > t_end:
             break
-    np.savez_compressed(out, M=M.reshape(nt, nc), uni=uni, tokens=np.array([ntok]))
-    print(json.dumps({"done_tokens": ntok}), flush=True)
+    np.savez_compressed(out, M=M.reshape(nt, nc), uni=uni, tokens=np.array([ntok]), fps=np.array(fps, np.uint64))
+    print(json.dumps({"done_tokens": ntok, "docs": len(fps), "dups_skipped": ndup}), flush=True)
 
 
 if __name__ == "__main__":

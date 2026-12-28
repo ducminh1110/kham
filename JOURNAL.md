@@ -446,3 +446,12 @@ After FineWeb-Edu 100BT: English-PD (78B words of public-domain books), Pile-unc
 Common Corpus parts 1–2 (English rows only). Each run: 20 runners, counts only, raw text never stored.
 Local: Wikipedia + Gutenberg parquet counted on this machine, raw files deleted after each count file is saved.
 Disk overflow goes to private repo kham-data (stash.sh).
+
+## 2026-12-28 · R-0136 pre-registration: KHAM-R3 minimal-pair reader (m2pairread.py)
+Data: sandbox-checked one-site mutants of verified teacher solutions (m2pairs.py; selfval/choicetrain sources
+excluded; held out by exercise file). Control: code-only table (habits, no reading). Prediction: control ~0.60–0.70
+held-out pairwise accuracy (habits like `<` over `<=`); reader ≥ control + 0.08, largest gains on call (min/max,
+any/all), drop:not and cmp. If reader − control < 0.03 the description adds nothing and R3 is refuted.
+Then offline choice on ct_labeled and the MBPP dumps as in R-0135 (dev run only if MBPP ≥ 66).
+D-025 (D-023 overlap): pairs are built only from teacher exercises, never from benchmark tasks; benchmark text is
+only read at scoring time.
