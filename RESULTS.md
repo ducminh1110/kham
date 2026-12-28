@@ -1026,3 +1026,9 @@ Selfval 125 (= baseline); synthesis fired on 3 tasks, all 3 wrong on hidden chec
 Diagnosis: the synthesis route only runs when no tile fits, and on MBPP a tile fits almost every task (1 example
 each, so many programs fit). The open problem is ambiguity from too few examples, not the size of the search space:
 the description must be read to pick among programs that fit. Next: use the description to constrain synthesis.
+
+## R-0121 · 2026-12-28 · KHẢM-L1: description-word ↔ code-piece relations (m2wordop.py, PMI over 51,405 teacher
+exercises, selfval/selftrain excluded) used for tile choice — offline on labeled fit dumps
+Selfval (169 tasks with fits): hybrid 89; tie-break by description score 88; description only 88; agree + desc 89;
+agree + desc + rank 91. Large self-made set (1,042 tasks): hybrid 672; all description variants lower (630–658).
+Refuted: bag-of-pieces word relations are too weak to resolve which fitting program the text means. Not run on dev.
