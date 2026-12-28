@@ -1045,3 +1045,8 @@ Dev (runs 52199533323 / 52199535312): HE+ 23, MBPP+ 68 — no change. Selfval 12
 added 21 fits with 1 correct (≈5% precision): composition of learned steps mostly makes chance fits on 3 examples.
 Not adopted. Lesson repeated across R-0119..R-0123: with 1–3 examples, any wider search adds chance fits faster
 than right answers; the binding constraint is reading the task, not search breadth.
+
+## R-0124 · 2026-12-28 · MDL tile choice (--tile_pick mdl: agreement − ½·log tokens − ½·literals − 0.15·log rank)
+Offline: large self-made set 672 → 678, selfval 89 → 89. Dev (runs 52202929819 / 52202931599): HE+ 20, **MBPP+ 66 (−2)**.
+Refuted by the pre-registered rule. Fourth choice rule in a row (R-0083, R-0117, R-0121, R-0124) that gains on
+teacher-made tasks and loses on benchmark prompts: choice rules do not transfer from self-made data. Hybrid stays.
