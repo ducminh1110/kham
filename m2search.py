@@ -1383,6 +1383,19 @@ def solve(item):
                 GLOBS.pop(n)
         if not sol and not tile and args.retr > 0 and args.dataset != "dream":
             tile = tiles_in_child(prompt, params, ex)
+        if not sol and not tile and args.tfill and ex:
+            try:
+                from m2tfill import fill_search
+                import m2tfill as _tf
+                _tf.COMPOSE[0] = args.tcompose
+                fl = fill_search(params, ex, re.findall(r"[a-z]{3,}", prompt.lower()), args.tfill, GLOBS,
+                                 consts=TEXT_CONSTS, own=t.get("src") if args.exclude_own else None)
+            except BaseException:
+                fl = []
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            if fl:
+                tile = fl[0]
+                print("TFILLFIT", tid, file=sys.stderr)
         if not sol and not tile and args.fold and ex:
             try:
                 from m2fold import fold_search
@@ -1402,19 +1415,6 @@ def solve(item):
             if fl:
                 tile = fl[0]
                 print("FOLDFIT", tid, file=sys.stderr)
-        if not sol and not tile and args.tfill and ex:
-            try:
-                from m2tfill import fill_search
-                import m2tfill as _tf
-                _tf.COMPOSE[0] = args.tcompose
-                fl = fill_search(params, ex, re.findall(r"[a-z]{3,}", prompt.lower()), args.tfill, GLOBS,
-                                 consts=TEXT_CONSTS, own=t.get("src") if args.exclude_own else None)
-            except BaseException:
-                fl = []
-            signal.setitimer(signal.ITIMER_REAL, 0)
-            if fl:
-                tile = fl[0]
-                print("TFILLFIT", tid, file=sys.stderr)
         if not sol and not tile and args.funcs_fb and args.retr < 0:
             # R-0125: a second, newer store used only when everything else failed, so new tiles fill gaps and
             # can never displace a tile from the main store (R-0114/R-0116 losses came from such displacement)
