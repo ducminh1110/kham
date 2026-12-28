@@ -1365,3 +1365,17 @@ Runs 52371806063/…12573 (0b), …09229/…15214/…35054 (selfval, same-settin
 131. Predictions met (ma1 +0..+3, ma2 ≤ 0); dev gate (0b net ≥ +2) not met, so no dev run. The comprehension pools
 of the expression search already cover most simple map/filter tasks; on 1-example tasks the extra element pairs
 mostly produce chance fits (v[0], odd filters) that beat right tiles when tried first. Kept behind the flag, off.
+
+## R-0159 · 2026-12-28 · agreement cap 3 → 6 / uncapped (di13) · refuted
+| set | cap 3 | cap 6 | uncapped |
+|---|---|---|---|
+| 0b strong (paired) | 70 | 73 (+7/−4) | 73 (+9/−6) |
+| selfval | 131 | 128 | 123 |
+| dev MBPP+ (paired vs R-0144) | 68 | 65 (+0/−3) | 60 (+0/−8) |
+| dev HE+ | 25 | 23 (−2) | 23 (−2) |
+Runs: 0b 52376687307/52376700718, selfval 52376690939/52376704344, dev 52380221517/…24453/…26993/…29392.
+Prediction (0b +2..+5 met; dev −2..+3) refuted on dev. **0b pointed the wrong way, selfval pointed the right way**
+(on this rule). With R-0156 (0b also disagreed on di13 and mdl), 0b in its current form is not a usable screen for
+choice rules; probable reasons: one visible example per task (different fit sets), mutation-made hidden tests that
+follow quirks of the MBPP reference code, and ±3 noise. Kept for diagnostics (0a), not as an adoption screen until
+it agrees with dev on known pairs. Cap stays 3.
