@@ -111,3 +111,7 @@ then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, 
   assets/dream/ob0b_dev.jsonl.gz; strong tests in /mnt/data/kham/m2/obp_dev.jsonl; confirm halves local, locked).
   Next: M-A element-level deduction and composition for the 83 MBPP wrong tasks with no right tile anywhere
   (largest group), screened on 0b; then M-B difference reader using the 0b labelled fits (ob_labeled.jsonl).
+- 2026-12-28 night: R-0158 M-A v0 (+1 on 0b, off), R-0159 agreement cap refuted on dev (0b disagreed; selfval
+  agreed). Screens: selfval predicted dev on the last two choice rules, 0b did not → screen with selfval + dev;
+  0b only for 0a-type diagnostics. Next: M-C spec-anchored repair on tasks whose fits are all wrong (55 MBPP),
+  repairs limited to constants/comparators named in the text; then RG adapters.
