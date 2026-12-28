@@ -1385,3 +1385,12 @@ Runs 52382238068 (selfval), 52382241042 (MBPP), 52382244038 (HE). Fired on 0 MBP
 (HumanEval/37, a constant, answer unchanged); selfval 131 (=), MBPP+ 68 (=), HE+ 25 (=). Prediction "fires on
 3–10%" refuted: an edit that the text names AND still fits the visible examples AND changes behaviour is rare;
 wrong fits are wrong in ways the text does not name as a comparator or a number. Off.
+
+## R-0161 · 2026-12-28 · APPS (778 human-worded dev tasks) as a screen · valid by the pre-registered rule
+Runs 52406249148 (di13 default), …51899 (di11), …54380 (cap 99), …56649 (mdl); selfval check 52406260482 (131 =,
+new per-task fork runner). Solved (3 visible cases, human-written hidden cases): **di13 176/778 = 22.6%**,
+di11 170 (+3/−9), cap 99 173 (+3/−6), mdl 175 (+3/−4). Dev directions: cap 99 −10 (agree), mdl −2 (agree),
+di11 +1 (disagree, within noise). Rule (sign matches on cap 99 and one other): met. APPS becomes the human-text
+screen for choice and route changes (with selfval); 0b stays diagnostic only. Note: APPS loss counts per change
+are small next to 778 tasks, so a gate of net ≥ +4 is used (≈ the run-to-run spread seen: 3 gains even for
+changes that are worse overall).
