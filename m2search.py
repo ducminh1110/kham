@@ -1478,12 +1478,9 @@ def solve(item):
             if SCAN is None:
                 import gzip
                 SCAN = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / args.scan_file, "rt"))
-                if TILES is None:
-                    retrieve(prompt, len(params), 1)
-                SCAN["_by"] = {x["src"]: x for x in TILES["tiles"]}
             own = CUR_OWN[0] if args.exclude_own else None
-            pool = [recalias(SCAN["_by"][src]) for src in SCAN.get(tid, []) if src in SCAN["_by"]
-                    and not (own and src.endswith(":" + own))]
+            pool = [recalias({"c": code, "src": src}) for src, code in SCAN.get(tid, [])
+                    if not (own and src.endswith(":" + own))]
             if pool:
                 tile = tiles_in_child(prompt, params, ex, max_fit=args.max_fit, given=pool)
             if tile:
