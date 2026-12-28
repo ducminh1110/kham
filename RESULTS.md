@@ -1039,3 +1039,9 @@ by template filling: a teacher one-line template `tuple(e - s for s, e in zip(H0
 the other order — the tile route cannot reorder arguments. Provenance: teacher template + KHẢM's argument binding.
 Second fill (Mbpp/128) was wrong; no losses. Selfval 127 (+2 over 125; one TFILLFIT self/259).
 Adopted: default is now di11 + --fold 8 --tfill 6.
+
+## R-0123 · 2026-12-28 · KHẢM-S2b: two-step template plans T2(T1(..)) (--tcompose 1), di11 + --fold 8 --tfill 6
+Dev (runs 52199533323 / 52199535312): HE+ 23, MBPP+ 68 — no change. Selfval 126 (127 without). Offline the plans
+added 21 fits with 1 correct (≈5% precision): composition of learned steps mostly makes chance fits on 3 examples.
+Not adopted. Lesson repeated across R-0119..R-0123: with 1–3 examples, any wider search adds chance fits faster
+than right answers; the binding constraint is reading the task, not search breadth.
