@@ -482,3 +482,8 @@ Adopt if selfval ≥ 127 and dev sum ≥ 94 + 1.
 ## 2026-12-28 · R-0140b pre-registration: concatenated spaces (code-adjacent + general), SimLex 0.309
 Prediction: dev back to ≥ 94 (old neighbours dominate where they exist) and +0..+2 from rare words; adopt only if
 dev sum ≥ 95 and selfval ≥ 127.
+
+## 2026-12-28 · R-0141 pre-registration: --sketch 5 (hand-written math sketches + mined subset)
+Why: the gcd/lcm/comb kinds of task fail because the hand-written math sketches live only in --sketch 1, which drops
+the mined templates. Mode 5 runs both. Prediction: dev HE+ 26 → 26–27, MBPP+ 68 → 68–71; selfval 127 → 127–130.
+Adopt if dev sum ≥ 95 and selfval ≥ 127. Risk: the extra L0 pool eats budget and loses 1–2 tasks.

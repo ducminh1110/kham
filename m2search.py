@@ -74,7 +74,7 @@ ap.add_argument("--rank", default="short", choices=["short", "prior"],
                 help="short: first (shortest) match; prior: collect up to K matches, rank by the docstring-code PMI prior")
 ap.add_argument("--k", type=int, default=30)
 ap.add_argument("--dump", action="store_true", help="also write every match per task (diagnostics: oracle@k)")
-ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: mined sketches before the search (R-0025); 3: mined sketches after it, own budget")
+ap.add_argument("--sketch", type=int, default=0, help="1: hand-written sketches (R-0024); 2: mined sketches before the search (R-0025); 3: mined sketches after it, own budget; 4: mined subset; 5: hand-written + mined subset")
 ap.add_argument("--mined_budget", type=float, default=0.5, help="sketch 3: extra budget share for mined templates")
 ap.add_argument("--workers", type=int, default=1, help="processes; each task keeps its own full time budget")
 ap.add_argument("--shard", default="0/1", help="i/n: this job takes every n-th task starting at i")
@@ -373,11 +373,11 @@ def sketches(params, envs):
 
 MINED = []
 MINED_N = {}
-if args.sketch in (2, 3, 4):
+if args.sketch in (2, 3, 4, 5):
     import gzip
-    _f = "sketches_sub.json.gz" if args.sketch == 4 else "sketches.json.gz"
+    _f = "sketches_sub.json.gz" if args.sketch in (4, 5) else "sketches.json.gz"
     MINED = json.load(gzip.open(Path(__file__).resolve().parent / "assets" / _f, "rt"))["lib"]
-    if args.sketch == 4:
+    if args.sketch in (4, 5):
         # holes are filled with parameters (data), so a template that calls a hole or reads a library-specific
         # attribute of one cannot apply; keep the 3,000 most frequent of the rest
         _bad = re.compile(r"__H\d__\(|__H\d__\.[A-Z_]|\*\*?__H")
@@ -478,7 +478,7 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
             if r:
                 return r
         if args.sketch:
-            if args.sketch == 1:
+            if args.sketch in (1, 5):          # 5 = hand-written sketches + mined (R-0141)
                 pool = sketches(params, envs)
             elif args.sketch in (3, 4):
                 pool = []                # mined templates run after the plain search (below)
@@ -541,7 +541,7 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
             levels.append(Ln)
     except (TO, Done):
         pass
-    if args.sketch in (3, 4) and len(matches) < k:
+    if args.sketch in (3, 4, 5) and len(matches) < k:
         # D-008 v2: mined templates get their own extra budget after the plain search, so they cannot displace it
         import itertools
         deadline[0] = time.time() + budget * args.mined_budget

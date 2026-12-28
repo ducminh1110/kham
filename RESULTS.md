@@ -1191,3 +1191,5 @@ letter_counting 15/40 → 40/40 (program `[x.lower() for x in a1].count(a0)`); o
 Total 190 → **215/1200 (17.9%)**; 5 task types fully solved + power_function 34/40; isomorphic_strings 21/40 is
 chance level. Remaining 24 task types need either multi-step plans (arithmetic strings, dates, sorting with
 formats) or knowledge tables (animal legs, family relations) — KHAM-KL planner work.
+Control (same commit, default asset): runs 52291892731 / 52291895455 reproduce **HE+ 26, MBPP+ 68** — the R-0140
+and R-0140b drops are caused by the vectors, not by drift.
