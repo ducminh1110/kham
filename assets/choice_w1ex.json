@@ -1,0 +1,35 @@
+{
+ "feats": [
+  "agree",
+  "agree_cap3",
+  "size",
+  "rank",
+  "logrank",
+  "first",
+  "crash",
+  "tchange",
+  "const",
+  "ec",
+  "codelen",
+  "overlap",
+  "overlap_frac",
+  "ngroups_inv"
+ ],
+ "w": [
+  -0.1583,
+  0.1676,
+  0.6654,
+  0.1638,
+  -0.5703,
+  0.2672,
+  -1.6096,
+  -0.3291,
+  -0.367,
+  -1.1093,
+  -1.3672,
+  -0.6273,
+  -0.1583,
+  -0.0
+ ],
+ "tasks": 355
+}
