@@ -546,3 +546,9 @@ when only a random 25/50/100% of tiles is kept (3 seeds).
 Prediction: MBPP tasks with a correct fit anywhere in the store 80–86, i.e. ≤ 6 more than retrieval finds;
 retrieval is not the main bottleneck. Agent 2's lines: success ≥ 6 new tasks with a correct fit; refuted < 3.
 Curve: still rising at 100% (missing programs, not missing retrieval).
+
+## 2026-12-28 · Pre-registered R-0152: blocked routes (agent 6, Core v2 C; analysis only)
+Same default dev settings but tiles off (retr 0): expression search, template filling, fold and sketches run on
+every task, including the ones where a (wrong) tile fits and blocks them today. Per task, compare with the default
+run (R-0129 settings): tasks where the default is wrong and the no-tile run is right = right answers the blocked
+routes would have produced. Prediction: 3–8 such MBPP dev tasks, 0–2 HE. Gate for building challenge_fit: ≥ 5 MBPP.
