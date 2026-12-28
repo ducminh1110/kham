@@ -585,3 +585,8 @@ Edits only what the text names: comparator inclusiveness (at least / or equal / 
 the description replacing a different literal; kept only if the edited tile still fits the visible examples and
 behaves differently on probe inputs. Prediction: fires on 3–10% of tasks; selfval −1..+3; dev MBPP+ 0..+3,
 HE 0..+1. Adoption: dev paired net ≥ +3, no HE loss, selfval ≥ 131.
+
+## 2026-12-28 · Pre-registered R-0161: APPS as a screen (validity check on known pairs)
+808 human-worded APPS function tasks (3 visible cases, human-written hidden cases). Runs: default di13, di11,
+di13 cap 99, di13 mdl. Known dev directions: di11 vs di13 +1, cap 99 −10 (MBPP+HE), mdl −2 (on di11).
+APPS counts as a valid screen if its sign matches dev on cap 99 and on at least one of the other two.

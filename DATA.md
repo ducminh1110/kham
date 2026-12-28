@@ -209,3 +209,6 @@ stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/
 - Self-learned skills (KHAM-LL): programs verified on hidden checks of training tasks → /mnt/data/kham/corpus_ll*.
 - 0b screening (D-027): MBPP full release (google-research/mbpp, CC BY 4.0, Austin et al. 2021), tasks outside
   MbppPlus only; exercism/problem-specifications (MIT). Validation only.
+- APPS (codeparrot/apps, MIT; Hendrycks et al. 2021): call-based introductory/interview problems (Codewars style),
+  LeetCode class problems skipped. Screening set and source of human-worded choice labels (apps_build.py); dev half
+  in assets/dream/apps_dev.jsonl.gz, confirm half local and locked.
