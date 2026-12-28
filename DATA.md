@@ -131,3 +131,8 @@ read in a stream on GitHub runners (20 × ARM, 14 GB disk each) and only KHẢM'
 | HathiTrust, Harvard Library PD corpus (Institutional Books) | bulk access needs an agreement / gated terms | not downloaded: the owner must accept the terms; tell Claude when done |
 | archive.org texts | mixed copyright | only items marked public domain, if any are needed beyond Gutenberg / English-PD |
 | Standard Ebooks | robots.txt forbids automated downloads | not downloaded |
+archive.org (owner request 2026-12-28, "crawl sách công cộng"): /mnt/data/kham/en/ia_get.py — English texts dated
+1850–1929 (US public domain) from library-scan collections (americana, toronto, cdl, library_of_congress,
+bostonpubliclibrary), excluding access-restricted items; OCR text only, gzipped; 1 request/s, generic UA, 10 GB cap.
+Disk rule (owner, 2026-12-28): "train xong đến đâu xóa đến đó" — raw text is deleted as soon as KHẢM has read it
+and its compact statistics are saved and checked.
