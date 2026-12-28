@@ -118,3 +118,17 @@ design), not only verse. Plan for design taste:
    counts over layout/colour features.
 3. Pixel-level taste needs the live-vision branch (after language).
 First concrete step when this branch starts: a design checker on HTML/CSS (contrast, grid, spacing, type scale).
+
+## Agent track (agent 6, document 3, 2026-12-28): long tasks, commitments, grounded answers
+Assessed: sound and honestly bounded; outside current M2 work. Facts checked from memory, consistent: Voyager
+ablation (no self-verification ≈ −73% items; GPT-4 ≈ 5.7× GPT-3.5), METR 80% horizon ≈ 4–6× shorter than 50%,
+GTPyhop (Nau), Pyperplan GPLv3 (design reference only). Parts to take:
+- Versioned commitment graph (open/blocked/running/verified/stale/failed) with user constraints enforced by the
+  orchestrator, dependency invalidation on changed inputs, intent journal before every action. Engineering, not
+  research; build when KHẢM first does multi-step tasks (M5+).
+- Counterexample memory (minimal failing condition per skill version) and harvesting 2–5-step repair fragments seen
+  in ≥ 3 independent tasks (screen 19/20 valid variants, 10/10 rejections). Relevant now as a variant of KHAM-LL
+  (R-0150 harvested only from complete solutions).
+- Measure task length by the longest dependency chain met, 60 private tasks at 4/8/16 steps; report H80 internally,
+  never as human-time equivalence.
+Order: after D-026 M2 work; first slice = table reconciliation with restart and a mid-task file change.
