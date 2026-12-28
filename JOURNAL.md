@@ -397,3 +397,11 @@ Prediction: HE+ 24 → 25..28, MBPP+ 68..70, selfval ≥ 127.
 The same in-place mutation also hits the expression search itself: after a mutating candidate (pop/sort/…) every
 later candidate is judged on changed inputs. Candidates whose text contains a mutating call now run on deep copies.
 Prediction: small gains (+0..+3) on both dev halves; selfval ≥ 127.
+
+## 2026-12-28 · Pre-registered R-0131: KHẢM-R1, the own minGRU model as a task reader (m2lmscore.py)
+Owner asks for real task understanding. The from-scratch minGRU (no transformer, no borrowed weights; R-0099 it
+failed as a writer) is used as a reader: among programs that fit the examples, prefer the one whose body the
+model finds most likely after `def name(params): """description"""`. Measured offline on MBPP dev with the stored
+oracle labels (di11 dump R-0113), two fixed rules, no tuning: lm_only, agree_then_lm. Checkpoints s6 (general
+code) and s7 (teacher exercises). Prediction: agree_then_lm beats current by +2..+6 on MBPP; lm_only ±.
+If it gains, the same rule is run on both dev halves through the normal pipeline before adoption.
