@@ -564,3 +564,7 @@ candidates (sources hidden, ≥ 1 right) with (a) description + examples, (b) ex
 Prediction: (a) 75–90% right; (b) within 10 points of the random baseline (share of right among shown).
 Reading: if (a) − (b) ≥ 25 points, the text decides most ambiguous cases and reading is worth building; if < 10,
 the information is mostly not in the text and choice must come from elsewhere (probes, priors).
+
+## 2026-12-28 · Pre-registered R-0155: fit cap 24 → 48 (R-0153: 4 wrong MBPP tasks lose the right tile to the cap)
+Selfval first (di13 settings of R-0144, only --max_fit 48). Prediction: selfval 129–134 (R-0144: 131); dev MBPP
++0..+3. Run on dev only if selfval ≥ 131; adopt only with paired net ≥ +3 on dev and no HE loss.
