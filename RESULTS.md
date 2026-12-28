@@ -1181,3 +1181,7 @@ Prediction (dev sum ≥ 95): refuted; not adopted. Reading: general-English neig
 largest → populous, richest; even → but, seem; first → coincidentally. The old small asset was built from
 code-adjacent text and gives largest → smallest, list → iterable, number → integer. Better English similarity
 (SimLex) is not better task reading. Next: R-0140b, concatenate both spaces (domain + general).
+
+## R-0140b · 2026-12-28 · concatenated word spaces (code-adjacent + 76.6B general) · refuted
+Runs 52287298653 (HE), 52287301079 (MBPP): **HE+ 24, MBPP+ 65**; selfval 127. SimLex 0.309. Not adopted.
+A control rerun of the unchanged default (same commit) is dispatched to rule out drift from other changes.
