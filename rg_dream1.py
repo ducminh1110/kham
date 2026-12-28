@@ -24,7 +24,22 @@ def typed(span):
     return s.replace(" ' ", "'").replace(' " ', '"')
 
 
+QUOTED = re.compile(r'"([^"]*)"|\'([^\']{2,})\'')
+
+
 def slots_of(q, tmpl):
+    """v2: a quoted span is always one string slot (never split by template words)."""
+    out, cur = [], []
+    pos = 0
+    for m in QUOTED.finditer(q):
+        out_part = _slots_plain(q[pos:m.start()], tmpl)
+        out += out_part
+        out.append(m.group(1) if m.group(1) is not None else m.group(2))
+        pos = m.end()
+    return out + _slots_plain(q[pos:], tmpl)
+
+
+def _slots_plain(q, tmpl):
     t = toks(q); out, cur = [], []
     for w in t:
         if w in tmpl:
@@ -71,13 +86,13 @@ if __name__ == "__main__":
         if 1 <= len(s) <= 4:
             g[(x["task"], tuple(kind(v) for v in s))].append((x, s))
     n = 0
-    with open("/mnt/data/kham/m2/rg_dream1.jsonl", "w") as f:
+    with open("/mnt/data/kham/m2/rg_dream2.jsonl", "w") as f:
         for (task, ks), items in sorted(g.items()):
             if len(items) < 20:
                 continue
             words = sorted(T[task], key=lambda w: items[0][0]["question"].find(w))
             words = [w for w in words if w.isalpha()]
             ex = [[s, ans(x["answer"])] for x, s in items[:66]]
-            f.write(json.dumps({"task_id": "rg1/%s/%s" % (task, "-".join(ks)), "src": "rg", "own": "", "kinds": list(ks),
+            f.write(json.dumps({"task_id": "rg2/%s/%s" % (task, "-".join(ks)), "src": "rg", "own": "", "kinds": list(ks),
                                 "words": words, "examples": ex[:6], "hidden": ex[6:]}) + "\n"); n += 1
     print(n, "tasks")

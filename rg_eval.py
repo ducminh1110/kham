@@ -30,7 +30,7 @@ for task, xs in ev.items():
         tot[task] += 1
         s = slots(x["question"]); c = code.get("rg/%s/%d" % (task, len(s)))
         if not c:
-            s = V1.slots_of(x["question"], T1[task]); c = code.get("rg1/%s/%s" % (task, "-".join(V1.kind(v) for v in s)))
+            s = V1.slots_of(x["question"], T1[task]); c = code.get("rg2/%s/%s" % (task, "-".join(V1.kind(v) for v in s)))
         if not c:
             continue
         try:

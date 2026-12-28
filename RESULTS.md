@@ -1185,3 +1185,9 @@ code-adjacent text and gives largest → smallest, list → iterable, number →
 ## R-0140b · 2026-12-28 · concatenated word spaces (code-adjacent + 76.6B general) · refuted
 Runs 52287298653 (HE), 52287301079 (MBPP): **HE+ 24, MBPP+ 65**; selfval 127. SimLex 0.309. Not adopted.
 A control rerun of the unchanged default (same commit) is dispatched to rule out drift from other changes.
+
+## R-0138b · 2026-12-28 · Reasoning Gym reading v2 (quoted text is one slot)
+letter_counting 15/40 → 40/40 (program `[x.lower() for x in a1].count(a0)`); others unchanged.
+Total 190 → **215/1200 (17.9%)**; 5 task types fully solved + power_function 34/40; isomorphic_strings 21/40 is
+chance level. Remaining 24 task types need either multi-step plans (arithmetic strings, dates, sorting with
+formats) or knowledge tables (animal legs, family relations) — KHAM-KL planner work.
