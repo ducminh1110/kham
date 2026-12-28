@@ -502,3 +502,11 @@ Several seeds still give 0 pages (JS-rendered sites); crawls keep running, later
 1,105 of 59,483 tiles call their own original name; renamed to _tile they always fail. Prediction: dev +0..+2 (few
 benchmark tasks need recursion from a tile), RG basic_arithmetic/chain_sum may gain if an evaluator tile fits.
 Adopt if dev sum ≥ 95 and selfval ≥ 127.
+
+## 2026-12-28 · KHAM-LL (library learning) pre-registration — owner: "train it to reason, compose many steps"
+Lesson of R-0119..R-0123: wide composition (fold, tfill, tcompose) makes chance fits on 1–3 examples. Fix the setting,
+not the search: run the WIDE search only on training tasks that have hidden checks (742 selftrain tasks; RG train),
+keep only programs that pass the hidden checks, and add each as a new tile carrying its task's words (a learned skill).
+At test time KHẢM retrieves these verified compositions by meaning instead of searching wide on 1 example.
+Round 1 = selftrain with --tcompose 1 --fold 8 --tfill 6 --sketch 5 --recalias 1, budget 20, exclude_own.
+Prediction: ≥ 40 new verified compositions (not existing tiles); selfval +2..+6; dev +0..+2. Refuted if selfval ≤ 128.

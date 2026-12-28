@@ -1205,3 +1205,8 @@ Reader per task chosen on train items only.
 ## R-0141 · 2026-12-28 · --sketch 5 (hand-written math sketches + mined) on M2 dev · refuted for M2
 Runs 52295331831 (HE), 52295334754 (MBPP): **HE+ 26, MBPP+ 67** (default 26 / 68). Not adopted as the M2 default;
 kept for Reasoning Gym (R-0142: gcd, lcm). Selfval pending.
+
+## R-0143 · 2026-12-28 · --recalias (self-recursive tiles keep their name) · neutral, not adopted
+Runs 52298589806 (HE), 52298592271 (MBPP): HE+ 26, MBPP+ 67; selfval 128 (+1); Reasoning Gym 301/1200 (no change).
+Dev sum 93 < 95 → not adopted; kept as an option. The expression-evaluator tiles still do not fit RG arithmetic
+(their input formats differ: token lists, Lisp syntax).
