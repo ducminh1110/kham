@@ -86,3 +86,13 @@ Later (M5+): AgentBench, WebArena, BrowserGym, ALFWorld, ScienceWorld, InterCode
 Frameworks used only as reference (TRL, verl, OpenRLHF, OpenR1, verifiers): they train transformers.
 Rules: independent verifier only; store trace + verifier version + task source + errors; failed traces go to an
 error store; train/eval never mixed.
+
+## Owner request 2026-12-28: "live vision" branch
+Owner: "train cho khảm 1 khả năng nhìn ... khác với các model AI bình thường phải gửi ảnh suy luận mới trả lời khảm có
+cơ chế live vision tức là xem live hình ảnh bình luận hay phản ứng trực tiếp được như người luôn".
+Design sketch (KHẢM style, no transformer): (1) per-frame code = small learned/fixed patch features → binary HDC
+vector (cheap, constant time per frame); (2) event gate: react only when the frame code moves past a threshold from
+the running scene code (scene change, new object, motion burst); (3) recognition = nearest stored tiles (label ↔
+frame-code pairs learned from licensed captioned images/video); (4) reaction = short templated comment from the
+language branch. Order: after D-024 language (comments need words). First measurable step: event detection +
+labelling on a licensed video set, latency per frame on CPU, precision of "something changed" vs human marks.

@@ -108,6 +108,7 @@ def handle(a, k, topic, v, bench):
             ex = json.loads(line)
             name, desc, code, tests = ex["name"], " ".join(ex["description"].split()), ex["code"], ex["tests"]
             assert re.fullmatch(r"[a-z_][a-z0-9_]*", name) and isinstance(tests, list) and tests
+            assert isinstance(code, str) and isinstance(desc, str) and all(isinstance(t, str) for t in tests)
         except Exception:
             st["format"] = st.get("format", 0) + 1; continue
         ws = W.findall(desc.lower()); s = set(ws)
