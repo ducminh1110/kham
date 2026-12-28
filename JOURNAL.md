@@ -598,3 +598,10 @@ where C-level work (big ints, huge repeats) ignores SIGALRM → now each runs in
 on a lock held by another thread (futex wait seen) → default is now one fork per task from the main thread
 (run_forked, --forked 1), stores pre-loaded in the parent. Local check on 60 selfval tasks: same wall time,
 44 = 44 found, 57/60 identical answers (3 differ through time-based budgets).
+
+## 2026-12-28 · Pre-registered R-0162: store di14 = di13 + 2,138 APPS human tiles
+Coverage is the largest loss (83 MBPP dev tasks with no right tile; 505/778 APPS tasks with no fitting tile).
+APPS solutions are human-written, task-shaped functions with a problem statement as words. Prediction: dev MBPP+
+68 → 68–71, HE+ 25 → 25–26 (vs the di13 run); selfval 131 ± 2. APPS screen is reported but not trusted for this
+change (Codewars has near-duplicate katas under different ids). Adopt as base store if dev paired net ≥ +2 with
+no HE loss and selfval ≥ 129.
