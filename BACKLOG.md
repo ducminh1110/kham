@@ -96,3 +96,16 @@ the running scene code (scene change, new object, motion burst); (3) recognition
 frame-code pairs learned from licensed captioned images/video); (4) reaction = short templated comment from the
 language branch. Order: after D-024 language (comments need words). First measurable step: event detection +
 labelling on a licensed video set, latency per frame on CPU, precision of "something changed" vs human marks.
+
+## Owner request 2026-12-28: artistic taste ("gu nghệ thuật")
+Owner: "train cho khảm có 'gu' nghệ thuật nha". Plan, KHẢM-style (verified parts + learned preferences, no borrowed
+weights):
+1. Hard, checkable craft first: Vietnamese verse forms (lục bát 6–8 syllables, tone pattern bằng/trắc at positions
+   2/4/6/8, rhyme of syllable 6 of the 8-line with syllable 6 of the next 6-line; thất ngôn rules), English metre and
+   rhyme. These are verifiers, like hidden tests for code.
+2. Taste as learned preference from licensed human judgements (pairwise "which is better"): count-based ranker over
+   features (rhythm, imagery word classes, repetition, surprise = low n-gram probability under the language counts
+   but high meaning coherence). Sources to check for licences: public-domain anthologies (choice by editors =
+   implicit preference), open aesthetic-rating sets.
+3. Visual taste joins the live-vision branch later (composition/colour statistics), after language.
+Order: after D-024 language work; verse verifiers are small and can start early.
