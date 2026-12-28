@@ -1032,3 +1032,10 @@ exercises, selfval/selftrain excluded) used for tile choice — offline on label
 Selfval (169 tasks with fits): hybrid 89; tie-break by description score 88; description only 88; agree + desc 89;
 agree + desc + rank 91. Large self-made set (1,042 tasks): hybrid 672; all description variants lower (630–658).
 Refuted: bag-of-pieces word relations are too weak to resolve which fitting program the text means. Not run on dev.
+
+## R-0122 · 2026-12-28 · KHẢM-S2: template filling with abstracted constants (m2tfill.py, --tfill 6), di11 + --fold 8
+Dev (runs 52196014353 / 52196016601): HE+ 23/85, **MBPP+ 68/183** (+1). Gain Mbpp/273 (subtract tuples element-wise)
+by template filling: a teacher one-line template `tuple(e - s for s, e in zip(H0, H1))` reused with its holes in
+the other order — the tile route cannot reorder arguments. Provenance: teacher template + KHẢM's argument binding.
+Second fill (Mbpp/128) was wrong; no losses. Selfval 127 (+2 over 125; one TFILLFIT self/259).
+Adopted: default is now di11 + --fold 8 --tfill 6.
