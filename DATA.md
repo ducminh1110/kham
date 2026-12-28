@@ -157,3 +157,13 @@ VLSP resources (registration), government legal texts (public). Not taken: VJOL,
 doctoral theses, NASATI, VNU and UEH repositories (rights per item unclear; theses are in copyright).
 English–Vietnamese: PhoMT (first; fits the design's bilingual analogy), OPUS, Tatoeba (CC BY), WIT³ (TED,
 CC BY-NC-ND, research only), FLORES-200 (evaluation only, never trained on).
+
+### Owner's Vietnamese book/library list, 2026-12-28
+Take (open licence or public text): VOER (voer.edu.vn, CC BY), VOCW (CC BY), Let's Read Asia (CC BY),
+sachthieunhimienphi.com only where a book is marked free/CC, legal texts vanban.chinhphu.vn and vbpl.vn (public
+documents), avnuc open-education materials where licensed.
+Not crawled: book-sharing sites carrying in-copyright books without the publishers' licence (sachweb, sachvui,
+sachhoc, thuvienpdf, thuvienmienphi, tailieuxanh, thuviensach, ebook.edu.vn, edu.net.vn), publishers' shops
+(stbook, nxbctqg, nxbtre, nxbhcm, nxbkimdong, nxbphunu, nxbxaydung), and library systems that need a login or an
+agreement or hold in-copyright theses (thuvientphcm, catalog.tlu, thuvienso.hau, NLV luanan/baochi/sach, HNUE
+lib/opac, stinet, emiclib, luanvan.moet, repositories.vnu).
