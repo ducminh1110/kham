@@ -45,6 +45,7 @@ ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fit
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
+ap.add_argument("--tcompose", type=int, default=0, help="KHAM-S2b: two-step template plans T2(T1(..)) when one step fails")
 ap.add_argument("--tfill", type=float, default=0, help="KHAM-S2: seconds for template filling with abstracted constants")
 ap.add_argument("--fold", type=float, default=0, help="KHAM-S1: seconds for accumulator-loop synthesis (m2fold.py) when tiles and expressions fail")
 ap.add_argument("--text_consts", type=int, default=0, help="R-0118: integers named in the task description become search constants")
@@ -1376,6 +1377,8 @@ def solve(item):
         if not sol and not tile and args.tfill and ex:
             try:
                 from m2tfill import fill_search
+                import m2tfill as _tf
+                _tf.COMPOSE[0] = args.tcompose
                 fl = fill_search(params, ex, re.findall(r"[a-z]{3,}", prompt.lower()), args.tfill, GLOBS,
                                  consts=TEXT_CONSTS, own=t.get("src") if args.exclude_own else None)
             except BaseException:

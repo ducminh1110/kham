@@ -126,5 +126,51 @@ def _fill(params, ex, words, t_end, G, consts, own, top):
                         for k, p in enumerate(params):
                             pretty = pretty.replace("_a[%d]" % k, p)
                         out.append(("def _tile(" + ", ".join(params) + "):\n    return " + pretty + "\n", x["n"], c is not None))
+    if not out and COMPOSE[0]:
+        out = _compose(params, ex, L, t_end, G)
     out.sort(key=lambda o: (o[2], -o[1]))          # unabstracted, frequent templates first
     return [o[0] for o in out]
+
+
+COMPOSE = [0]
+
+
+def _compose(params, ex, L, t_end, G, k1=80, k2=80):
+    """Two-step plans: T2(T1(params...), [param]) — the output of one learned step feeds another."""
+    n = len(params)
+    out = []
+    firsts = []
+    for x in L:
+        if x["arity"] != n or "__C__" in x["t"]:
+            continue
+        for perm in itertools.permutations(range(n)):
+            code = x["t"]
+            for h, k in enumerate(perm):
+                code = code.replace("__H%d__" % h, "_a[%d]" % k)
+            firsts.append((code, x["n"]))
+            break                                     # one order per first step keeps the search small
+        if len(firsts) >= k1:
+            break
+    seconds = [x for x in lib() if x["arity"] in (1, 2)][: 4 * k2]
+    seconds.sort(key=lambda x: -x["n"])
+    seconds = seconds[:k2]
+    for c1, n1 in firsts:
+        for x in seconds:
+            if time.time() > t_end or len(out) >= 3:
+                return out
+            t2 = x["t"]
+            opts = []
+            if x["arity"] == 1:
+                opts.append(t2.replace("__H0__", "(" + c1 + ")"))
+            else:
+                for k in range(n):
+                    opts.append(t2.replace("__H0__", "(" + c1 + ")").replace("__H1__", "_a[%d]" % k))
+                    opts.append(t2.replace("__H1__", "(" + c1 + ")").replace("__H0__", "_a[%d]" % k))
+            for code in opts:
+                if _run(code, ex, G):
+                    pretty = code
+                    for k, p in enumerate(params):
+                        pretty = pretty.replace("_a[%d]" % k, p)
+                    out.append(("def _tile(" + ", ".join(params) + "):\n    return " + pretty + "\n", min(n1, x["n"]), True))
+                    break
+    return out

@@ -356,3 +356,7 @@ HE+ 23 ±1, MBPP+ +1..+4.
 ## 2026-12-28 · Pre-registered R-0122: KHẢM-S2 template filling with abstracted constants (--tfill 6)
 Offline on the 275 selfval tasks still unsolved: 32 fits, 2 correct on hidden checks (fallback only, so the 30
 wrong fits cost nothing). Prediction: selfval +1..+3; HE+/MBPP+ +0..+2.
+
+## 2026-12-28 · Pre-registered R-0123: two-step template plans (--tcompose 1)
+Offline on 273 unsolved selfval tasks: 53 fits (+21 over single fill), 1 new correct (self/113,
+`sorted(list(a)+list(b), key=str.lower)`-like). Low precision, fallback only. Prediction: selfval +0..+2, dev +0..+1.
