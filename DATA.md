@@ -199,3 +199,4 @@ TheFreeDictionary); learning sites (ARLTS, HọcTA, LanguageGuide, ESL Gold, Eng
 English, ESL Lounge, English Maven, VOCA subsites); writing centres (Manchester Phrasebank, UNC, Harvard, GMU,
 Toronto, Purdue OWL ESL), OpenLearn, MIT OCW linguistics. Same crawler rules; per-site page cap 3,000–4,000.
 Open dictionaries (WordNet, Wiktionary extract) are used first; dictionary sites add examples and collocations.
+stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/data runs low; local copy deleted only after HTTP 201.

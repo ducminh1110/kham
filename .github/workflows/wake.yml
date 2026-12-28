@@ -10,6 +10,8 @@ on:
       jobs:    {description: "parallel runners (<= 20)", default: "20"}
       minutes: {description: "counting minutes per process", default: "300"}
       tag:     {description: "artifact tag", default: "fwedu100"}
+      lang_col: {description: "language column filter (optional)", default: ""}
+      lang_val: {description: "language value to keep", default: ""}
 permissions:
   contents: read
 jobs:
@@ -30,13 +32,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
-      - run: pip install numpy pyarrow
+      - run: pip install numpy pyarrow zstandard
       - name: Count (3 processes)
         run: |
           python3 - <<'PY' > files.txt
           import json, urllib.request
-          u = "https://huggingface.co/api/datasets/${{ inputs.dataset }}/tree/main/${{ inputs.folder }}"
-          fs = sorted(x["path"] for x in json.load(urllib.request.urlopen(u)) if x["path"].endswith(".parquet"))
+          u = "https://huggingface.co/api/datasets/${{ inputs.dataset }}/tree/main/${{ inputs.folder }}".rstrip("/")
+          fs = sorted(x["path"] for x in json.load(urllib.request.urlopen(u)) if x["path"].endswith((".parquet", ".jsonl.zst", ".jsonl.gz")))
           J, j = int("${{ inputs.jobs }}"), int("${{ matrix.j }}")
           mine = fs[j::J]
           for p, f in enumerate(mine):
@@ -44,6 +46,8 @@ jobs:
           PY
           cat files.txt
           mkdir -p out
+          export KHAM_LANG_COL='${{ inputs.lang_col }}' KHAM_LANG_VAL='${{ inputs.lang_val }}'
+          [ -z "$KHAM_LANG_COL" ] && unset KHAM_LANG_COL KHAM_LANG_VAL
           for p in 0 1 2; do
             srcs=$(awk -v p=$p '$1==p{print $2}' files.txt | tr '\n' ' ')
             [ -n "$srcs" ] && (mkdir -p w$p && cd w$p && TMPDIR=$PWD python3 -u ../en_count.py count ../assets/en_vocab.json ../out/c_${{ matrix.j }}_$p.npz ${{ inputs.minutes }} $srcs) > log$p.txt 2>&1 &

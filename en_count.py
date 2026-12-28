@@ -10,11 +10,49 @@ WRE = re.compile(r"[a-z]+")
 WIN = 5
 
 
-def texts_from_parquet(path, col="text", limit_rows=None):
+TEXT_COLS = ("text", "complete_text", "content", "raw_content", "body")
+
+
+def texts_from_parquet(path, col=None, limit_rows=None):
+    """Yield documents from parquet, .jsonl, .jsonl.gz or .jsonl.zst. Optional language filter from env
+    KHAM_LANG_COL / KHAM_LANG_VAL (e.g. language / English) for multilingual sets."""
+    lc, lv = os.environ.get("KHAM_LANG_COL"), os.environ.get("KHAM_LANG_VAL")
+    n = 0
+    if path.endswith((".jsonl", ".jsonl.gz", ".jsonl.zst", ".json.gz")):
+        if path.endswith(".zst"):
+            import zstandard
+            fh = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(open(path, "rb")), encoding="utf-8")
+        elif path.endswith(".gz"):
+            fh = gzip.open(path, "rt", encoding="utf-8")
+        else:
+            fh = open(path, encoding="utf-8")
+        for line in fh:
+            try:
+                d = json.loads(line)
+            except Exception:
+                continue
+            if lc and str(d.get(lc)) != lv:
+                continue
+            t = next((d[c] for c in TEXT_COLS if isinstance(d.get(c), str)), None)
+            if t:
+                yield t
+                n += 1
+                if limit_rows and n >= limit_rows:
+                    return
+        return
     import pyarrow.parquet as pq
-    pf = pq.ParquetFile(path); n = 0
-    for b in pf.iter_batches(batch_size=2000, columns=[col]):
-        for t in b.column(0).to_pylist():
+    pf = pq.ParquetFile(path)
+    names = pf.schema_arrow.names
+    col = col if col in names else next((c for c in TEXT_COLS if c in names), None)
+    if col is None:
+        return
+    cols = [col] + ([lc] if lc and lc in names else [])
+    for b in pf.iter_batches(batch_size=500, columns=cols):
+        texts = b.column(0).to_pylist()
+        langs = b.column(1).to_pylist() if len(cols) > 1 else None
+        for i, t in enumerate(texts):
+            if langs is not None and str(langs[i]) != lv:
+                continue
             if t:
                 yield t
                 n += 1
@@ -58,7 +96,7 @@ def count(vocab_f, out, srcs, minutes):
     for src in srcs:
         path = src
         if src.startswith("http"):
-            path = os.path.join(os.environ.get("TMPDIR", "/tmp"), "_shard.parquet")
+            path = os.path.join(os.environ.get("TMPDIR", "/tmp"), "_shard_" + os.path.basename(src))
             urllib.request.urlretrieve(src, path)
         n_in_buf = 0
         for t in texts_from_parquet(path):

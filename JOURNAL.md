@@ -440,3 +440,9 @@ FineWeb-Edu sample/100BT (140 files, 286 GB parquet, ~100B GPT-2 tokens) split o
 each process counts target(30k) × context(4k) co-occurrences (±5 words) for up to 300 minutes and uploads only the
 count matrix. Local speed test: ~0.4M words/s per process. Expectation: tens of billions of words read in one run.
 Merged counts → PPMI → SVD word vectors, measured by their use in the task readers (R-0134b, R3), not by themselves.
+
+## 2026-12-28 · Wake-phase queue (owner: "DẦN DẦN MÀ TẢI CẢ VỀ MÀ TRAIN")
+After FineWeb-Edu 100BT: English-PD (78B words of public-domain books), Pile-uncopyrighted, FineWeb-Edu 350BT,
+Common Corpus parts 1–2 (English rows only). Each run: 20 runners, counts only, raw text never stored.
+Local: Wikipedia + Gutenberg parquet counted on this machine, raw files deleted after each count file is saved.
+Disk overflow goes to private repo kham-data (stash.sh).
