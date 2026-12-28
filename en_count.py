@@ -100,10 +100,15 @@ def count(vocab_f, out, srcs, minutes):
     nt, nc = len(T), len(C)
     M = np.zeros(nt * nc, dtype=np.uint32); uni = np.zeros(nt, dtype=np.uint64)
     t_end = time.time() + minutes * 60; ntok = 0; buf_t, buf_c = [], []
-    seen = set()
+    seen = np.zeros(0, dtype=np.int64)
     sf = os.environ.get("KHAM_SEEN")
     if sf and os.path.exists(sf):
-        seen = set(np.load(sf).tolist())
+        # sorted unique int64 array, memory-mapped: processes share the pages (a Python set of 50M ints OOMs a runner)
+        seen = np.load(sf, mmap_mode="r")
+
+    def was_seen(fp):
+        i = int(np.searchsorted(seen, fp))
+        return i < len(seen) and int(seen[i]) == fp
     fps = []; ndup = 0; mine = set()
 
     def flush():
@@ -126,7 +131,7 @@ def count(vocab_f, out, srcs, minutes):
         n_in_buf = 0
         for t in texts_from_parquet(path):
             fp = fingerprint(t)
-            if fp in seen or fp in mine:
+            if fp in mine or was_seen(fp):
                 ndup += 1
                 continue
             mine.add(fp); fps.append(fp)
