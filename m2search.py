@@ -45,6 +45,7 @@ ap.add_argument("--max_fit", type=int, default=8, help="stop after this many fit
 ap.add_argument("--agree_files", type=int, default=0, help="count each distilled file as its own source")
 ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search operators by a per-task grammar from the top-20 retrieved tiles; value = operators kept per list")
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
+ap.add_argument("--funcs_fb", default="", help="R-0125: fallback tile store, searched only when all routes fail")
 ap.add_argument("--tcompose", type=int, default=0, help="KHAM-S2b: two-step template plans T2(T1(..)) when one step fails")
 ap.add_argument("--tfill", type=float, default=0, help="KHAM-S2: seconds for template filling with abstracted constants")
 ap.add_argument("--fold", type=float, default=0, help="KHAM-S1: seconds for accumulator-loop synthesis (m2fold.py) when tiles and expressions fail")
@@ -1406,6 +1407,18 @@ def solve(item):
             if fl:
                 tile = fl[0]
                 print("TFILLFIT", tid, file=sys.stderr)
+        if not sol and not tile and args.funcs_fb and args.retr < 0:
+            # R-0125: a second, newer store used only when everything else failed, so new tiles fill gaps and
+            # can never displace a tile from the main store (R-0114/R-0116 losses came from such displacement)
+            global TILES
+            keep, keepf = TILES, args.funcs
+            TILES, args.funcs = None, args.funcs_fb
+            try:
+                tile = tiles_in_child(prompt, params, ex, max_fit=args.max_fit)
+            finally:
+                TILES, args.funcs = keep, keepf
+            if tile:
+                print("FBFIT", tid, file=sys.stderr)
         if not sol and not tile and args.gen:
             gt = gen_tiles(tid, params)
             if gt:

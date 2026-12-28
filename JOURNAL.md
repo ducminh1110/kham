@@ -365,3 +365,7 @@ Offline on 273 unsolved selfval tasks: 53 fits (+21 over single fill), 1 new cor
 MBPP dev has 19 tasks with a right fit not chosen; chosen tiles there are often long and full of domain literals.
 Offline: large self-made set 672 → 678, selfval 89 → 89 (weights set once by hand, not tuned on dev).
 Prediction: MBPP+ 68 → 68..71, HE+ 23 ±1. Adopt only if neither dev number falls.
+
+## 2026-12-28 · Pre-registered R-0125: two-tier store (--funcs_fb funcs_fb12: 4,313 tiles of di12 not in di11)
+di12 lost tasks because new tiles displaced right picks; as a fallback they cannot. Prediction: HE+ 23..24,
+MBPP+ 68..70, selfval ≥ 127. Adopt if no dev number falls.
