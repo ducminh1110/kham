@@ -491,3 +491,9 @@ Adopt if dev sum ≥ 95 and selfval ≥ 127. Risk: the extra L0 pool eats budget
 ## 2026-12-28 · R-0142 pre-registration: RG reading v3 (expression and number-list spans) + --sketch 5
 Generic span rules (rg_dream3.py); reader family per task chosen on train items only. Prediction: 215 → 215–300;
 gcd/lcm from sketch 5 (+40..80); arithmetic only if a tile or primitive evaluates an expression string (uncertain).
+
+## 2026-12-28 · Owner's websites + archive.org books counted (wake phase)
+Snapshot of the polite crawls (28,043 pages from ~18 sites with text: wordnik, newsela, commonlit, britishcouncil,
+englio, engligo, ozdic, ldoceonline, writing centres, …) + 455 archive.org public-domain books → 45.9M words,
+3,014 duplicate docs skipped (cross-corpus fingerprints). counts/snap_sites_archive.npz; fps added to seen list.
+Several seeds still give 0 pages (JS-rendered sites); crawls keep running, later pages get counted in the next snapshot.
