@@ -1,0 +1,49 @@
+# Six external research reports on reading the task text (2026-12-28): evaluation and synthesis
+
+The owner had six outside agents answer the same brief (agents 1, 2, 3, 4, 6; agent 5 not received). Claims were
+checked against this repo's logs before use.
+
+## Grades
+| Agent | Grade | Grounding | Main problems |
+|---|---|---|---|
+| 3 | 9/10 | Read RESULTS/JOURNAL/DECISIONS; every cited fact checked true (R-0113 oracle 80, R-0129 dev-informed gains, R-0136 control 0.862 vs 0.916, D-020 166M minGRU 19–30% parse, R-0062 same ceiling without word filter) | Minor: some ranges optimistic for RG |
+| 6 | 8/10 | Read RESULTS (R-0145..0150 correct, R-0149 41/19/96/68→69 correct) | Dense; a few gates without baselines |
+| 2 | 8/10 | Only the file list; marks [E]/[M] honestly; good statistics warning | Store size wrong (130–160k; true 88,540); R-0149 already ran a partial census |
+| 4 | 6/10 | No browsing or repo access (said so); figures from memory | Store size wrong; report truncated; long generic DSL design; RG ranges unsupported |
+| 1 | 4/10 | Generic | Method 1 calls the teacher at inference (breaks the no-outside-weights rule) and seeds tests from benchmark prompts (leakage), marked ✅; invented baselines ("recall@100 ≈ 40%"); arithmetic errors (200k functions ≠ 500M tokens; 150M×2B ≈ 3–4 GPU-hours, not 40) |
+
+## Consensus (agents 2, 3, 4, 6 agree; matches our own logs)
+1. A perfect chooser over current fits gives 80–81 < 88 (R-0113). Coverage must grow; choice alone cannot pass M2.
+2. Measure first: whole-store census with hidden-test oracle, and a check of whether the text even decides the
+   ambiguous cases (agent 2: 40-case audit; agent 3 step 0a: teacher reading ceiling as a diagnostic only).
+3. Element-level deduction (map/filter/sort/fold witnesses): turns 1–3 examples into many sub-examples. Proposed in
+   our survey, never run.
+4. Ask narrow questions instead of scoring whole programs: compute a difference signature between disagreeing fits
+   (boundary, any/all, first/last, duplicates, empty case, order) and read only that; abstain when unsure.
+   Train on counterbalanced pairs (teacher describes both original and mutant) so text-blind models score 50%.
+5. Spec-anchored repair: edit a near tile only at the node the parsed phrase licenses (agents 4, 6).
+6. Do not scale the free-text generator now (D-020 evidence); a 2–10M bidirectional GRU reader/judge is the right size.
+7. Judge by paired gains/losses; ±2 on 183 is noise (sign test needs ≈ 6–0). Build a human-worded validation set
+   (agent 3: 300–500 licensed docstring+doctest tasks, sources held out of the store) as the gate between selfval
+   and dev.
+8. Rejected by most: Engram/RETRO/kNN-LM/PKM now, full CCG for all English, controlled-language rewriting, more
+   voting/behaviour rankers, wider search.
+
+## Honesty corrections we accept
+- HE+ 26/85 includes three dev-informed gains (R-0129): 23/85 (27.1%) without them, still above the bar.
+- The dev halves have been used by >100 runs; only the test half is clean.
+
+## Agent 6 addendum (three more checks), assessed
+- #8 Observational-equivalence merging may delete the right subprogram before any reader sees it. Checked:
+  m2search.py expression search merges expressions with equal outputs on the visible examples (lines 6, 414). So the
+  check applies. Pilot: keep at most one extra behaviourally different representative per merged value, split by
+  two cheap in-domain probes (no labels, ≤ 5% budget); arms: base / random extra / probe extra; success oracle
+  ≥ +5/200 vs base, ≥ +2 vs random, final ≥ +2. Cheap; added to D-026 right after C0.
+- #9 Contrast pairs with the same examples and different meaning (first even vs smallest even) plus paraphrase pairs
+  that must not change the reading. Good periodic test for any reader; becomes part of 0b.
+- #10 Value of each meaning field before writing a parser: give the solver gold fields (main op, argument roles,
+  boundary, order, quantifier) one at a time and all together, on private tasks. Gold fields must come from the
+  task generator's own spec (self-made DSL tasks), not from hand-labelling dev tasks. Decides whether the reader is
+  worth building and which field first.
+Grade for agent 6 unchanged at 8/10, upgraded to tie with agent 3 on practicality: #8 found a real, checkable
+risk in our own code.

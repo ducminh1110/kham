@@ -95,3 +95,9 @@ invent8b at call ≈12325+, m2plans corpus_plan2 from 6000, archive.org and site
 store_scan2.py unfinished); GitHub wake run 52321526770 (Common Corpus EN 1) cancelled — requeue it on resume.
 Resume only when the owner says so. On resume: rerun the RG adapter scan (sbx/store_scan2.py via scan_watch.py with
 SCAN_SCRIPT), requeue cc1/cc2 in wake_queue.sh, restart invent8b/m2plans with --start from their logs.
+
+## RESUMED 2026-12-28 (owner: "giờ làm luôn ko chờ nữa")
+Pause lifted the same evening. Order of work: D-026 (synthesis of six external research reports,
+research/agent-reports-2026-12-28.md). Step 0 first: C0 whole-store coverage census on all 183 MBPP dev + 85 HE dev
+(di13, hidden-test oracle, coverage curve by store fraction), then 0a teacher reading-ceiling diagnostic on selfval,
+then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, site crawls, wake queue) restart.

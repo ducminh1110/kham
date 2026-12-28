@@ -537,3 +537,12 @@ Fits precomputed once by store_scan.py from each dev task's visible examples onl
 di13, eval/exec tiles excluded, top 200 per task in store order. Used only where the default pipeline finds nothing.
 MBPP has 1 visible example per task, so chance fits are likely. Prediction: MBPP+ 68 → 69–73, HE+ 26 → 26–27
 (R-0148 precision 28% at 3 examples; expect lower here). Adopt if dev sum rises by ≥ 2 with no task lost.
+
+## 2026-12-28 · Pre-registered C0: whole-store coverage census (D-026 step 0)
+Run every di13 tile (88,540, eval/exec excluded) on the visible examples of all 183 MBPP dev and 85 HE dev tasks
+(sbx/store_scan.py, adapters as R-0147), then check every fit on base+plus hidden inputs (oracle, analysis only).
+Compare with R-0113 (di11 pipeline: 80 MBPP tasks with a correct fit). Coverage curve: tasks with a correct fit
+when only a random 25/50/100% of tiles is kept (3 seeds).
+Prediction: MBPP tasks with a correct fit anywhere in the store 80–86, i.e. ≤ 6 more than retrieval finds;
+retrieval is not the main bottleneck. Agent 2's lines: success ≥ 6 new tasks with a correct fit; refuted < 3.
+Curve: still rising at 100% (missing programs, not missing retrieval).
