@@ -1084,3 +1084,6 @@ tasks with no answer (sum/product, derivative, unique digits), and the digit-wis
 reading that list. The mechanisms are generic, but their selection is dev-informed, so HE/8, HE/62 and HE/104
 count as dev-informed gains. Selfval did not rise (127), which says these shapes help little on other tasks.
 The untouched test half is the real check. From now on toy checks for new shapes come from self-made tasks only.
+
+## R-0130 · 2026-12-28 · mutation-safe expression search (mutating candidates run on deep copies)
+Dev (runs 52225394574 / 52225396619): HE+ 26, MBPP+ 68 — no task gained or lost. Kept as a correctness fix.
