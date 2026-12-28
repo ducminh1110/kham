@@ -1254,3 +1254,11 @@ Honest reading: this is retrieval by execution, not new reasoning — the stored
 existed; KHẢM's IDF retrieval did not surface them from RG wording. Lesson for M2: when a task has enough checks,
 scanning the whole store beats retrieval. Next: use the scan as a fallback where retrieval finds nothing and the
 task has ≥ 4 checks (self-made tasks, RG); not applicable to 1-example benchmark prompts.
+
+## R-0148 · 2026-12-28 · whole-store scan as a fallback on selfval misses · bar met (after a leakage catch)
+First count: 127/161 correct — treated as a bug (protocol 6.8). Cause: the scan did not hide each self-made task's
+own tile (the baseline hides tiles with the task's own function name, `--exclude_own`). With the same exclusion
+(154 own-name hits removed; a stricter same-file rule changes nothing): 161 tasks with no program → 29 fits →
+**8 correct** on hidden pairs (precision 28%; 11 if the best of the first 20 fits were chosen). Selfval effectively
+131 → 139 (+8; pre-registered +5..+15 met; fit rate 18% below the predicted 30–50%). Nothing displaced.
+Next: port the fallback to MBPP dev, where 1 visible example makes chance fits likelier.
