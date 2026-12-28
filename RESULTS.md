@@ -1007,3 +1007,15 @@ Matcher fine-tuned on the same 630 tasks (enc3): encoder-only 74, agreement-then
 choice_w2 (runs 52186076393 / 52186078483): **HE+ 20, MBPP+ 65** (hybrid 22 / 67). Pre-registered rule (selfval
 < 91 → drop) was met only at the floor, and dev falls again, as in R-0083: choosers learned on teacher exercises do
 not transfer to benchmark prompts (different example counts and output shapes). Learned choice is dropped.
+
+## R-0118 · 2026-12-28 · description constants (--text_consts / --const_first), store di11
+Dev (runs 52187398244 / 52187400153, and a rerun with 400 collected matches): HE+ 22, MBPP+ 67; no task gained or
+lost. Prediction (+1..+4 MBPP) missed. Not adopted.
+
+## R-0119 · 2026-12-28 · KHẢM-S1: accumulator-loop synthesis (m2fold.py, --fold 8), store di11
+Dev (runs 52189843753 / 52189845546): **HE+ 23/85 (27.1%)**, MBPP+ 67/183. Gain HumanEval/60 (sum 1..n), built by
+the loop synthesizer — `acc = n; for x in range(n): acc = acc + x` — not retrieved (FOLDFIT log); canonical is
+`sum(range(n + 1))`, so not a copy. MBPP: loop route fired on no task (tiles fit first on almost every task).
+Selfval: 125 (= di11). FOLDFIT on 3 tasks, all 3 wrong on the hidden checks (loops fitted 3 examples by chance).
+First benchmark task solved by synthesis rather than lookup. Kept as default (--fold 8); next: stronger
+generalisation checks on synthesized loops and richer loop shapes.
