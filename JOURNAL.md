@@ -552,3 +552,15 @@ Same default dev settings but tiles off (retr 0): expression search, template fi
 every task, including the ones where a (wrong) tile fits and blocks them today. Per task, compare with the default
 run (R-0129 settings): tasks where the default is wrong and the no-tile run is right = right answers the blocked
 routes would have produced. Prediction: 3–8 such MBPP dev tasks, 0–2 HE. Gate for building challenge_fit: ≥ 5 MBPP.
+
+## 2026-12-28 · Pre-registered R-0153 (same-store retrieval columns) and R-0154 (0a reading ceiling)
+R-0153: di13 store, MBPP+HE dev, default settings with --oracle 24 (V: right tile among the fits passed to the
+chooser) and --oracle 1200 (R: right tile among all fitting tiles of the top-1200 retrieval). With R-0151's S:
+prediction S−R (lost to retrieval) 5–12 MBPP tasks; R−V (lost to the 24-fit cap) 2–6. If S−R ≥ 6, retrieval work
+is justified on the same store; if < 3, it is not (agent 2 lines, now same store).
+R-0154 (diagnostic only, D-026 0a; outputs never enter KHẢM, its stores or training data): the 67 self-made tasks
+whose fits include right and wrong ones (sv_labeled). Teacher (DeepSeek-V4.1-Flash, MIT) is shown up to 8 shuffled
+candidates (sources hidden, ≥ 1 right) with (a) description + examples, (b) examples only, and picks one.
+Prediction: (a) 75–90% right; (b) within 10 points of the random baseline (share of right among shown).
+Reading: if (a) − (b) ≥ 25 points, the text decides most ambiguous cases and reading is worth building; if < 10,
+the information is mostly not in the text and choice must come from elsewhere (probes, priors).
