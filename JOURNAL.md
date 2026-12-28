@@ -487,3 +487,7 @@ dev sum ≥ 95 and selfval ≥ 127.
 Why: the gcd/lcm/comb kinds of task fail because the hand-written math sketches live only in --sketch 1, which drops
 the mined templates. Mode 5 runs both. Prediction: dev HE+ 26 → 26–27, MBPP+ 68 → 68–71; selfval 127 → 127–130.
 Adopt if dev sum ≥ 95 and selfval ≥ 127. Risk: the extra L0 pool eats budget and loses 1–2 tasks.
+
+## 2026-12-28 · R-0142 pre-registration: RG reading v3 (expression and number-list spans) + --sketch 5
+Generic span rules (rg_dream3.py); reader family per task chosen on train items only. Prediction: 215 → 215–300;
+gcd/lcm from sketch 5 (+40..80); arithmetic only if a tile or primitive evaluates an expression string (uncertain).
