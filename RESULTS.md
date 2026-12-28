@@ -1379,3 +1379,9 @@ Prediction (0b +2..+5 met; dev −2..+3) refuted on dev. **0b pointed the wrong 
 choice rules; probable reasons: one visible example per task (different fit sets), mutation-made hidden tests that
 follow quirks of the MBPP reference code, and ±3 noise. Kept for diagnostics (0a), not as an adoption screen until
 it agrees with dev on known pairs. Cap stays 3.
+
+## R-0160 · 2026-12-28 · M-C v0 spec-anchored one-site repair (--mc 1) · no effect
+Runs 52382238068 (selfval), 52382241042 (MBPP), 52382244038 (HE). Fired on 0 MBPP dev tasks and 1 HE task
+(HumanEval/37, a constant, answer unchanged); selfval 131 (=), MBPP+ 68 (=), HE+ 25 (=). Prediction "fires on
+3–10%" refuted: an edit that the text names AND still fits the visible examples AND changes behaviour is rare;
+wrong fits are wrong in ways the text does not name as a comparator or a number. Off.
