@@ -1302,3 +1302,15 @@ Runs 52344173859 (MBPP), 52344170416 (HE), retr 0: routes that a fitting tile bl
 Rescued (default wrong, no-tile right): MBPP 4 (Mbpp/161, 250, 474, 600), HE 3 (HumanEval/16, 27, 35). Prediction
 3–8 MBPP met; pre-registered gate for building challenge_fit (≥ 5 MBPP) **not met** (4). Kept as a candidate source
 for the chooser work, not built as a route change on its own.
+
+## R-0153 · 2026-12-28 · same-store retrieval columns on di13 (analysis only, dev halves)
+Runs 52349212103/52349214803 (--oracle 24 = V, fits passed to the chooser) and 52349217550/52349220651 (--oracle 1200
+= R, all fitting tiles of the top-1200 retrieval), di13, default settings; dumps checked on hidden inputs in bwrap.
+MBPP dev: S (whole store, R-0151) 89, R 86, V 82. Lost to retrieval S−R 8 (of them wrong today: 7); lost to the
+24-fit cap R−V 4 (all wrong today); R−S 5 (census lower bound: per-call 0.05 s limit and output conversion).
+Of the 115 wrong MBPP tasks: **21 have a right tile among the fits the chooser sees**, 4 lose it to the cap,
+7 to retrieval, 83 have no right tile in any column. HE dev: S 28, R 22, V 22; wrong with right tile at the
+chooser 2, lost to retrieval 4.
+Predictions S−R 5–12 (8) and R−V 2–6 (4) met. Retrieval gate (S−R ≥ 6) met but worth ≤ 7+4 tasks; the chooser is
+worth 21 MBPP. Order: M-B (choice) first, cap/retrieval fixes (raise cap, family-diverse retrieval) as a cheap
+second step.
