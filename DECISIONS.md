@@ -192,3 +192,9 @@ search of research/kham-planning.md), trained on teacher plans + self-play, inst
 Owner (chat): "ko đc dùng transformer nhưng có thể nghiên cứu transformer". KHẢM's core stays transformer-free and
 uses no transformer weights; reading and analysing transformer work (attention, multi-step reasoning, training
 methods of large labs) to carry ideas over into non-transformer form is allowed and encouraged.
+
+## D-023 · 2026-12-28 · Close learned tile choice for M2
+Five learned or hand-set choice rules (R-0083, R-0117, R-0121, R-0124, R-0126) gained on self-made tasks and lost
+1–3 tasks on both dev halves. Hybrid (agreement, then word rank) stays. Effort moves to routes that add right
+candidates without changing the pick on tasks that already have fits (synthesis, template filling) and to
+understanding the task text itself.

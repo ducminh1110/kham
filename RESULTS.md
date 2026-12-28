@@ -1056,3 +1056,10 @@ Dev (runs 52204341663 / 52204344067): HE+ 23, MBPP+ 68 (base 88 → 89), no plus
 fired on 1 task. Reason: tasks the system gets wrong almost always already have a (wrong) fit in the main store,
 so a store that only runs when nothing fits reaches very few tasks. Used as the only store, fb12 fits 9 of 40
 unsolved selfval tasks — the problem is choosing between fits, not finding one. Not adopted (no gain).
+
+## R-0126 · 2026-12-28 · learned choice trained on one-example self-made tasks (benchmark shape)
+Dumps with --n_ex 1: 782 training tasks (12,257 fits, 3,215 right), selfval 296 tasks with fits (oracle 153).
+Selfval (1 example): hybrid 109, **learned on 1-ex data 116**, old choice_w2 117. Dev (runs 52211321608 /
+52211323551): **HE+ 21, MBPP+ 66** (hybrid 23 / 68). Refuted. The example-count hypothesis is wrong: even the old
+chooser gains +8 on one-example self-made tasks and still loses on benchmarks, so the shift is in task content and
+wording, not in shape. Per the pre-registered rule, learned tile choice is closed for M2 (D-023).
