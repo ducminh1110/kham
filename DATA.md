@@ -207,3 +207,5 @@ stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/
   Raw parquet deleted after extraction (so_all.sh). No code is executed during extraction (ast parse only).
 - Python 3.15 docs text archive (PSF licence): function examples (itertools recipes etc.) → /mnt/data/kham/corpus_pydocs.
 - Self-learned skills (KHAM-LL): programs verified on hidden checks of training tasks → /mnt/data/kham/corpus_ll*.
+- 0b screening (D-027): MBPP full release (google-research/mbpp, CC BY 4.0, Austin et al. 2021), tasks outside
+  MbppPlus only; exercism/problem-specifications (MIT). Validation only.

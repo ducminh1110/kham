@@ -225,3 +225,12 @@ element-level deduction → M-B difference-signature reader (rules, then counter
 spec-anchored repair → RG adapters/composition → M-D input-aware judge (one GPU session). Adoption: paired gains
 ≥ 3 net with no HE loss, screened first on 0b. Rules unchanged (no transformer, no outside weights at inference,
 no benchmark training, sandbox, licensed data).
+
+## D-027 · 2026-12-28 · 0b screening set
+R-0154 showed self-made tasks are near saturated for choice and in the teacher's style, so screening needs
+human-worded tasks outside the store. 0b = (1) 582 full-MBPP tasks (CC BY 4.0) that are NOT in MbppPlus, same style
+as the dev benchmark, 1 visible assert, other asserts hidden; (2) 79 Exercism problem-specification tasks (MIT),
+3 visible cases, rest hidden, run with --exclude_src exercism (524 exercism_python tiles hidden). Each split by
+hash into dev (300 + 34, in assets/dream/ob0b_dev.jsonl.gz) and confirm (locked, local only). Use: screening and
+error analysis only — never training data, tiles, plans, or rules written for individual tasks. No benchmark tile in
+di13 (checked: no src mentions mbpp/humaneval). Adoption still needs dev MBPP+/HE+ paired net ≥ 3.

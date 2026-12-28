@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
 ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--exclude_src", default="", help="validation sets (0b): hide tiles whose source matches this regex")
 ap.add_argument("--dump_fits", type=int, default=0, help="write every fitting tile per task (choice-model data)")
 ap.add_argument("--choice_w", default="choice_w.json", help="weights for --tile_pick learned (assets/)")
 ap.add_argument("--bool_rank", type=int, default=0, help="yes/no tasks: only tiles with word rank below this")
@@ -835,6 +836,8 @@ def retrieve(prompt, n_args, top):
         # blend: exact-word score dominates, stem matches add a fraction (R-0092: full stemming reshuffled MBPP)
         sc = [(k + args.stem * STEMSC[i], i) for k, i in sc]
     sc = [x for x in sc if x[0] > 0]
+    if args.exclude_src:
+        sc = [x for x in sc if not re.search(args.exclude_src, TILES["tiles"][x[1]]["src"], re.I)]
     if args.exclude_own and CUR_OWN[0]:
         # self-made validation (m2selfval.py): hide tiles with the exercise's own function name
         sc = [x for x in sc if not TILES["tiles"][x[1]]["src"].endswith(":" + CUR_OWN[0])]
