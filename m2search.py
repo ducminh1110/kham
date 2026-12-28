@@ -48,6 +48,7 @@ ap.add_argument("--depth", type=int, default=2, help="expression search depth (l
 ap.add_argument("--funcs_fb", default="", help="R-0125: fallback tile store, searched only when all routes fail")
 ap.add_argument("--tcompose", type=int, default=0, help="KHAM-S2b: two-step template plans T2(T1(..)) when one step fails")
 ap.add_argument("--tfill", type=float, default=0, help="KHAM-S2: seconds for template filling with abstracted constants")
+ap.add_argument("--vote", type=int, default=0, help="R-0133: behaviour voting over all synthesized programs")
 ap.add_argument("--fold_split", type=int, default=0, help="KHAM-S1c: comprehension shape + tuple sub-goal splitting")
 ap.add_argument("--fold", type=float, default=0, help="KHAM-S1: seconds for accumulator-loop synthesis (m2fold.py) when tiles and expressions fail")
 ap.add_argument("--text_consts", type=int, default=0, help="R-0118: integers named in the task description become search constants")
@@ -1414,8 +1415,12 @@ def solve(item):
                     print("FOLDTRY", tid, ex[:2], cs, file=sys.stderr)
                 fl = split_search(params, ex, args.fold * 1.5, GLOBS, consts=cs) if args.fold_split else []
                 if not fl:
-                    one = solve_one(params, ex, args.fold * 1.5, GLOBS, cs) if args.fold_split else None
-                    fl = [one] if one else []
+                    if args.vote:      # R-0133 KHAM-V1: all routes, then behaviour voting on perturbed inputs
+                        from m2fold import solve_all, vote
+                        fl = vote(solve_all(params, ex, args.fold * 1.5, GLOBS, cs), _copy.deepcopy(EX0), GLOBS)
+                    else:
+                        one = solve_one(params, ex, args.fold * 1.5, GLOBS, cs) if args.fold_split else None
+                        fl = [one] if one else []
                 if not fl and not args.fold_split:
                     from m2fold import shapes_search
                     fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=cs)

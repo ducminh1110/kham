@@ -1101,3 +1101,8 @@ word↔code relations): fit 238, correct 30 — same total, 8 gains / 8 losses. 
 for choosing among synthesized programs. Main finding: 87% of what KHẢM builds from 3 examples is a chance fit.
 Benchmark bug found and fixed on the way: a synthesized candidate used ~7 GB and was OOM-killed silently; shards
 now run with a 2.5 GB address-space cap.
+
+## R-0133 · 2026-12-28 · Behaviour voting over synthesized programs (benchmark, offline)
+Same 235 tasks with a fit, same hidden checks: plain order 29 correct → voting 34 (6 gains, 1 loss).
+Below the predicted 36..45 but a clear positive sign. Most tasks have many fitting programs (100 of 235 have ≥10).
+Next: the same rule in the full pipeline (--vote 1) on dev and selfval.
