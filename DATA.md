@@ -103,3 +103,13 @@ Gemma and Meta models on the same service are not used (their terms restrict tra
 Hugging Face dataset, card licence Apache-2.0. Used: Python files whose per-file licence field is MIT, Apache-2.0,
 BSD-2/3, ISC, Unlicense or CC0. Benchmark-overlap files dropped (13-token windows vs HumanEval+/MBPP+). Token ids only,
 kept on /mnt/data/kham/pretrain/ids; not redistributed.
+
+## English reading corpus (D-024, 2026-12-28) — /mnt/data/kham/en
+| Source | What | Licence | Size |
+|---|---|---|---|
+| wikimedia/wikipedia 20231101.en (Hugging Face mirror) | 6.4M English articles | CC BY-SA 4.0 / GFDL | 11.6 GB parquet |
+| manu/project_gutenberg, en split (Hugging Face mirror) | English Project Gutenberg books | public domain (US); Gutenberg licence header | 12.2 GB parquet |
+| Standard Ebooks | not downloaded: robots.txt disallows automated downloads of /ebooks/*/downloads/* (claude-user listed); bulk access is for patrons. Their books are re-edited public-domain texts largely covered by Gutenberg. |
+| archive.org texts | not bulk-downloaded: the texts collection mixes public-domain scans with in-copyright lending books; the public-domain part largely overlaps Gutenberg. |
+Gutenberg's own site asks robots to use mirrors, so the Hugging Face mirror is used instead of crawling gutenberg.org.
+Internal research use only; not redistributed.
