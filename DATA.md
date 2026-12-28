@@ -136,3 +136,24 @@ archive.org (owner request 2026-12-28, "crawl sách công cộng"): /mnt/data/kh
 bostonpubliclibrary), excluding access-restricted items; OCR text only, gzipped; 1 request/s, generic UA, 10 GB cap.
 Disk rule (owner, 2026-12-28): "train xong đến đâu xóa đến đó" — raw text is deleted as soon as KHẢM has read it
 and its compact statistics are saved and checked.
+
+### Owner's source list, 2026-12-28 (40 English, 17 Vietnamese, 5 English–Vietnamese)
+Rule for all: licensed or public-domain text; huge web corpora are streamed on runners and only counts are kept;
+sources needing an agreement or with unclear rights are left until the owner settles them.
+English, stream on runners (counts only): FineWeb, FineWeb2, Dolma, Falcon RefinedWeb (ODC-By), C4 (ODC-By),
+Common Crawl (only via the filtered corpora above, not raw WARC), Common Corpus / PleIAs Common Corpus (open
+licences), PleIAs English-PD, Pile Uncopyrighted. The full Pile is not used (Books3).
+English, downloaded: Wikipedia en (done), Gutenberg en (done), archive.org public domain 1850–1929 (running).
+English open access, later, by API/bulk where allowed: OAPEN, DOAB, Open Textbook Library, OpenStax (CC BY),
+MIT OCW (CC BY-NC-SA, internal research only), S2ORC (ODC-By, needs a Semantic Scholar API key: owner),
+arXiv (bulk via Kaggle/S3), PubMed Central OA subset, PLOS, DOAJ, NAP, NCBI Bookshelf OA, NIST, NASA NTRS, ERIC,
+WHO IRIS, UNESDOC, World Bank OKR (mostly CC BY / public domain), Stack Exchange dump (CC BY-SA; first priority
+for task reading). OpenAlex, CORE, BASE: indexes used to locate open full texts.
+Not yet: HathiTrust (agreement), Harvard Institutional Books (gated; this machine has no Hugging Face login —
+the owner must run `hf auth login` here), Standard Ebooks (robots.txt forbids automated downloads).
+Vietnamese: CulturaX vi, OSCAR-2301 vi (gated on Hugging Face: owner login needed), Vietnamese Corpus Large,
+Vietnamese Combined Corpus, VietVault, BKAI news, ViSoBERT data, Vietnamese pretraining datasets, TienNV corpus,
+VLSP resources (registration), government legal texts (public). Not taken: VJOL, National Library Hán Nôm and
+doctoral theses, NASATI, VNU and UEH repositories (rights per item unclear; theses are in copyright).
+English–Vietnamese: PhoMT (first; fits the design's bilingual analogy), OPUS, Tatoeba (CC BY), WIT³ (TED,
+CC BY-NC-ND, research only), FLORES-200 (evaluation only, never trained on).
