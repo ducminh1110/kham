@@ -1226,7 +1226,9 @@ examples). The 3 examples under-determine the task; the missing information can 
 
 ## R-0144 · 2026-12-28 · store di13 (+29,057 tiles: Stack Overflow, Python docs, invent8), dev
 Runs 52309271627 (HE), 52309274690 (MBPP): **HE+ 25, MBPP+ 68** (base: HE 29, MBPP 92 vs 30 / 88). More MBPP tasks
-pass the base tests (+4) but not the plus tests; HE −1. Selfval pending.
+pass the base tests (+4) but not the plus tests; HE −1. Selfval **131/400** (default 127, +4).
+Pre-registered adoption rule (dev sum ≥ 95 and selfval ≥ 127): dev sum 93 → **not adopted as default**; kept as
+the base store for KHAM-LL rounds (more verified pieces help self-made tasks, not the benchmark prompts).
 
 ## R-0146 · 2026-12-28 · behaviour-only choice (survey method 2; Ellis & Gulwani 2017), offline · refuted
 14 features computed only from what each fit outputs on 18 probe inputs (crash, constant, distinct ratio, output
