@@ -113,3 +113,21 @@ kept on /mnt/data/kham/pretrain/ids; not redistributed.
 | archive.org texts | not bulk-downloaded: the texts collection mixes public-domain scans with in-copyright lending books; the public-domain part largely overlaps Gutenberg. |
 Gutenberg's own site asks robots to use mirrors, so the Hugging Face mirror is used instead of crawling gutenberg.org.
 Internal research use only; not redistributed.
+
+### Owner-suggested large sources (2026-12-28) and how each is used
+The data disk has ~36 GB free after Wikipedia en (11 GB) + Gutenberg en (12 GB). Sources larger than that are
+read in a stream on GitHub runners (20 × ARM, 14 GB disk each) and only KHẢM's compact statistics are kept
+(the wake phase: read once, keep counts) — raw text is not stored.
+| Source | Licence / access | Plan |
+|---|---|---|
+| HuggingFaceFW/fineweb(-edu) | ODC-By | stream shards on runners; fineweb-edu first (educational filter) |
+| allenai/dolma | ODC-By (mixed sources) | stream later if useful |
+| monology/pile-uncopyrighted | "other": Pile minus copyrighted subsets | stream; includes PubMed Central, arXiv, StackExchange, FreeLaw |
+| EleutherAI/the Pile (full) | contains Books3 (pirated books) | not used; the uncopyrighted version covers the rest |
+| PleIAs/English-PD | public domain books (~78.6B words per the card) | stream on runners |
+| Stack Exchange dump (archive.org) | CC BY-SA | wanted: programming questions ↔ code is directly a task-reading corpus |
+| arXiv, PubMed Central OA, PLOS, DOAJ, NCBI Bookshelf OA, OAPEN/DOAB, Open Textbook Library, NAP | open access, mostly CC BY | via pile-uncopyrighted where present; direct later |
+| OpenAlex, CORE, BASE | metadata / aggregator indexes | used only to find open-access full texts |
+| HathiTrust, Harvard Library PD corpus (Institutional Books) | bulk access needs an agreement / gated terms | not downloaded: the owner must accept the terms; tell Claude when done |
+| archive.org texts | mixed copyright | only items marked public domain, if any are needed beyond Gutenberg / English-PD |
+| Standard Ebooks | robots.txt forbids automated downloads | not downloaded |
