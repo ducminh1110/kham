@@ -427,13 +427,18 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
     global LAST_N_EV
     LAST_N_EV = n_ev
 
+    import copy as _cpy
+    MUT = re.compile(r"\.(pop|sort|reverse|append|extend|insert|remove|clear|update|add|discard|setdefault|popitem)\(|"
+                     r"heappop|heappush|heapify|heapreplace|shuffle|\bdel\b")
+
     def ev(expr):
         n_ev[0] += 1
         outs = []
+        mut = bool(MUT.search(expr))     # R-0130: a mutating candidate must not change the examples for the rest
         for env in envs:
             signal.setitimer(signal.ITIMER_REAL, 0.05)
             try:
-                v = eval(expr, G, dict(env))
+                v = eval(expr, G, _cpy.deepcopy(env) if mut else dict(env))
             except TO:
                 return None
             except (Exception, MemoryError):

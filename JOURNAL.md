@@ -392,3 +392,8 @@ expressions run in-process during the expression search (e.g. list.pop) mutated 
 later template and synthesis routes saw wrong examples ([15, 33] instead of [15, 33, 1422, 1]). Fix: a deep copy
 of the examples is taken once and restored before each later route. Locally both tasks now get answers.
 Prediction: HE+ 24 → 25..28, MBPP+ 68..70, selfval ≥ 127.
+
+## 2026-12-28 · Pre-registered R-0130: mutation-safe expression search
+The same in-place mutation also hits the expression search itself: after a mutating candidate (pop/sort/…) every
+later candidate is judged on changed inputs. Candidates whose text contains a mutating call now run on deep copies.
+Prediction: small gains (+0..+3) on both dev halves; selfval ≥ 127.
