@@ -47,3 +47,20 @@ checked against this repo's logs before use.
   worth building and which field first.
 Grade for agent 6 unchanged at 8/10, upgraded to tie with agent 3 on practicality: #8 found a real, checkable
 risk in our own code.
+
+## Agent 6 "KHẢM Core v2" (separate matching from solved), code claims checked
+m2search.py is unchanged since commit e819bfce, so the cited lines are current. All three claims are TRUE:
+1. search.add (456–473): an expression whose outputs equal the target goes to `matches` and returns before it can
+   enter `bank`, so a match is never a sub-expression of a larger candidate (a-b found ⇒ abs(a-b) only reachable by
+   other paths). `raise Done()` at k matches ends the search.
+2. search (425–473): non-matching expressions are merged by the repr tuple of their outputs on the visible examples
+   (observational equivalence); one representative is kept (same as addendum #8).
+3. solve (1372–1427) and tiles_in_child (1164–1192): when any tile fits (`--retr < 0`), StopIteration skips
+   expression search, and plans, repair, tfill, fold, funcs_fb, scan and gen are all gated on `not fits` /
+   `not sol and not tile`. Combined with R-0113 (55 MBPP dev tasks have only wrong fits), a wrong-but-fitting tile
+   currently blocks every other route on those tasks. This is the most important finding of the six reports.
+Plan (D-026 amended): observation mode first (count per task hit_not_expanded, collision_by_role,
+route_skipped_after_fit on self-made tasks), then flags A retain_hits, B split_bank, C challenge_fit, each
+switchable, against a same-cost random-expansion control. Gates as proposed (≥ 6/200 more tasks with a right
+candidate than base, ≥ 3 more than random; ≥ 4 net right, ≤ 2 lost; p95 time ≤ 1.2×).
+Grade for agent 6 raised to 9/10 (ties agent 3): it read our code and found real, checkable design faults.

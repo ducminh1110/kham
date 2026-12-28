@@ -220,7 +220,7 @@ Also D-023 overlap note for R3: pairs come only from teacher exercises, never fr
 ## D-026 · 2026-12-28 · Order of work from six external research reports
 Owner lifted the pause ("giờ làm luôn ko chờ nữa"). Evaluation: research/agent-reports-2026-12-28.md.
 Order: C0 whole-store census (MBPP+HE dev, hidden-test oracle, coverage curve) → 0a teacher reading ceiling on
-selfval (diagnostic only, never in the system or its training data) → A6-#8 OE-merge check → A6-#10 gold-field value test on self-made DSL tasks → 0b (incl. A6-#9 contrast pairs) human-worded validation set → M-A
+selfval (diagnostic only, never in the system or its training data) → A6 Core v2 (observation mode; flags A retain_hits, B split_bank = #8, C challenge_fit, vs random-expansion control) → A6-#10 gold-field value test on self-made DSL tasks → 0b (incl. A6-#9 contrast pairs) human-worded validation set → M-A
 element-level deduction → M-B difference-signature reader (rules, then counterbalanced learned stage) → M-C
 spec-anchored repair → RG adapters/composition → M-D input-aware judge (one GPU session). Adoption: paired gains
 ≥ 3 net with no HE loss, screened first on 0b. Rules unchanged (no transformer, no outside weights at inference,
