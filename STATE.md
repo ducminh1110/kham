@@ -74,4 +74,4 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
 
 
 ## 2026-12-28 evening
-Follow PLAN-WEEK.md (owner's one-week mandate, to 2027-01-04). Running: wake.yml FineWeb-Edu 100BT (20 runners), wake_queue.sh (English-PD → Pile → Common Corpus, dedup via assets/seen_fp.npy), local_wake.sh (Gutenberg, Wiki; raw deleted after count), site_crawl.py (7 streams), ia_get.py, R-0136 reader training. Reasoning Gym sets in /mnt/data/kham/rg.
+Follow PLAN-WEEK.md as an order of work (owner: no deadline, 24/7 at full effort, never stop; after the list, continue from BACKLOG.md). Running: wake.yml FineWeb-Edu 100BT (20 runners), wake_queue.sh (English-PD → Pile → Common Corpus, dedup via assets/seen_fp.npy), local_wake.sh (Gutenberg, Wiki; raw deleted after count), site_crawl.py (7 streams), ia_get.py, R-0136 reader training. Reasoning Gym sets in /mnt/data/kham/rg.

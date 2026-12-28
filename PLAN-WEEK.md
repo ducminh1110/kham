@@ -1,5 +1,6 @@
-# Week plan 2026-12-28 → 2027-01-04 (owner: "1 tuần làm 24/7 xử lí xong toàn bộ")
-Runs continuously; the cron watcher resumes from STATE.md. Every step: pre-register, one RESULTS entry, honest numbers.
+# Rolling plan from 2026-12-28 (owner: no one-week deadline; work 24/7 at full effort, never stop)
+The dates below are an order of work, not a deadline. When the list is done, the loop continues with the next
+best experiment from BACKLOG.md. The cron watcher resumes from STATE.md. Every step: pre-register, one RESULTS entry, honest numbers.
 
 | Day | Language (D-024) | Reasoning (KHAM-KL) | Data |
 |---|---|---|---|
