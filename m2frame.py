@@ -98,6 +98,18 @@ class Reader:
             self._c[text] = torch.sigmoid(self.m(torch.tensor(f), torch.tensor([0])))[0].clamp(1e-4, 1 - 1e-4)
         return self._c[text]
 
+    def set_prior(self, freq):
+        self.prior = torch.tensor([min(max(freq.get(q, 0.0), 1e-4), 1 - 1e-4) for q in self.labels])
+
+    def lr(self, text, code):
+        """R-0134b: log-likelihood ratio of the code's piece pattern, text-conditioned frame vs label prior."""
+        p = self.probs(text); y = torch.zeros(len(self.labels))
+        for q in pieces(code):
+            if q in self.lab:
+                y[self.lab[q]] = 1
+        pr = self.prior
+        return float((y * (p.log() - pr.log()) + (1 - y) * ((1 - p).log() - (1 - pr).log())).sum())
+
     def score(self, text, code):
         p = self.probs(text); P = pieces(code)
         y = torch.zeros(len(self.labels))

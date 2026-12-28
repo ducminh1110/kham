@@ -1114,3 +1114,20 @@ Audit of the gains: most came from degenerate tasks whose only examples and hidd
 The benchmark is restricted to those 217 tasks from now on. The earlier "+5" line is withdrawn.
 R-0133 dev (runs 52261663870 / 52261667032, --vote 1): HE+ 26, MBPP+ 68 — no task gained or lost. Voting is not
 adopted as default (null on dev and on meaningful benchmark tasks).
+
+## R-0134 · 2026-12-28 · KHAM-F2 learned task reader (fastText-style, 49k teacher pairs, 322 piece labels)
+Held-out pairwise (3,000 each): true code vs random code — reader 84.6%, PMI 93.0%; vs code of the most similar
+description (hard) — reader 66.3%, PMI 76.1%. Refuted as pre-registered (predicted reader ≥90/≥70 and above PMI).
+Likely cause: the score is a raw log-likelihood over all 322 labels, so it rewards code whose pieces are common
+rather than code the text explains. Variant pre-registered next: likelihood ratio against the label prior.
+R-0134b (variant, pre-registered in R-0134): score = log-likelihood ratio of the code's piece pattern against the
+label prior. Same 3,000 held-out pairs: random 95.2% (PMI 93.0%), hard 80.2% (PMI 76.1%). First learned reader
+that beats PMI on held-out matching. Next: offline choice tests (ct_labeled, R-0131 MBPP dumps) before any dev run.
+
+## R-0135 · 2026-12-28 · Reader (R-0134b) as a chooser, offline
+ct_labeled (1,042 tasks, oracle 790): hybrid 672, agree→reader 657, reader alone 603.
+MBPP dev dumps (135 tasks, oracle 80): current 63, agree→reader 52, reader alone 50. Refuted; no dev run.
+Reading: the reader tells a task's code from other tasks' code (R-0134b, 80% on hard pairs) but not among the
+programs that already fit the examples — those differ in small details (< vs <=, first vs last, any vs all) that a
+bag-of-words frame does not see. This is the minimal-pair gap the research note (reading-at-scale) ranks first.
+Next: KHAM-R3 minimal-pair reader, trained on sandbox-checked mutant pairs of verified teacher programs.

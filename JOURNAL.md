@@ -429,3 +429,8 @@ methods, comparisons, loop / comprehension / dict / set shapes it should contain
 Test 1 (held out): true code vs a random other code and vs the code of the most similar description; predicted
 accuracy frame ≥ 0.90 random, ≥ 0.70 hard; PMI clearly lower on hard. Test 2: use it to choose among behaviour
 groups on ct_labeled (no dev).
+
+## 2026-12-28 · Pre-registered R-0135: the reader as a chooser, offline first
+R-0134b beat PMI on held-out matching. Offline, before any dev run: (1) ct_labeled behaviour groups — hybrid vs
+agree-cap-3-then-reader vs reader alone; (2) R-0131 MBPP dev dumps (135 tasks, current 63, oracle 80).
+Prediction: agree_reader ≥ hybrid + 2% on ct; MBPP agree_reader 63 → 65..70. A dev run only if (2) ≥ 66.
