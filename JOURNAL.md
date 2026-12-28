@@ -434,3 +434,9 @@ groups on ct_labeled (no dev).
 R-0134b beat PMI on held-out matching. Offline, before any dev run: (1) ct_labeled behaviour groups — hybrid vs
 agree-cap-3-then-reader vs reader alone; (2) R-0131 MBPP dev dumps (135 tasks, current 63, oracle 80).
 Prediction: agree_reader ≥ hybrid + 2% on ct; MBPP agree_reader 63 → 65..70. A dev run only if (2) ≥ 66.
+
+## 2026-12-28 · R-0136 started: English wake phase at scale on GitHub runners
+FineWeb-Edu sample/100BT (140 files, 286 GB parquet, ~100B GPT-2 tokens) split over 20 runners × 3 processes;
+each process counts target(30k) × context(4k) co-occurrences (±5 words) for up to 300 minutes and uploads only the
+count matrix. Local speed test: ~0.4M words/s per process. Expectation: tens of billions of words read in one run.
+Merged counts → PPMI → SVD word vectors, measured by their use in the task readers (R-0134b, R3), not by themselves.

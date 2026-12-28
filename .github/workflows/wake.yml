@@ -1,0 +1,54 @@
+name: wake
+# D-024 KHẢM wake phase for English: each job streams its share of a Hugging Face parquet dataset, counts word
+# co-occurrences (en_count.py, 3 processes per runner) and uploads only the count matrices. Raw text is deleted
+# as soon as it is read. Merge, PPMI and SVD happen on the main machine.
+on:
+  workflow_dispatch:
+    inputs:
+      dataset: {description: "HF dataset repo", default: "HuggingFaceFW/fineweb-edu"}
+      folder:  {description: "folder of parquet files", default: "sample/100BT"}
+      jobs:    {description: "parallel runners (<= 20)", default: "20"}
+      minutes: {description: "counting minutes per process", default: "300"}
+      tag:     {description: "artifact tag", default: "fwedu100"}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04-arm
+    outputs: {idx: "${{ steps.p.outputs.idx }}"}
+    steps:
+      - id: p
+        run: echo "idx=$(python3 -c 'import json;print(json.dumps(list(range(int("${{ inputs.jobs }}")))))')" >> "$GITHUB_OUTPUT"
+  count:
+    needs: plan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: {j: "${{ fromJSON(needs.plan.outputs.idx) }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install numpy pyarrow
+      - name: Count (3 processes)
+        run: |
+          python3 - <<'PY' > files.txt
+          import json, urllib.request
+          u = "https://huggingface.co/api/datasets/${{ inputs.dataset }}/tree/main/${{ inputs.folder }}"
+          fs = sorted(x["path"] for x in json.load(urllib.request.urlopen(u)) if x["path"].endswith(".parquet"))
+          J, j = int("${{ inputs.jobs }}"), int("${{ matrix.j }}")
+          mine = fs[j::J]
+          for p, f in enumerate(mine):
+              print(p % 3, "https://huggingface.co/datasets/${{ inputs.dataset }}/resolve/main/" + f)
+          PY
+          cat files.txt
+          mkdir -p out
+          for p in 0 1 2; do
+            srcs=$(awk -v p=$p '$1==p{print $2}' files.txt | tr '\n' ' ')
+            [ -n "$srcs" ] && (mkdir -p w$p && cd w$p && TMPDIR=$PWD python3 -u ../en_count.py count ../assets/en_vocab.json ../out/c_${{ matrix.j }}_$p.npz ${{ inputs.minutes }} $srcs) > log$p.txt 2>&1 &
+          done
+          while pgrep -f en_count.py >/dev/null; do sleep 60; tail -qn1 log*.txt; done
+          tail -qn2 log*.txt; ls -la out
+      - uses: actions/upload-artifact@v4
+        with: {name: "wake-${{ inputs.tag }}-${{ matrix.j }}", path: out/, retention-days: 14, compression-level: 0}

@@ -58,7 +58,7 @@ def count(vocab_f, out, srcs, minutes):
     for src in srcs:
         path = src
         if src.startswith("http"):
-            path = "/tmp/_shard.parquet"
+            path = os.path.join(os.environ.get("TMPDIR", "/tmp"), "_shard.parquet")
             urllib.request.urlretrieve(src, path)
         n_in_buf = 0
         for t in texts_from_parquet(path):
