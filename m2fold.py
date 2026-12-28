@@ -160,7 +160,7 @@ def _run(params, ex, t_end, G, consts):
             if okall:
                 out.append("def _tile(" + ", ".join(params) + "):\n" + body + f"    return {post.format('acc')}\n")
                 break
-    return out
+    return _rank(out)
 
 
 # ---- KHAM-S1b: three more program shapes, built from the same behaviour-pruned pieces -------------------------
@@ -276,7 +276,16 @@ def _shapes(params, ex, t_end, G, consts):
         src = head + body
         if _check(src, params, ex, G):
             out.append(src)
-    return sorted(out, key=_occam)
+    return _rank(out)
+
+
+PRIOR = [None]          # KHAM-F1: optional f(src) -> relevance of a program to the task text (higher first)
+
+
+def _rank(fits):
+    if PRIOR[0] is None:
+        return sorted(fits, key=_occam)
+    return sorted(fits, key=lambda s: (_occam(s)[0], -round(PRIOR[0](s), 2), _occam(s)[1]))
 
 
 def _occam(src):
@@ -338,7 +347,7 @@ def comp_search(params, ex, budget, G, consts=("0", "1", "2")):
             seen.add(body)
             if _check(head + body, params, ex, G):
                 out.append(head + body)
-        return sorted(out, key=_occam)
+        return _rank(out)
     except _TO:
         return []
     finally:

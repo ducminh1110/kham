@@ -405,3 +405,10 @@ model finds most likely after `def name(params): """description"""`. Measured of
 oracle labels (di11 dump R-0113), two fixed rules, no tuning: lm_only, agree_then_lm. Checkpoints s6 (general
 code) and s7 (teacher exercises). Prediction: agree_then_lm beats current by +2..+6 on MBPP; lm_only ±.
 If it gains, the same rule is run on both dev halves through the normal pipeline before adoption.
+
+## 2026-12-28 · Pre-registered R-0132: a synthesis-only benchmark, and the text as a guide for synthesis
+New measuring stick that never touches dev: 800 self-made tasks (choicetrain sources, not selfval), tiles off,
+only KHẢM's own synthesis (split / comprehension / shapes / loops), 3 examples, first program checked on hidden
+pairs. Two runs: plain (Occam order) and prior (fits reordered by the description's word↔code relations, PMI from
+R-0121). Here the text decides what to build, not which stored tile to take. Prediction: plain correct ≈ 3–6% of
+tasks with precision ≈ 20–35%; prior +10..+30% relative on correct at equal fits.
