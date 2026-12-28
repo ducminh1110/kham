@@ -184,3 +184,9 @@ UsingEnglish, ThoughtCo, Purdue OWL, Test-English, Agendaweb, ManyThings, Dave's
 Newsela, ReadTheory, Literacy Minnesota, ESL Fast, ISLCollective, BusyTeacher, OneStopEnglish.
 Owner's 4-way split (explanations / examples / exercises with answers / transcripts) is kept as metadata;
 exercises with answers are held out for evaluating reading, never trained on.
+Owner statement 2026-12-28: British Council, BBC Learning English, Newsela, CommonLit and ReadWorks agreed by
+email to be crawled; Oxford and Cambridge refused (excluded). The 13 Vietnamese English-learning sites (venglish,
+englio, engligo, tienganhdelam, englishbase, spage, bea, vnenglishtv, wele-learn, voca, grammar.vn, ptc,
+voatiengviet học tiếng Anh) also gave permission per the owner. Internal research use only, not redistributed.
+Crawler: site_crawl.py — same host only, robots.txt respected, ≥1.5 s between requests per site, page cap per
+site, text only. Exercises with answers are kept apart for evaluation.
