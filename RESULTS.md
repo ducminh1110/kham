@@ -1277,3 +1277,28 @@ Pre-registered ≥ 40 composed → refuted. The 7 are short arithmetic one-liner
 a + b·c); some are right only on this exercise's checks (e.g. perimeter = 8r written as a0*(10-2)).
 Wide search on 3 examples mostly re-finds stored tiles; it rarely builds new multi-step programs that survive
 hidden checks — the same wall as R-0132. Store not rebuilt with them (too few to move selfval).
+
+## R-0151 · 2026-12-28 · C0 whole-store coverage census (D-026 step 0; analysis only, dev halves)
+Every di13 tile (88,540; eval/exec excluded; 50 tiles skipped by the hang watchdog) run on the visible examples of
+the 250 dev tasks that have examples (MBPP 176/183, HE 74/85), sandboxed (bwrap, cwd on tmpfs); 60,447 distinct fits
+on 199 tasks, each checked on base+plus hidden inputs (m2oracle_eval.py): 2,651 fits pass.
+MBPP dev: **89 tasks have a right tile somewhere in the store** (default run right: 68; both: 58; right in default
+only: 10). Union = **99 ≥ 88**: with perfect choice the M2 bar is reachable from today's store plus today's routes.
+31 tasks have a right tile but the default answer is wrong. Versus the di11 tile oracle (R-0113, 80): 13 right only in
+the whole di13 store, 4 only in di11 (different stores, so retrieval and store size are mixed here; the same-store
+retrieval column R is still to measure). The 115 wrong tasks by first cause: right tile reached the di11 chooser 20,
+right tile in store not reached 11, only wrong fits 55, no fit 22, no examples 7.
+Choice is hard: median 61 fits per task that has a right one, median right share 25%. Coverage curve (nested random
+tile samples, 3 seeds): 25% → 64/74/70, 50% → 75/81/82, 100% → 89; still rising. 18 tasks are covered by a single
+source family; without the largest family (teacher corpus_invent) 80 remain.
+HE dev: 28 tasks with a right tile (default 26, both 22), union 32.
+Prediction (80–86; ≤ 6 more than retrieval) **refuted upward**; agent 2's success line (≥ 6 new) met. Lower bound:
+fits matched through output conversion (int/str) were checked without that conversion.
+Consequence: the agents' "perfect choice only reaches ~81" held for di11's 40-fit window, not for the store. The
+main gap is choosing among many fits (31 tasks), then reaching stored tiles (11), then missing programs (22+).
+
+## R-0152 · 2026-12-28 · blocked routes: same dev settings with tiles off (Core v2 C, analysis only)
+Runs 52344173859 (MBPP), 52344170416 (HE), retr 0: routes that a fitting tile blocks today run on every task.
+Rescued (default wrong, no-tile right): MBPP 4 (Mbpp/161, 250, 474, 600), HE 3 (HumanEval/16, 27, 35). Prediction
+3–8 MBPP met; pre-registered gate for building challenge_fit (≥ 5 MBPP) **not met** (4). Kept as a candidate source
+for the chooser work, not built as a route change on its own.

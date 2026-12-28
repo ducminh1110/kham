@@ -101,3 +101,7 @@ Pause lifted the same evening. Order of work: D-026 (synthesis of six external r
 research/agent-reports-2026-12-28.md). Step 0 first: C0 whole-store coverage census on all 183 MBPP dev + 85 HE dev
 (di13, hidden-test oracle, coverage curve by store fraction), then 0a teacher reading-ceiling diagnostic on selfval,
 then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, site crawls, wake queue) restart.
+- 2026-12-28 evening: R-0151 C0 done (MBPP: 89 tasks with a right tile in store, union with default 99 ≥ 88; choice
+  is the main gap). R-0152 blocked routes rescue 4 MBPP + 3 HE (below the build gate). Next: same-store retrieval
+  column R (di13 pipeline with --oracle), 0a teacher reading ceiling on selfval, then M-B difference reader aimed
+  at the 31 tasks with a right tile and a wrong answer (privately validated first).
