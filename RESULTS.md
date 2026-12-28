@@ -1240,3 +1240,17 @@ code length); softmax trained on 458 self-made tasks where choice matters (behav
 | MBPP dev (131 tasks with fits) | 80 | 66 | 67 | **65** |
 Gains on self-made tasks do not transfer to MBPP even with output-only features. Together with R-0145: neither
 the examples nor the behaviour of the candidates carries the missing information; it is in the task text.
+
+## R-0147 · 2026-12-28 · whole-store execution scan on Reasoning Gym (survey §3) · bar met
+With 6 examples per family chance fits are rare, so retrieval was skipped: every one of the 88,540 di13 tiles was run
+on every RG family (store_scan.py in bubblewrap, 2 GB cap, a watchdog skips 13 tiles that hang in C code), with 4
+input adapters (identity, no spaces, unary-minus normalise, split into tokens). Tiles that call eval/exec are
+excluded (Python evaluating the string is not KHẢM's work). First matching tile in store order is used; scored with
+rg_eval.py on the held-out items, reader chosen on train items.
+New families: chain_sum 0 → 40/40 (LeetCode 224 calculator), products → 40/40 (LeetCode 772 calculator),
+count_primes 0 → 40/40 (teacher tile count_primes_between). **Total 301 → 381/1200 (31.8%)**; the survey's bar
+(≥ 380) is met. decimal_arithmetic and bitwise_arithmetic matched only eval-based tiles → still 0.
+Honest reading: this is retrieval by execution, not new reasoning — the stored procedures (a precedence calculator)
+existed; KHẢM's IDF retrieval did not surface them from RG wording. Lesson for M2: when a task has enough checks,
+scanning the whole store beats retrieval. Next: use the scan as a fallback where retrieval finds nothing and the
+task has ≥ 4 checks (self-made tasks, RG); not applicable to 1-example benchmark prompts.
