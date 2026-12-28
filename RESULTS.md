@@ -1352,3 +1352,9 @@ text decides about 10% of ambiguous tasks beyond what the code shows (self-made:
 Also: on dev MBPP (di13, 63 ambiguous tasks) random is 28.0 and the default chooser 43 — far above random, while
 on 0b it is 44 vs 32.9; part of the dev margin may come from 100+ dev-tuned runs (rules kept because they won on
 dev). Recorded as a caution for every dev number since R-0050.
+
+## R-0157 · 2026-12-28 · learned chooser on human-worded 0b fits (5-fold CV, offline) · no gain
+234 0b tasks with fits (oracle 106). Self-made weights (assets/choice_w.json): 68 vs hybrid 72 (transfer fails
+again). Trained on 0b with 5-fold CV: m2choice features 71, + source-family indicators 74, hybrid 72. Surface
+features (agreement, rank, size, overlap, source family, code length) cannot close the gap to the oracle (106) or
+to the teacher's code-only reading (R-0156); the missing signal is what the code means.

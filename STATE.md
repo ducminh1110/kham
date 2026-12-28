@@ -105,3 +105,9 @@ then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, 
   is the main gap). R-0152 blocked routes rescue 4 MBPP + 3 HE (below the build gate). Next: same-store retrieval
   column R (di13 pipeline with --oracle), 0a teacher reading ceiling on selfval, then M-B difference reader aimed
   at the 31 tasks with a right tile and a wrong answer (privately validated first).
+- 2026-12-28 late: R-0153 (same-store R/V: 21 MBPP wrong tasks have the right tile at the chooser; retrieval 7;
+  cap 4), R-0154/R-0156 (0a: text decides ~6% self-made / ~10% human-worded ambiguous tasks; code meaning is the
+  bigger part), R-0155 cap 48 refuted, R-0157 learned chooser on 0b = hybrid. 0b screening set built (D-027,
+  assets/dream/ob0b_dev.jsonl.gz; strong tests in /mnt/data/kham/m2/obp_dev.jsonl; confirm halves local, locked).
+  Next: M-A element-level deduction and composition for the 83 MBPP wrong tasks with no right tile anywhere
+  (largest group), screened on 0b; then M-B difference reader using the 0b labelled fits (ob_labeled.jsonl).
