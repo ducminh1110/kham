@@ -516,3 +516,12 @@ di13 = di11 (59,483) + 29,057 new tiles from Stack Overflow (CC BY-SA, Python an
 invent8 continued; 203 benchmark-overlap functions dropped by the 13-gram check. Total 88,540.
 Prediction: dev HE+ 26 → 26–28, MBPP+ 68 → 68–72 (most MBPP failures have no fitting tile); selfval 127 → 127–132.
 Adopt if dev sum ≥ 95 and selfval ≥ 127. Risk: more tiles = more chance fits on 1 example (choice gets harder).
+
+## 2026-12-28 · Research survey (research/reasoning-survey-2026-12-28.md) and R-0145 pre-registration
+Owner asked for more ways to make KHẢM reason; a web survey ranked methods. Literature agrees with R-0132: with 1–3
+examples a wider grammar overfits (Padhi et al. CAV 2019; λ² needs a median of 8 examples); systems that work from ~1
+example shrink the space per task. Top 3 to try: (1) hypothesis-count gate + leave-one-example-out (LOO),
+(2) behaviour-only choice features (Ellis & Gulwani 2017), (3) RG input/output adapters around existing tiles.
+R-0145 (offline, first): on the 238 synthesis-benchmark fits, accept a fit only if synthesis on each 2-example
+subset predicts the left-out example. Success: precision of accepted fits ≥ 40% (now 12.6%) keeping ≥ 20 of the 30
+correct (survey said 24; the table has 30). Refuted if precision gain < 10 points.
