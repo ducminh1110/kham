@@ -75,3 +75,16 @@ Next: better tile choice (R-0039 pending), more licensed task-like corpora, drea
 
 ## 2026-12-28 evening
 Follow PLAN-WEEK.md as an order of work (owner: no deadline, 24/7 at full effort, never stop; after the list, continue from BACKLOG.md). Running: wake.yml FineWeb-Edu 100BT (20 runners), wake_queue.sh (English-PD → Pile → Common Corpus, dedup via assets/seen_fp.npy), local_wake.sh (Gutenberg, Wiki; raw deleted after count), site_crawl.py (7 streams), ia_get.py, R-0136 reader training. Reasoning Gym sets in /mnt/data/kham/rg.
+
+## 2026-12-28 night
+- Default M2 unchanged: di11 + --fold 8 --fold_split 1 --tfill 6. Dev HE+ 26/85, MBPP+ 68/183 (bar 88). Selfval 127
+  (di13 store 131, not default: dev 25/68).
+- Research survey (research/reasoning-survey-2026-12-28.md) tested: LOO gate refuted (R-0145), behaviour-only choice
+  refuted (R-0146). Whole-store execution scan: Reasoning Gym 301 → 381/1200 (R-0147); selfval fallback +8 (R-0148,
+  leak caught); MBPP dev fallback +1 (R-0149, below bar). KHAM-LL round 1: 7 composed skills (R-0150, refuted).
+- Conclusion so far: with 1–3 examples the missing information is in the task text; every cheap symbolic or
+  bag-of-words method has been tried. Where checks are plentiful (RG), execution scan over the store works.
+- A phi-1-style generator (textbook data + ~300M model) is the literature's answer but needs ~1B teacher tokens;
+  the free teacher gives ~10M verified tokens so far → not feasible now (estimate, not measured).
+- Next in order: RG zero-score families (readers/adapters + store scan, many checks), teacher gap-filling for MBPP
+  coverage (invent8b running), language branch (D-024) per PLAN-WEEK.md.
