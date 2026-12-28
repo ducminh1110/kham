@@ -66,6 +66,7 @@ ap.add_argument("--tile_pick", default="agree", choices=["agree", "text", "hybri
 ap.add_argument("--sem", type=float, default=0.0, help="weight of sentence-meaning cosine in tile retrieval")
 ap.add_argument("--expand", type=int, default=3, help="add up to N near words per task word (lang_en.npz)")
 ap.add_argument("--expand_min", type=float, default=0.45)
+ap.add_argument("--langfile", default="lang_en.npz", help="word-meaning asset for --expand/--sem (R-0140: lang_en_big.npz)")
 ap.add_argument("--retr", type=int, default=0, help="N > 0: if search finds nothing, test the top-N function tiles (D-010); N < 0: test the top-|N| tiles first and use a fitting tile before the search")
 ap.add_argument("--select", default="rank", choices=["rank", "cluster", "spec", "learned"],
                 help="cluster: run all matches on mutated inputs, pick the largest group of equal behaviour (D-007 F)")
@@ -878,7 +879,7 @@ def sem_vectors(prompt, words, idf):
     global SEM
     import numpy as np
     if SEM is None:
-        z = np.load(Path(__file__).resolve().parent / "assets" / "lang_en.npz")
+        z = np.load(Path(__file__).resolve().parent / "assets" / args.langfile)
         E = z["emb"].astype(np.float32) * (z["emb_scale"][:, None] / 127.0)
         vid = {w: i for i, w in enumerate(z["vocab"])}
         def vec(ws):
@@ -900,7 +901,7 @@ def lang_near(w, n):
     global LANG
     if LANG is None:
         import numpy as np
-        z = np.load(Path(__file__).resolve().parent / "assets" / "lang_en.npz")
+        z = np.load(Path(__file__).resolve().parent / "assets" / args.langfile)
         LANG = (list(z["vocab"]), np.unpackbits(z["bits"], axis=1).astype(bool), {})
         LANG[2].update({v: i for i, v in enumerate(LANG[0])})
     import numpy as np

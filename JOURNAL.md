@@ -472,3 +472,9 @@ For each task where the picked program passes the visible examples, make one-sit
 the ones that also pass the visible examples, and replace the pick only if R3 prefers a mutant by margin > 1.0.
 Offline on the R-0131 MBPP dumps (oracle labels need hidden tests: run the label step in the sandbox).
 Prediction: few changes (≤ 10 of 135 tasks), net +1..+3. Below 0 → drop.
+
+## 2026-12-28 · R-0140 pre-registration: word meaning from 76.6B words in retrieval
+en_merge.py: FineWeb-Edu 100BT (74.5B words, 20 runners) + Gutenberg part (2.1B), pruned (< 5), PPMI, SVD 256.
+SimLex-999: 0.205 (old lang_en, small corpus) → 0.345. Swap only the asset (--langfile lang_en_big.npz), same
+--expand 3 / --expand_min 0.45. Prediction: selfval 127 → 127–131; dev HE+ 26 ± 1, MBPP+ 68 → 68–71.
+Adopt if selfval ≥ 127 and dev sum ≥ 94 + 1.

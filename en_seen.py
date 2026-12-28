@@ -1,7 +1,7 @@
 """Cross-corpus dedup list: add document fingerprints from count files (local paths or a wake run's artifacts)
 to assets/seen_fp.npy, so the next corpus skips documents already read. Usage:
   en_seen.py local FILE.npz...     |   en_seen.py run RUN_ID   (needs GH_TOKEN; also keeps the counts)"""
-import io, json, os, sys, urllib.request, zipfile
+import io, json, os, sys, urllib.error, urllib.request, zipfile
 import numpy as np
 
 SEEN = "/home/ubuntu/minichat/kham/assets/seen_fp.npy"
@@ -22,7 +22,15 @@ else:
     arts = json.load(urllib.request.urlopen(urllib.request.Request(api, headers=H)))["artifacts"]
     fps = []
     for a in arts:
-        z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(a["archive_download_url"], headers=H)).read()))
+        class NoRedir(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        try:
+            urllib.request.build_opener(NoRedir).open(urllib.request.Request(a["archive_download_url"], headers=H))
+            raise RuntimeError("expected a redirect")
+        except urllib.error.HTTPError as e:
+            loc = e.headers["Location"]            # signed blob URL: fetch it without the GitHub token
+        z = zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(loc, timeout=600).read()))
         for n in z.namelist():
             p = os.path.join(CNT, a["name"] + "_" + os.path.basename(n))
             open(p, "wb").write(z.read(n))
