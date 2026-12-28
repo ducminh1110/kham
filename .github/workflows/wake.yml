@@ -57,7 +57,8 @@ jobs:
           export KHAM_LANG_COL='${{ inputs.lang_col }}' KHAM_LANG_VAL='${{ inputs.lang_val }}'
           [ -z "$KHAM_LANG_COL" ] && unset KHAM_LANG_COL KHAM_LANG_VAL
           export KHAM_SKIP_META='${{ inputs.skip_meta }}'
-          [ -f assets/seen_fp.npy ] && export KHAM_SEEN=$PWD/assets/seen_fp.npy
+          curl -sfL -o seen_fp.npy https://github.com/ducminh1110/kham/releases/download/seen-fp/seen_fp.npy && export KHAM_SEEN=$PWD/seen_fp.npy || echo "no seen list"
+          [ -n "$KHAM_SEEN" ] && ls -la seen_fp.npy
           for p in 0 1 2; do
             srcs=$(awk -v p=$p '$1==p{print $2}' files.txt | tr '\n' ' ')
             [ -n "$srcs" ] && (mkdir -p w$p && cd w$p && TMPDIR=$PWD python3 -u ../en_count.py count ../assets/en_vocab.json ../out/c_${{ matrix.j }}_$p.npz ${{ inputs.minutes }} $srcs) > log$p.txt 2>&1 &

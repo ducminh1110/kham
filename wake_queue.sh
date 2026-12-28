@@ -19,8 +19,7 @@ for item in "${Q[@]}"; do
   last=$(curl -s -H "$H" "$API/runs?per_page=1" | python3 -c "import sys,json;print(json.load(sys.stdin)['workflow_runs'][0]['id'])")
   grep -q "^$last$" /mnt/data/kham/en/merged_runs.txt 2>/dev/null || { $PY -I en_seen.py run $last && echo $last >> /mnt/data/kham/en/merged_runs.txt; }
   $PY -I en_seen.py local /mnt/data/kham/en/counts/wiki_*.npz /mnt/data/kham/en/counts/gutenberg_*.npz 2>/dev/null
-  git add assets/seen_fp.npy && git commit -qm "seen_fp: dedup list before $tag" -q
-  B=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); git -c http.extraHeader="Authorization: Basic $B" push -q https://github.com/ducminh1110/kham.git master:main
+  ./seen_publish.sh || { echo "seen publish failed, not dispatching"; sleep 600; continue; }
   sleep 30
   curl -s -o /dev/null -w "$(date -u +%FT%H:%M) dispatch $tag %{http_code}\n" -X POST -H "$H" "$API/dispatches" \
     -d "{\"ref\":\"main\",\"inputs\":{\"dataset\":\"$ds\",\"folder\":\"$folder\",\"jobs\":\"14\",\"minutes\":\"$mins\",\"tag\":\"$tag\",\"lang_col\":\"$lc\",\"lang_val\":\"$lv\",\"skip_meta\":\"$sm\"}}"
