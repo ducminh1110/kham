@@ -287,3 +287,103 @@ def _occam(src):
     body = _re.sub(r"range\(i \+ 1, len\(\w+\) \+ [01]\)|len\(\w+\) - 1|i \+ 1|m //= 10|m % 10|% 2", "", body)
     lits = len(_re.findall(r"(?<![\w.\[])\d+(?![\w.])", body))
     return (lits, len(body))
+
+
+# ---- KHAM-S1c: comprehension shape, and sub-goal splitting for tuple outputs ------------------------------------
+def comp_search(params, ex, budget, G, consts=("0", "1", "2")):
+    old = signal.signal(signal.SIGALRM, _al)
+    t_end = time.time() + budget
+    try:
+        head = "def _tile(" + ", ".join(params) + "):\n"
+        first = [a for a, _ in ex]
+        seqp = [p for k, p in enumerate(params) if all(isinstance(a[k], (list, tuple, str)) for a in first)]
+        intp = [p for k, p in enumerate(params) if all(isinstance(a[k], int) and not isinstance(a[k], bool) for a in first)]
+        others = list(params) + list(consts)
+        cands = []
+        srcs = [(f"i, x in enumerate({s})", s) for s in seqp] + [(f"x in range({n})", n) for n in intp] + \
+               [(f"x in range(1, {n} + 1)", n) for n in intp] + [(f"x in str({n})", n) for n in intp]
+        exprs = ["x", "i", "x * x", "i * x", "x * i", "-x", "abs(x)", "x + 1", "x - 1", "int(x)", "str(x)", "x.upper()",
+                 "x.lower()", "x[::-1]", "len(x)", "x * 2", "x // 2", "x % 2", "(i, x)", "x ** 3"] + \
+                [f"x {op} {c}" for op in ("+", "-", "*", "%", "//") for c in others if c not in ("0",)]
+        conds = [None, "x > 0", "x < 0", "x % 2 == 0", "x % 2 == 1", "i % 2 == 0", "i % 2 == 1", "i % 3 == 0",
+                 "x != 0", "x", "not x", "x.isdigit()", "x.isalpha()", "x.isupper()", "x.islower()", "x in 'aeiouAEIOU'",
+                 "int(x) % 2 == 1", "int(x) % 2 == 0", "i > 0"] + \
+                [f"x {op} {c}" for op in (">", "<", "==", "!=", ">=", "<=") for c in others] + \
+                [f"x % {c} == 0" for c in others if c not in ("0", "1")] + [f"x in {p}" for p in params] + \
+                [f"x not in {p}" for p in params]
+        posts = ["{}", "sum({})", "len({})", "sorted({})", "''.join({})", "max({})", "min({})", "{}[1:]", "list(set({}))",
+                 "sorted(set({}))", "tuple({})", "' '.join({})", "{}[::-1]"]
+        for src, base in srcs:
+            uses_i = src.startswith("i, ")
+            for e in exprs:
+                if "i" in e.replace("int", "").replace("is", "") and not uses_i and _re_i(e):
+                    continue
+                for c in conds:
+                    if c and _re_i(c) and not uses_i:
+                        continue
+                    comp = f"[{e} for {src}" + (f" if {c}" if c else "") + "]"
+                    for p in posts:
+                        body = "    return " + p.format(comp) + "\n"
+                        cands.append((len(e) + len(c or "") + len(p), body))
+        out = []
+        seen = set()
+        for _, body in sorted(cands, key=lambda c: c[0]):
+            if time.time() > t_end or len(out) >= 20:
+                break
+            if body in seen:
+                continue
+            seen.add(body)
+            if _check(head + body, params, ex, G):
+                out.append(head + body)
+        return sorted(out, key=_occam)
+    except _TO:
+        return []
+    finally:
+        while True:
+            try:
+                signal.setitimer(signal.ITIMER_REAL, 0); signal.signal(signal.SIGALRM, old); break
+            except _TO:
+                continue
+
+
+def _re_i(s):
+    import re as _re
+    return bool(_re.search(r"\bi\b", s))
+
+
+def solve_one(params, ex, budget, G, consts):
+    """All synthesis routes on one (sub)goal, simplest first."""
+    t0 = time.time()
+    for f in (comp_search, shapes_search):
+        r = f(params, ex, max(0.5, budget / 3), G, consts)
+        if r:
+            return r[0]
+    rest = budget - (time.time() - t0)
+    if rest > 0.5:
+        r = fold_search(params, ex, rest, G, consts)
+        if r:
+            return r[0]
+    return None
+
+
+def split_search(params, ex, budget, G, consts=("0", "1", "2")):
+    """Sub-goal splitting: when every output is a tuple/list of the same small length k, solve each position as
+    its own task and join the k programs. Each part must work on all examples, so the join needs no extra check."""
+    outs = [o for _, o in ex]
+    if not outs or not all(isinstance(o, (tuple, list)) for o in outs):
+        return []
+    k = len(outs[0])
+    if not (2 <= k <= 3) or any(len(o) != k for o in outs):
+        return []
+    parts = []
+    for j in range(k):
+        sub = [(a, o[j]) for a, o in ex]
+        src = solve_one(params, sub, budget / k, G, consts)
+        if src is None:
+            return []
+        parts.append(src.replace("def _tile(", "def _p%d(" % j, 1))
+    call = ", ".join("_p%d(%s)" % (j, ", ".join(params)) for j in range(k))
+    wrap = "(" + call + ")" if isinstance(outs[0], tuple) else "[" + call + "]"
+    body = "".join("    " + l + "\n" for p in parts for l in p.rstrip("\n").split("\n"))
+    src = "def _tile(" + ", ".join(params) + "):\n" + body + "    return " + wrap + "\n"
+    return [src] if _check(src, params, ex, G) else []

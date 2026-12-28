@@ -376,3 +376,8 @@ examples; MBPP gives 1. With one example the set of fitting tiles and the kinds 
 re-dump fits for 1,000 self-made tasks with --n_ex 1 (benchmark shape, no benchmark content), label on hidden
 checks, retrain the chooser there, check on selfval with --n_ex 1, then dev. Prediction: learned choice beats
 hybrid by ≥ 3 on selfval n_ex 1 and MBPP+ ≥ 69; otherwise learned choice is closed for M2.
+
+## 2026-12-28 · Pre-registered R-0127: KHẢM-S1c — comprehension shape + sub-goal splitting (--fold_split 1)
+Toy checks: sum-and-product (tuple split into two folds), derivative `[i*x for i,x in enumerate(xs)][1:]`, vowel
+count found in < 2 s. HumanEval prompts carry several docstring examples, so synthesis is less ambiguous there than
+on MBPP. Prediction: HE+ 23 → 24..26; MBPP+ 68 ±1; selfval ≥ 127.

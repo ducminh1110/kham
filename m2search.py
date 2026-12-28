@@ -48,6 +48,7 @@ ap.add_argument("--depth", type=int, default=2, help="expression search depth (l
 ap.add_argument("--funcs_fb", default="", help="R-0125: fallback tile store, searched only when all routes fail")
 ap.add_argument("--tcompose", type=int, default=0, help="KHAM-S2b: two-step template plans T2(T1(..)) when one step fails")
 ap.add_argument("--tfill", type=float, default=0, help="KHAM-S2: seconds for template filling with abstracted constants")
+ap.add_argument("--fold_split", type=int, default=0, help="KHAM-S1c: comprehension shape + tuple sub-goal splitting")
 ap.add_argument("--fold", type=float, default=0, help="KHAM-S1: seconds for accumulator-loop synthesis (m2fold.py) when tiles and expressions fail")
 ap.add_argument("--text_consts", type=int, default=0, help="R-0118: integers named in the task description become search constants")
 ap.add_argument("--const_first", type=int, default=0, help="R-0118: yes/no tasks with <= 2 examples: an expression using a text constant beats tiles")
@@ -1385,9 +1386,16 @@ def solve(item):
         if not sol and not tile and args.fold and ex:
             try:
                 from m2fold import fold_search
-                from m2fold import shapes_search
-                fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
-                fl = fl or fold_search(params, ex, args.fold, GLOBS, consts=["0", "1", "2"] + TEXT_CONSTS)
+                from m2fold import split_search, solve_one
+                cs = ["0", "1", "2"] + TEXT_CONSTS
+                fl = split_search(params, ex, args.fold * 1.5, GLOBS, consts=cs) if args.fold_split else []
+                if not fl:
+                    one = solve_one(params, ex, args.fold * 1.5, GLOBS, cs) if args.fold_split else None
+                    fl = [one] if one else []
+                if not fl and not args.fold_split:
+                    from m2fold import shapes_search
+                    fl = shapes_search(params, ex, args.fold / 2, GLOBS, consts=cs)
+                    fl = fl or fold_search(params, ex, args.fold, GLOBS, consts=cs)
             except BaseException:
                 fl = []
             signal.setitimer(signal.ITIMER_REAL, 0)
