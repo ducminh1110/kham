@@ -55,3 +55,34 @@ Design direction: tiles whose bulk is regenerated from seeds + small residuals; 
 compressed near entropy (C1–C4 in the compact-files plan).
 Owner criterion 2026-12-28 (same day): "train cpu cũng siêu nhanh ko càn đè cổ mi300x ra đâu nhưng train vẫn
 reasoning được" — prefer CPU-trainable components (counting, tiles, fastText-style readers, search); GPU optional.
+
+## Reasoning sources (owner, 2026-12-28) — order and rules
+1. Reasoning Gym (Apache-2.0): procedural generators + verifiers, adjustable difficulty → self-play loop for
+   KHAM-KL (make task, search, verifier decides; keep passing traces). Start first.
+2. CodeContests / CodeContests+ (CC BY 4.0): tests + checkers + correct and wrong human solutions → minimal pairs
+   and repair data at scale (fits R3). Benchmarks such as LiveCodeBench: evaluation only.
+3. MuSiQue (CC BY 4.0), HotpotQA (CC BY-SA): question decomposition into sub-questions → planner data for KL.
+4. GSM8K train split only (MIT); test split kept for M3 evaluation.
+5. MiniF2F / VeriSoftBench: needs a Lean checker; later.
+6. Mixture-of-Thoughts: DeepSeek-R1 traces (MIT) — allowed under D-017; read as data, verified before use.
+Excluded: PRM800K step texts are GPT-4 outputs (owner rule: never distill GPT); its human step labels could only
+be used without the GPT text, which leaves nothing usable. OpenR1: reference for the verifier-reward loop only.
+Rule kept: never let KHẢM grade itself; only independent verifiers (tests, checkers, exact arithmetic).
+
+## Owner's reasoning stack list (2026-12-28, second message) — triage
+Train-usable (problems, tests, checkers; text by humans or allowed models):
+- Reasoning Gym (installed, 106 task types, verifiers) — layer 4 self-play, first.
+- CodeContests (CC BY 4.0), APPS train split (MIT), GSM8K train, MATH train (MIT), RLVR-Math-16k (problems + answers).
+- MuSiQue, 2WikiMultiHopQA, HotpotQA, QASC, StrategyQA, MoreHopQA (decomposition / evidence paths).
+- Lean 4 + Mathlib, MiniF2F, ProofNet(-Verified), VeriSoftBench — a proof checker as independent verifier
+  (needs a Lean toolchain download; no C compiler here).
+- Nemotron-Math-Proofs-v1: only if the generating models are permissive; Lean-checked proofs only.
+Evaluation only, never trained on: HumanEval(+), MBPP(+), LiveCodeBench, BigCodeBench, CRUXEval, MultiPL-E,
+DS-1000, SWE-bench (Verified, Multi), MATH/GSM8K test splits.
+Excluded text (owner rule: never distill GPT/Claude/Gemini; Meta models not used): PRM800K steps (GPT-4),
+PathFinder-600K and MetaMathQA (GPT-written), Math-Shepherd (LLaMA/Mistral-generated steps), NuminaMath CoT
+(GPT-4o rewritten; its problems and final answers are fine).
+Later (M5+): AgentBench, WebArena, BrowserGym, ALFWorld, ScienceWorld, InterCode, TheAgentCompany.
+Frameworks used only as reference (TRL, verl, OpenRLHF, OpenR1, verifiers): they train transformers.
+Rules: independent verifier only; store trace + verifier version + task source + errors; failed traces go to an
+error store; train/eval never mixed.
