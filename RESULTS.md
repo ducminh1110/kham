@@ -1193,3 +1193,11 @@ chance level. Remaining 24 task types need either multi-step plans (arithmetic s
 formats) or knowledge tables (animal legs, family relations) — KHAM-KL planner work.
 Control (same commit, default asset): runs 52291892731 / 52291895455 reproduce **HE+ 26, MBPP+ 68** — the R-0140
 and R-0140b drops are caused by the vectors, not by drift.
+
+## R-0142 · 2026-12-28 · Reasoning Gym reading v3 + --sketch 5 · prediction met
+gcd 0 → 40/40 (`math.gcd(a0, a1)`), lcm 0 → 40/40 (`a0 * a1 // math.gcd(a0, a1)`) — both via the hand-written math
+sketches. Total 215 → **301/1200 (25.1%)**. isomorphic_strings 27/40 is a nonsense program scoring near the
+majority-answer rate (not counted as understanding). Expression spans did not help: no tile or primitive evaluates
+an arithmetic string (basic_arithmetic, chain_sum, decimal, bitwise all 0) — this needs a built multi-step
+procedure (tokenise → precedence → fold), i.e. KHAM-KL planning, not a lookup.
+Reader per task chosen on train items only.
