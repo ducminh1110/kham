@@ -167,3 +167,6 @@ sachhoc, thuvienpdf, thuvienmienphi, tailieuxanh, thuviensach, ebook.edu.vn, edu
 (stbook, nxbctqg, nxbtre, nxbhcm, nxbkimdong, nxbphunu, nxbxaydung), and library systems that need a login or an
 agreement or hold in-copyright theses (thuvientphcm, catalog.tlu, thuvienso.hau, NLV luanan/baochi/sach, HNUE
 lib/opac, stinet, emiclib, luanvan.moet, repositories.vnu).
+Also (owner, 2026-12-28): VOER and giaoducmo.avnuc.vn (per-item licence); Vietnamese works on Wikimedia Commons,
+Gutenberg and archive.org marked public domain or open; STBook only items marked open for reuse. Not crawled:
+ViLIB, SachWeb, Open Library lending, university/city digital libraries behind logins.
