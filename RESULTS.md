@@ -1420,3 +1420,18 @@ an extra field, a word list instead of a string). Types only G covers: string_ma
 Pre-registered rule (G ≤ R + 1 on shared types → solver/coverage first): met. Lesson kept: knowing what a slot IS
 (its name/role) matters more than cutting it out exactly; a slot-role guess from the template words is a cheap
 reader feature to try later.
+
+## R-0166 · 2026-12-29 · agent 6 experiment A: switch only on a text-decided disagreement (m2rel.py) · refuted
+Step 0: 28 APPS dev tasks are changeable (default wrong, right fit among chooser-visible fits; di13, 273 tasks with
+fits); stop rule (< 4) not hit.
+Training: 60,000 relations from teacher minimal pairs p1–p4 (orig vs one-site mutant on the exercise's own assert
+inputs, first differing input; bwrap, 4 workers, ~40 min). Phrase × relation logistic table + relation bias.
+Held-out pairs (10% of exercise files): text with bias dropped 0.640, relation bias alone 0.652; a smoothed count
+model gives the same picture (text-only 0.639, prior 0.653, text+prior 0.645). Precision rises with margin (77% at
+36% coverage) but never reaches the pre-registered 90%: τ = 22.5 covers 2% of held-out pairs.
+APPS (pre-registered τ): 0 switches, net 0, shuffled control 0 → refuted (no effect).
+Exploratory only (τ lowered, not adoptable): τ 3: net −7 (shuffled −4); τ 8: −4 (shuffled −1); τ 15: 0 (shuffled −1).
+Real descriptions do no better than descriptions shuffled among same-output-type tasks.
+Reading: the teacher pairs teach which relation a one-site BUG produces (the relation prior), and the phrase signal
+learned there (64%) does not transfer to choosing between two different human-solution-like programs on APPS.
+Not retried with tuned thresholds. Next: R-0167 (experiment B).
