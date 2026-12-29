@@ -217,3 +217,5 @@ stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/
   13-gram benchmark check (71 dropped) and dedup → store di14 (90,678 tiles).
 - invent9 (2026-12-29): teacher exercises (DeepSeek-V4.1-Flash, MIT, Token Lab) with APPS problem openings (MIT) as
   topics (topics_apps.txt, 8,213; apps_dev/confirm problems excluded); sandbox-verified, benchmark-likeness filter.
+- corpus_invent9b (2026-12-29): same as invent9 (APPS problem openings as topics, start offset 2000), teacher
+  DeepSeek-V4.1-Flash (MIT) through the tokenrouter free endpoint, started because the AMD endpoint returned 429.
