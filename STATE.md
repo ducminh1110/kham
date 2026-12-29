@@ -115,3 +115,8 @@ then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, 
   agreed). Screens: selfval predicted dev on the last two choice rules, 0b did not → screen with selfval + dev;
   0b only for 0a-type diagnostics. Next: M-C spec-anchored repair on tasks whose fits are all wrong (55 MBPP),
   repairs limited to constants/comparators named in the text; then RG adapters.
+- 2026-12-29 early: R-0160 M-C v0 no effect; R-0161 APPS screen (778 human tasks) valid, di13 176/778; search
+  runner now forks per task (hang fix, selfval 131 =); R-0162 APPS human tiles (di14) not adopted (MBPP =, HE =,
+  selfval +2, APPS −2). APPS oracle: 273 tasks with fits, 178 with a right fit, 87 ambiguous (first 55).
+  Next: measure the per-task gap on MBPP misses again with di14 (store scan S column), then composition of two
+  tiles for the S=0 tasks (pre-register on APPS + selfval).

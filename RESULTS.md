@@ -1394,3 +1394,11 @@ di11 +1 (disagree, within noise). Rule (sign matches on cap 99 and one other): m
 screen for choice and route changes (with selfval); 0b stays diagnostic only. Note: APPS loss counts per change
 are small next to 778 tasks, so a gate of net ≥ +4 is used (≈ the run-to-run spread seen: 3 gains even for
 changes that are worse overall).
+
+## R-0162 · 2026-12-29 · store di14 = di13 + 2,138 APPS human tiles · not adopted
+Runs 52411082711 (MBPP), 52411085271 (HE), 52411087886 (selfval), 52411090675 (APPS). Paired with the di13 run:
+MBPP+ 68 → 68 (+1 Mbpp/89 / −1 Mbpp/777), HE+ 25 → 25 (=), selfval 131 → 133, APPS 176 → 174.
+Prediction (MBPP 68–71, HE 25–26, selfval ±2) met at its low end; adoption rule (dev net ≥ +2) not met.
+Human Codewars-style solutions do not cover what MBPP dev misses, and on APPS itself (held problems excluded) they
+add chance fits as often as right ones. The coverage gap is not closed by more task-shaped tiles of this kind;
+di14 stays available (selfval +2) but the default is unchanged.
