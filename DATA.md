@@ -215,3 +215,5 @@ stash.sh: spill files to private ducminh1110/kham-data release assets when /mnt/
 - APPS human solutions (MIT) as tiles: call-based problems not in apps_dev/apps_confirm (919 problems, 2,740
   solution files, ≤3 per problem), problem text as module docstring (apps_corpus.py). 2,138 new tiles after the
   13-gram benchmark check (71 dropped) and dedup → store di14 (90,678 tiles).
+- invent9 (2026-12-29): teacher exercises (DeepSeek-V4.1-Flash, MIT, Token Lab) with APPS problem openings (MIT) as
+  topics (topics_apps.txt, 8,213; apps_dev/confirm problems excluded); sandbox-verified, benchmark-likeness filter.

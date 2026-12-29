@@ -620,3 +620,12 @@ ordered; values equal to the answer dropped; rg_gold.py). Same search (dev defau
 whose 60 hidden items all pass, on the 23 types both arms cover. Prediction: G = R + 1..3 (solving, not reading,
 limits RG: arithmetic strings need a built procedure either way). If G ≥ R + 4, reading is the main limit and a
 reader (M-B / KL slots) goes before more solver work; if G ≤ R + 1, solver/coverage work goes first.
+
+## 2026-12-29 · Pre-registered R-0165: invent9, teacher exercises seeded by APPS problem ideas
+R-0164 says solving/coverage first; C0 says 55 MBPP dev tasks have only wrong fits and 22 none; the coverage curve
+still rises from 50% to 100% of the store (75–82 → 89 tasks with a right tile). Built-in invention topics (160) are
+saturated (R-0116). New seeds: 8,213 distinct APPS problem openings (MIT; screen problems excluded) as topics,
+teacher DeepSeek-V4.1-Flash (MIT) on Token Lab, same sandbox and benchmark-likeness filters (m2invent.py).
+Running in the background (/mnt/data/kham/corpus_invent9, log invent9.txt). Checkpoints at ~10k and ~25k kept
+files: store di15 = di13 + invent9 → selfval, APPS, dev. Prediction at 10k: MBPP+ 68 → 68–72, HE 25–27,
+APPS 176 → 176–182. Adopt if dev paired net ≥ +3 with no HE loss.

@@ -120,3 +120,6 @@ then the methods in D-026 order. Background jobs (invent8b, plan2, archive.org, 
   selfval +2, APPS −2). APPS oracle: 273 tasks with fits, 178 with a right fit, 87 ambiguous (first 55).
   Next: measure the per-task gap on MBPP misses again with di14 (store scan S column), then composition of two
   tiles for the S=0 tasks (pre-register on APPS + selfval).
+- 2026-12-29 morning: R-0163 split bank refuted; R-0164 gold-field test on RG: G 8 vs R 7 on shared types →
+  solving/coverage first (slot names matter more than slot cuts). invent9 running (APPS-seeded topics, Token Lab,
+  8 workers); next: at ~10k kept files build di15 = di13 + invent9 and run selfval/APPS/dev (R-0165).
