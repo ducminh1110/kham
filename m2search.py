@@ -54,6 +54,8 @@ ap.add_argument("--guide", type=int, default=0, help="E1: order and prune search
 ap.add_argument("--depth", type=int, default=2, help="expression search depth (levels above L0)")
 ap.add_argument("--funcs_fb", default="", help="R-0125: fallback tile store, searched only when all routes fail")
 ap.add_argument("--tcompose", type=int, default=0, help="KHAM-S2b: two-step template plans T2(T1(..)) when one step fails")
+ap.add_argument("--tfill_ops", type=float, default=0, help="R-0167: seconds for one-operator-hole templates (last route)")
+ap.add_argument("--tfill_ops_ctrl", type=int, default=0, help="R-0167 control: same seconds on constant-only templates")
 ap.add_argument("--tfill", type=float, default=0, help="KHAM-S2: seconds for template filling with abstracted constants")
 ap.add_argument("--vote", type=int, default=0, help="R-0133: behaviour voting over all synthesized programs")
 ap.add_argument("--fold_split", type=int, default=0, help="KHAM-S1c: comprehension shape + tuple sub-goal splitting")
@@ -1574,6 +1576,19 @@ def solve(item):
             if fl:
                 tile = fl[0]
                 print("FOLDFIT", tid, file=sys.stderr)
+        ex = _copy.deepcopy(EX0)
+        if not sol and not tile and args.tfill_ops and ex:
+            try:
+                from m2tfill import ops_search
+                _w = re.findall(r"[a-z]{3,}", prompt.lower()); _own = t.get("src") if args.exclude_own else None
+                fl = in_child(lambda: ops_search(params, ex, _w, args.tfill_ops, GLOBS, consts=TEXT_CONSTS, own=_own,
+                                                 control=bool(args.tfill_ops_ctrl)), args.tfill_ops * 2 + 3)
+            except BaseException:
+                fl = []
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            if fl:
+                tile = fl[0]
+                print("OPSFIT" if not args.tfill_ops_ctrl else "OPSCTRLFIT", tid, file=sys.stderr)
         if not sol and not tile and args.funcs_fb and args.retr < 0:
             # R-0125: a second, newer store used only when everything else failed, so new tiles fill gaps and
             # can never displace a tile from the main store (R-0114/R-0116 losses came from such displacement)
@@ -1647,7 +1662,7 @@ def run_forked(items, workers):
     tile code inside the search can hang, swallow timers or take a pool worker down)."""
     import select
     pending = list(items); live = {}          # read fd -> [pid, item, buf, deadline]
-    limit = 6 * args.budget + 4 * args.fold + 2 * args.tfill + 60
+    limit = 6 * args.budget + 4 * args.fold + 2 * args.tfill + 2 * args.tfill_ops + 60
     while pending or live:
         while pending and len(live) < workers:
             item = pending.pop(0)
@@ -1705,6 +1720,8 @@ if args.compose or (args.workers > 1 and args.forked):
             sys.path.insert(0, str(Path(__file__).resolve().parent))
             import m2tfill as _tfw
             _tfw.lib()
+            if args.tfill_ops:
+                _tfw.subs()
         except Exception:
             pass
     # 2026-12-28: Pool(maxtasksperchild) re-forks workers from its handler thread; a fork taken while another
