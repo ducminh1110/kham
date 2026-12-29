@@ -612,3 +612,11 @@ representative per merged value when it differs from the kept one on up to 3 pro
 first duplicate (control). Screens: APPS (di13 176) and selfval (131). Agent 6's bar adapted: arm 1 ≥ base + 4 on
 APPS and ≥ arm 2 + 2, selfval ≥ 131; only then dev. Prediction: 0..+3 on APPS (expression search runs only where
 no tile fits; 60-task smoke test changed no answer).
+
+## 2026-12-29 · Pre-registered R-0164: A6 #10 gold-field test on Reasoning Gym
+Same RG training items (seed 1000, regenerated with metadata, train_md.jsonl), one group per task type, 6 visible /
+60 hidden. Arm R = reading v3 slots (rg_read3md.py); arm G = generator fields stated in the question (whole-token,
+ordered; values equal to the answer dropped; rg_gold.py). Same search (dev default, --sketch 5). Metric: task types
+whose 60 hidden items all pass, on the 23 types both arms cover. Prediction: G = R + 1..3 (solving, not reading,
+limits RG: arithmetic strings need a built procedure either way). If G ≥ R + 4, reading is the main limit and a
+reader (M-B / KL slots) goes before more solver work; if G ≤ R + 1, solver/coverage work goes first.
