@@ -1402,3 +1402,10 @@ Prediction (MBPP 68–71, HE 25–26, selfval ±2) met at its low end; adoption 
 Human Codewars-style solutions do not cover what MBPP dev misses, and on APPS itself (held problems excluded) they
 add chance fits as often as right ones. The coverage gap is not closed by more task-shaped tiles of this kind;
 di14 stays available (selfval +2) but the default is unchanged.
+
+## R-0163 · 2026-12-29 · split bank (A6 #8) · refuted
+Runs 52414378362 (APPS, arm 1), 52414380858 (selfval, arm 1), 52414385500 (selfval, arm 2 control),
+52414383188 (APPS, arm 2). Arm 1 (probe-split extra representative): APPS 176 → 175, selfval 131 → 131; control
+selfval 131. Bar (APPS ≥ +4 and ≥ control + 2) not met; prediction 0..+3 held at its low end. The merged-away
+sub-programs are not what the search lacks on these sets: expression search rarely runs (a tile fits first) and,
+when it runs, the extra representatives do not lead to new right programs. Off.
