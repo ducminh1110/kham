@@ -1435,3 +1435,11 @@ Real descriptions do no better than descriptions shuffled among same-output-type
 Reading: the teacher pairs teach which relation a one-site BUG produces (the relation prior), and the phrase signal
 learned there (64%) does not transfer to choosing between two different human-solution-like programs on APPS.
 Not retried with tuned thresholds. Next: R-0167 (experiment B).
+
+## R-0167 · 2026-12-29 · agent 6 experiment B: one typed operator hole (--tfill_ops 6, di13) · refuted
+Runs 52428129981 (APPS), 52428131783 (selfval), control 52428133830 / 52428135919. Substitutions learned from the
+teacher templates: 32 operators, 108 swaps (pairs seen in ≥ 2 frames across different exercise families).
+APPS: ops 177/778, control 176, di13 baseline 176 (+1 / −0: apps/train3121, sum(set(a0))). Selfval: ops 132/400,
+control 131, baseline 131.
+Predictions (selfval 131–136, APPS 175–181) held. Gate (APPS net ≥ +4 and ≥ +2 over control) not met → refuted;
+dev not run; flag stays off.
