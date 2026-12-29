@@ -629,3 +629,27 @@ teacher DeepSeek-V4.1-Flash (MIT) on Token Lab, same sandbox and benchmark-liken
 Running in the background (/mnt/data/kham/corpus_invent9, log invent9.txt). Checkpoints at ~10k and ~25k kept
 files: store di15 = di13 + invent9 → selfval, APPS, dev. Prediction at 10k: MBPP+ 68 → 68–72, HE 25–27,
 APPS 176 → 176–182. Adopt if dev paired net ≥ +3 with no HE loss.
+
+## 2026-12-29 · Pre-registration R-0166 (agent 6 experiment A: switch only on a text-decided disagreement)
+Hypothesis: a table learned on teacher minimal pairs that links description phrases to RELATIONS between two outputs
+on the same input (longer/shorter, order kept/sorted, boundary included/excluded, duplicates kept/removed, off by one,
+case kept/changed, …) transfers to human-worded tasks better than whole-program scores did (R-0136/0139).
+Training data: corpus pairs p1–p4 only (teacher exercises; never benchmark or screen tasks). The relation is read from
+the two programs' outputs on the exercise's own failing assert input, run in bwrap. A relation-only bias (no text) is
+subtracted.
+Use: keep the default pick c; for each competitor behaviour group k, run both on probe inputs where they differ;
+switch to k only if the text-relation margin over all disagreements exceeds τ (τ fixed on held-out training pairs at
+90% precision) and k is the only group that wins against c. Otherwise keep c.
+Control: same rule with descriptions shuffled among tasks with the same output type; same candidates, probes, cost.
+Step 0 (stop rule): if fewer than 4 APPS dev tasks are "changeable" (default wrong, right fit among chooser-visible
+fits), stop: even perfect switching cannot pass the R-0161 gate.
+Predictions vs di13: selfval 130–134 (131), APPS 176–182 (176), MBPP+ 68–72, HE+ 24–26.
+Accept: APPS net ≥ +4 and ≥ +2 over the shuffled control, selfval not below 131; then dev MBPP+ net ≥ +3 with no HE
+loss. Otherwise refuted; thresholds are not re-tuned. Budget: 8 CPU-core hours.
+
+## 2026-12-29 · Pre-registration R-0167 (agent 6 experiment B: frames with one typed operator hole), after R-0166
+Frames from m2tfill templates whose AST differs at one operator site across independent source families; the hole
+accepts only operators of the same type seen at that site in another family. Used only when earlier routes found
+nothing; total attempts capped as the control (constant-only frames, same budget).
+Predictions: selfval 131–136, APPS 175–181, MBPP+ 67–71, HE+ 24–26. Accept: same gate as R-0166, ≥ +2 APPS over the
+control, and at least one right answer whose AST is new (not a store tile). Budget: 24 CPU-core hours.

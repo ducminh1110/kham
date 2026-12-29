@@ -99,3 +99,20 @@ full supervision with 18k programs. Taken:
 - Vision (owner's live-vision request) starts with printed tables and simple bar charts: four-way A/B/C/D
   diagnosis (gold data+gold program / gold data+KHẢM reading / KHẢM vision+gold program / both), anti-shortcut
   controls; text layer of PDFs before OCR; own CNN+BiGRU+CTC only when needed. After M2 is locked.
+
+## Agent 6 audit of docs/STATUS-2026-12-29.md (2026-12-29), checked against the repo
+
+Checked and correct:
+- STATUS mixed the R-0151 split (di11 chooser window × di13 store) with same-store numbers. R-0153 is the right
+  breakdown: of 115 wrong MBPP tasks, 21 have a right tile at the chooser, 4 lose it to the cap, 7 to retrieval,
+  83 have none in any measured column. STATUS §4 and §6 corrected ("a third" → about three quarters).
+- R-0113's 80–81 was a di11 40-fit window, not the store. Corrected.
+- R-0156: the teacher saw ≤ 8 candidates with a right one guaranteed (subset random 51.8), so "74 vs KHẢM 44" is not
+  a reading gap; the fair comparison is the paired 74 vs 65 (11 wins, 2 losses). Corrected.
+- R-0155: --oracle runs score lower than default (HE 21 vs 25), so they are not paired baselines. Already noted there.
+- Choice alone reaches 88 only by rescuing 20 of 21 with no new loss. Agreed.
+Adopted from the report: experiment A (switch the answer only when a text-anchored relation decides a real
+disagreement, with a shuffled-description control) as R-0166; experiment B (frames with one typed operator hole learned
+from code variants) as R-0167, after A. Its four "real reasoning" checks are kept for after M2 work (BACKLOG).
+Not checked by agent 6 and still open: invent9 results; cleanliness of the whole store beyond the 13-gram filter
+(paraphrased benchmark copies). Added to the R-0165 decontamination step: normalised-text and name-free AST checks.
