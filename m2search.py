@@ -37,6 +37,7 @@ ap.add_argument("--profile", type=int, default=0, help="v1: weight words by how 
 ap.add_argument("--scan_file", default="", help="R-0148: precomputed whole-store fits {task_id: [src,...]} used only when nothing else was found")
 ap.add_argument("--dump_ex", default="", help="write {task_id, examples} per task and stop (input for store_scan.py)")
 ap.add_argument("--exclude_own", type=int, default=0, help="self-made validation: hide the exercise's own tiles")
+ap.add_argument("--split_bank", type=int, default=0, help="A6 #8: keep an extra representative per merged value (1 probe-split, 2 random control)")
 ap.add_argument("--forked", type=int, default=1, help="one forked process per task (hard kill); 0 = old Pool")
 ap.add_argument("--mc", type=int, default=0, help="M-C spec-anchored one-site repair of the chosen tile")
 ap.add_argument("--ma", type=int, default=0, help="M-A element-level map/filter deduction: 1 when no tile fits, 2 before tiles")
@@ -429,6 +430,15 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
     target = tuple(repr(o) for _, o in ex)
     envs = [dict(zip(params, a)) for a, _ in ex]
     bank = {}            # outputs-repr tuple -> expression (shortest first)
+    extra = {}           # --split_bank: one more representative per merged value
+    penvs = []
+    if args.split_bank == 1:
+        try:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import m2probe as _mp
+            penvs = [dict(zip(params, pa)) for pa, _k in _mp.probes([(list(a), o) for a, o in ex])[:3]]
+        except Exception:
+            penvs = []
     levels = []
     deadline = [time.time() + budget]
     ev_cap = [args.evals]
@@ -474,7 +484,31 @@ def search(params, ex, budget, max_exprs, k=1, comp=None, lists=None):
             return None
         if key not in bank and len(key[0]) < 2000:
             bank[key] = expr; lvl.append(expr)
+        elif args.split_bank and key in bank and key not in extra and len(key[0]) < 2000:
+            # A6 #8: observational equivalence on 1-3 examples may merge away the right sub-program. Keep one
+            # extra representative per merged value: 1 = only if it differs from the kept one on probe inputs,
+            # 2 = control, the first duplicate whatever it does.
+            if args.split_bank == 2 or probe_differs(bank[key], expr):
+                extra[key] = expr; lvl.append(expr)
         return None
+
+    def probe_differs(e1, e2):
+        if not penvs:
+            return False
+        for env in penvs:
+            o = []
+            for e in (e1, e2):
+                n_ev[0] += 1
+                signal.setitimer(signal.ITIMER_REAL, 0.05)
+                try:
+                    o.append(repr(eval(e, G, _cpy.deepcopy(env))))
+                except BaseException:
+                    o.append("ERR")
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+            if o[0] != o[1]:
+                return True
+        return False
 
     try:
         L0 = []

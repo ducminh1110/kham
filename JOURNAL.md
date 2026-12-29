@@ -605,3 +605,10 @@ APPS solutions are human-written, task-shaped functions with a problem statement
 68 → 68–71, HE+ 25 → 25–26 (vs the di13 run); selfval 131 ± 2. APPS screen is reported but not trusted for this
 change (Codewars has near-duplicate katas under different ids). Adopt as base store if dev paired net ≥ +2 with
 no HE loss and selfval ≥ 129.
+
+## 2026-12-29 · Pre-registered R-0163: split bank (A6 #8), probe-split vs random control
+Expression search merges candidates with equal outputs on the visible examples; --split_bank 1 keeps one extra
+representative per merged value when it differs from the kept one on up to 3 probe inputs; --split_bank 2 keeps the
+first duplicate (control). Screens: APPS (di13 176) and selfval (131). Agent 6's bar adapted: arm 1 ≥ base + 4 on
+APPS and ≥ arm 2 + 2, selfval ≥ 131; only then dev. Prediction: 0..+3 on APPS (expression search runs only where
+no tile fits; 60-task smoke test changed no answer).
