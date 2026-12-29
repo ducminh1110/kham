@@ -1409,3 +1409,14 @@ Runs 52414378362 (APPS, arm 1), 52414380858 (selfval, arm 1), 52414385500 (selfv
 selfval 131. Bar (APPS ≥ +4 and ≥ control + 2) not met; prediction 0..+3 held at its low end. The merged-away
 sub-programs are not what the search lacks on these sets: expression search rarely runs (a tile fits first) and,
 when it runs, the extra representatives do not lead to new right programs. Off.
+
+## R-0164 · 2026-12-29 · A6 #10 gold-field test on Reasoning Gym · solving limits more than reading
+Runs 52417468498 (arm R, reading v3), 52417471044 (arm G, generator fields stated in the question). Same items,
+same search. All 60 hidden items pass: R 7/24 types, G 10/27; on the 23 shared types **R 7, G 8**.
+G gains chain_sum, products (the evaluator tile is retrieved because the slot is NAMED "expression"; arm R had the
+same input string '6 * 5' but template words that do not retrieve it) and prime_factorization (suspect: its stated
+`factors` field nearly gives the answer); G loses count_primes and letter_counting (format of the gold fields:
+an extra field, a word list instead of a string). Types only G covers: string_manipulation, group_anagrams.
+Pre-registered rule (G ≤ R + 1 on shared types → solver/coverage first): met. Lesson kept: knowing what a slot IS
+(its name/role) matters more than cutting it out exactly; a slot-role guess from the template words is a cheap
+reader feature to try later.
